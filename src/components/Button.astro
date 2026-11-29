@@ -5,9 +5,9 @@ import { controlOf, textClassOf, type TextStyle } from '../lib/primitives';
 type Label = Extract<TextStyle, { variant: 'label' | 'control' | 'fine' | 'note' | 'body' }>;
 
 type Shape =
-  | { variant?: 'plain' | 'primary' | undefined }
+  | { variant?: 'plain' | 'primary' | undefined; text?: never }
   | { variant: 'text'; text?: Label | undefined }
-  | { variant: 'icon'; 'aria-label': string };
+  | { variant: 'icon'; 'aria-label': string; text?: never };
 
 type Props = Shape & {
   href?: string | undefined;
@@ -15,15 +15,7 @@ type Props = Shape & {
 } & Omit<HTMLAttributes<'button'>, 'class' | 'class:list' | 'style'> &
   Omit<HTMLAttributes<'a'>, 'class' | 'class:list' | 'style'>;
 
-const {
-  variant = 'plain',
-  href,
-  place,
-  text,
-  ...rest
-} = Astro.props as Props & {
-  text?: Label | undefined;
-};
+const { variant = 'plain', href, place, text, ...rest } = Astro.props;
 const FEEDBACK = { plain: 'lift', primary: 'tone', text: 'line', icon: 'dim' } as const;
 const LABEL: Readonly<Record<typeof variant, Label>> = {
   plain: { variant: 'label', ink: 'current' },

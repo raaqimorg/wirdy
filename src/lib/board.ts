@@ -14,7 +14,7 @@ export type RuntimeState = {
   readonly values: ReadonlyArray<string>;
 };
 
-export type Content<P> = {
+type Content<P> = {
   readonly name: string;
   readonly props: Partial<P>;
   readonly slots?: Readonly<Record<string, string>>;
@@ -29,7 +29,7 @@ export type Board<S extends Schema.Top, L> = {
   readonly runtime?: ReadonlyArray<RuntimeState>;
 };
 
-export type Cell<P> = {
+type Cell<P> = {
   readonly name: string;
   readonly props: P;
   readonly slots?: Readonly<Record<string, string>>;

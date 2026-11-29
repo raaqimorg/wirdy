@@ -5,7 +5,7 @@ import type { Library } from './library';
 
 export const DHIKR_SHAPES = ['shortest', 'longest', 'quran', 'phrases', 'evening', 'fadl'] as const;
 
-export type DhikrShape = (typeof DHIKR_SHAPES)[number];
+type DhikrShape = (typeof DHIKR_SHAPES)[number];
 
 export type Sample<E> = { readonly name: string; readonly entry: E };
 

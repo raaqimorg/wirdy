@@ -18,7 +18,6 @@
 
 .search__tries {
   max-width: var(--size-reading);
-  overflow: clip;
 }
 
 .search__tries > * {

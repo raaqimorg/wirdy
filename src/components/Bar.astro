@@ -12,13 +12,16 @@ interface Props {
 
 const { where } = Astro.props;
 const home = where === 'home';
-const stage = where === 'section';
-const menu = where === 'section';
+const section = where === 'section';
 const label = 'ابحث في الأذكار';
 ---
 
 <nav
-  class:list={['bar', home && 'bar--home', ...surfaceClassOf({ kind: stage ? 'stage' : 'paper' })]}
+  class:list={[
+    'bar',
+    home && 'bar--home',
+    ...surfaceClassOf({ kind: section ? 'stage' : 'paper' }),
+  ]}
   aria-label="التنقل"
 >
   <div class="bar__inner container">
@@ -28,12 +31,12 @@ const label = 'ابحث في الأذكار';
       aria-label={`${SITE.name}، الرئيسية`}
     >
       <span class="bar__mark">
-        <Mark inks={stage ? 'stage' : 'own'} />
+        <Mark inks={section ? 'stage' : 'own'} />
         {home && <Mark inks="plain" place="bar__plain" />}
       </span>
       <span class="bar__name">{SITE.name}</span>
     </a>
-    {menu && <SectionMenu />}
+    {section && <SectionMenu />}
     <slot />
     <Button variant="icon" place="bar__search" aria-label={label} data-search-open>
       <Icon name="search" />

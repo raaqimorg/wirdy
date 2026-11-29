@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task by task. `AGENTS.md` forbids subagents unless the owner asks in that request. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** Phases A to D built. Every component stylesheet takes type, color, and surfaces only from the primitives, held by `styles.test.ts`; each batch was checked pixel for pixel against a drift baseline in Chromium. Every board's props are narrowed to the shapes the pages use, and no board has a problem: the `legacy` flag is gone. Branch `feat/explicit-ui-system`, worktree `../wirdy-explicit-ui`.
+**Status:** Phases A to D built. Every component stylesheet takes type, color, and surfaces only from the primitives, held by `styles.test.ts`; each batch was checked pixel for pixel against a drift baseline in Chromium, and the whole branch against main in WebKit. Every board's props are narrowed to the shapes the pages use, and no board has a problem: the `legacy` flag is gone. Open: `StatusButton` (the copy and share buttons are still written out by hand), `Icon` sizes, `Control` owning the line and ring properties a parent still sets (`--line-hover`, `--line-pressed`, `--ring-color`), the canvas's live mode and its problems per cell, and a link from the gallery to the canvas. Branch `feat/explicit-ui-system`, worktree `../wirdy-explicit-ui`.
 
 **Goal:** Make every component's look a pure function of typed props and named runtime states, make every valid combination visible on one dev canvas, and make an undefined combination fail `astro check`, `bun run lint`, or `bun run test`.
 

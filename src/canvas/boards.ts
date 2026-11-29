@@ -9,7 +9,7 @@ export type Component = Parameters<AstroContainer['renderToString']>[0];
 
 export type Page = { readonly name: string; readonly path: string };
 
-export type Shown = {
+type Shown = {
   readonly board: Board<Schema.Top, Library>;
   readonly component: Component;
   readonly file: string;
