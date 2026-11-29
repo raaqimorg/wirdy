@@ -75,6 +75,8 @@ export const fillRow = (
     (yield* part(item, 'title', HTMLElement)).textContent = row.title;
     const words = yield* part(item, 'words', HTMLElement);
     words.textContent = row.words;
+    if (row.names === undefined) delete words.dataset['names'];
+    else words.dataset['names'] = row.names;
     if (row.also === undefined) delete words.dataset['also'];
     else words.dataset['also'] = row.also;
     if (row.about === undefined) delete words.dataset['about'];
@@ -183,6 +185,7 @@ const entryOf = (item: HTMLElement): Effect.Effect<Entry, MissingElement> =>
       text,
       row: rowOf({
         ...text,
+        names: words.dataset['names'],
         also: words.dataset['also'],
         about: words.dataset['about'],
         source: words.dataset['source'],

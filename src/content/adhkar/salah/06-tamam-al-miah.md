@@ -1,6 +1,7 @@
 ---
 title: "تمام المئة"
 headline: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد"
+names: ["تاج الذكر"]
 occasion: "salah"
 order: 6
 count: 1
