@@ -18,7 +18,8 @@ const { title, names, words, also, about, source, heading, color, emblem, group,
     <span class="search-row__title" data-search-title>
       {title}
     </span>
-    <span class="search-row__place" data-search-place>
+    <span class="search-row__place">
+      <span data-search-name></span>
       <span class="visually-hidden" data-search-where>
         {group ? `${heading}، ${group}` : heading}
       </span>

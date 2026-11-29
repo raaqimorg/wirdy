@@ -4,6 +4,8 @@ import { GUIDE_IDS } from './site';
 
 export const SEARCH_INDEX = '/search/index.json';
 
+export const NAMES_JOIN = '، ';
+
 export const searchRowSchema = Schema.Struct({
   title: Schema.String,
   names: Schema.optionalKey(Schema.String),
@@ -206,6 +208,19 @@ export function nearestOf(rows: ReadonlyArray<Row>, query: string): Option.Optio
     words: shown,
     match: { words: shown, hits: top.map(({ index }) => index) },
   });
+}
+
+export function nameOf(names: string, words: ReadonlyArray<string>): Option.Option<string> {
+  let best = Option.none<string>();
+  let most = 0;
+  for (const name of names.split(NAMES_JOIN)) {
+    const held = words.filter((word) => has(fold(name).out, word)).length;
+    if (held > most) {
+      best = Option.some(name);
+      most = held;
+    }
+  }
+  return best;
 }
 
 export const markedOf = (words: ReadonlyArray<string>): ReadonlyArray<string> =>
