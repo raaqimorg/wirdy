@@ -102,6 +102,7 @@ const COUNTRY_NAMES: Readonly<Record<string, string>> = {
   AE: 'الإمارات',
   US: 'أمريكا',
   GB: 'بريطانيا',
+  CN: 'الصين',
   HK: 'هونغ كونغ',
   MO: 'ماكاو',
   PS: 'فلسطين',
@@ -174,16 +175,16 @@ const topOf = (
     .slice(0, limit);
 };
 
-const withOthers = (shown: ReadonlyArray<Tally>, total: number, others: string) => {
-  const rest = total - shown.reduce((sum, tally) => sum + tally.count, 0);
-  return rest > 0 ? [...shown, { key: others, count: rest }] : shown;
+const withRest = (shown: ReadonlyArray<Tally>, total: number, rest: string) => {
+  const left = total - shown.reduce((sum, tally) => sum + tally.count, 0);
+  return shown.length > 0 && left > 0 ? [...shown, { key: rest, count: left }] : shown;
 };
 
-const listLine = (mark: string, shown: ReadonlyArray<Tally>, total: number, others: string) =>
+const listLine = (mark: string, shown: ReadonlyArray<Tally>) =>
   shown.length === 0
     ? Option.none()
     : Option.some(
-        `${mark} ${withOthers(shown, total, others)
+        `${mark} ${shown
           .map((tally) => `${escaped(tally.key)} ${toArabicDigits(tally.count)}`)
           .join('، ')}`
       );
@@ -207,16 +208,19 @@ export function sourceLine(visits: number, fromX: number): Option.Option<string>
   return Option.some('كلهم من إكس');
 }
 
-const TOP = 3;
+export const COUNTRY_LIMIT = 100;
 
 const sourcesOf = (details: Details): ReadonlyArray<Tally> =>
   details.sources.map((source): Tally => ({ key: SOURCE_NAMES[source.id], count: source.count }));
 
 const summaryLines = (details: Details, day: number) =>
   Array.getSomes([
-    listLine('🌍', topOf(details.countries, countryLabel, TOP), day, 'بلدان أخرى'),
-    listLine('🚪', topOf(details.pages, pageLabel, TOP), day, 'صفحات أخرى'),
-    listLine('🔗', topOf(sourcesOf(details), Option.some, SOURCE_IDS.length), day, 'مصادر أخرى'),
+    listLine('🌍', topOf(details.countries, countryLabel, COUNTRY_LIMIT)),
+    listLine('🚪', topOf(details.pages, pageLabel, PAGE_NAMES.size + 1)),
+    listLine(
+      '🔗',
+      withRest(topOf(sourcesOf(details), Option.some, SOURCE_IDS.length), day, 'متصفح')
+    ),
     details.posters > 0
       ? Option.some(`🖼 فتح الملصق ${timesAccusativeLabel(details.posters)}`)
       : Option.none(),
