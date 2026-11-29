@@ -121,6 +121,10 @@ describe.each(entries)('$path', ({ path, raw, body, data }) => {
     expect(data.group).toBeTruthy();
   });
 
+  it('gives its whole virtue, with nothing cut out', () => {
+    expect(data.fadl ?? '').not.toContain('…');
+  });
+
   it('names its file as its link, in lowercase Latin words after its order', () => {
     expect(path).toMatch(/^[a-z-]+\/\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md$/u);
   });
