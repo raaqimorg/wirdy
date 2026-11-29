@@ -92,7 +92,7 @@ export type Poster = {
 type Entry<T> = { readonly data: T; readonly body?: string | undefined };
 
 const LONG = 3000;
-const TIMED: Occasion = 'sabah-masaa';
+const TIMED: Occasion = 'al-sabah-wa-al-masa';
 const QURAN_SOURCE = '. النص: tanzil.net';
 
 const HEADINGS: Readonly<Record<Form, string>> = {
@@ -205,7 +205,7 @@ export const hadithPosterOf = (guide: Guide, entries: ReadonlyArray<Entry<Hadith
       source: takhrijLine(data.takhrij),
     }));
   return {
-    slug: GUIDES[guide].path.replaceAll('/', ''),
+    slug: guide,
     emblem: guide,
     form: undefined,
     heading: GUIDES[guide].title,

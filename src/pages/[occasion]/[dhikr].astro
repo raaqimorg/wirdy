@@ -21,7 +21,7 @@ export async function getStaticPaths() {
   return lists.flatMap((list) =>
     list.map((entry, index) => ({
       params: {
-        occasion: sectionOf(entry.data.occasion).path.replaceAll('/', ''),
+        occasion: entry.data.occasion,
         dhikr: slugOf(entry.id),
       },
       props: { entry, previous: list[index - 1], next: list[index + 1] },

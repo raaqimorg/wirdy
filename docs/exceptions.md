@@ -196,7 +196,7 @@ Every bar ends in a search icon (`components/Bar.astro`). A tap opens search ove
 
 - The ordinary way is a link to a search page. There is none: the icon is a button, and without JavaScript `<noscript>` in `src/layouts/Paper.astro` hides it. A tap before the module has loaded is not lost: the inline script in `Paper.astro` marks it with `data-search-pending` on `<html>`, and the module opens the sheet when it mounts.
 - The rows come from one file at a fixed path, `/search/index.json` (`src/pages/search/index.json.ts`). `_headers` sends it with `no-cache`, so the browser asks again and Cloudflare answers `304` when it has not changed. The worker keeps it by its fingerprint, so a reader with the worker never asks. The sheet fetches it a second after the page loads, so results are ready as the reader types. If the fetch fails, the sheet says «تعذر تحميل البحث، فأعد تحميل الصفحة».
-- The path has no version in it on purpose. A versioned path was in every page, so one dhikr change changed the fingerprint of all 303 pages, and every returning reader downloaded the sections again and lost the pages kept on opening (measured on 2026-11-27, [`proposals/2026-11-27-cache-prefetch-search/`](proposals/2026-11-27-cache-prefetch-search/index.html)).
+- The path has no version in it on purpose. A versioned path was in every page, so one dhikr change changed the fingerprint of all 303 pages, and every returning reader downloaded the sections again and lost the pages kept on opening (measured on 2026-11-27).
 - Each group head comes from one `<template>` per section in the page, so the index carries the section id, not its drawing.
 - An ordinary Astro `<script>` imports `src/scripts/search.ts`, which imports `src/lib/search.ts`, so folding, matching, and marking have unit tests. Astro bundles it into `_astro/`, cached for a year. Nothing in it runs before the first paint.
 - The sheet keeps its last query in `sessionStorage` under `search-sheet`, and an empty field that opens takes it back, selected, so typing replaces it.
@@ -272,17 +272,6 @@ A Cloudflare Worker, `scripts/visits/worker.ts`, runs on a Cron Trigger every ho
 - The ordinary way is to write the colors twice, in the CSS and in TypeScript, and keep them equal with a test.
 - It runs only at build time, in Node. No page ships it.
 - Three values stay in it: the black of a shade, and the petal and the disc of the mark, which no stylesheet uses.
-
-## A dev-only canvas shows every state of every component
-
-`bun run canvas` serves a design system canvas at `localhost:4401/canvas/`: every token, every primitive, every component in each state its props allow, and the two guide templates as real pages ([`design-system.md`](design-system.md#the-canvas)). The owner asked for it, so the whole UI surface is reviewed in one place and an undefined state shows.
-
-- The ordinary way is Storybook or Histoire. Storybook needs a renderer for Astro components and its own dev tree. Astro's own dev server renders the real components with the real stylesheets for less.
-- `src/canvas/integration.ts` injects the routes only when `WIRDY_CANVAS=1`, and turns off Astro's dev toolbar there. The production build never sets it, and `src/build.test.ts` refuses any page under `/canvas/`.
-- Each component has a board in `src/components/<Name>.states.ts`: its props as an Effect `Schema`, the real content to fill them, its interaction states, and the attributes its scripts set. `src/lib/board.ts` walks the Schema and makes one cell for each choice: each literal, each boolean, each optional field absent and present. A board over 48 cells shows each choice once, and says how many shapes its props allow.
-- The content is real entries from `src/content/`, picked by shape (`src/canvas/samples.ts`): the shortest and the longest dhikr, a قرآن, one with phrases, one with an evening form, one with a فضل. The canvas never holds a text of its own.
-- A frame forces hover, focus, and press by copying each `:hover`, `:focus-visible`, and `:active` rule to a `[data-force]` selector, as Storybook's pseudo-states addon does. `src/canvas/frame.ts` and `src/canvas/surface.ts` are plain TypeScript without Effect: they wire the DOM of a dev page and have no failure to model.
-- The primitives' stylesheets sit in `src/styles/primitives/`, before the components in `index.css`. Their recipes are in `src/lib/primitives.ts`.
 
 ## Each stylesheet has a class map
 

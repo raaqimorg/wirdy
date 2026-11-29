@@ -6,7 +6,7 @@ import type { Dhikr } from './schema';
 const base: Dhikr = {
   title: 'سيد الاستغفار',
   headline: 'سيد الاستغفار',
-  occasion: 'sabah-masaa',
+  occasion: 'al-sabah-wa-al-masa',
   order: 1,
   count: 1,
   mode: 'both',
@@ -87,9 +87,9 @@ describe('cardOf', () => {
 describe('cardFile', () => {
   it('names the card after its place and what it says', () => {
     const card = cardOf(base, 'سبحان الله');
-    const file = cardFile(card, 'sabah-masaa', 'tasbih');
-    expect(file).toMatch(/^og\/sabah-masaa\/tasbih-[0-9a-f]{8}\.png$/u);
-    expect(cardFile(card, 'sabah-masaa', 'tasbih')).toBe(file);
-    expect(cardFile(cardOf(base, 'الحمد لله'), 'sabah-masaa', 'tasbih')).not.toBe(file);
+    const file = cardFile(card, 'al-sabah-wa-al-masa', 'tasbih');
+    expect(file).toMatch(/^og\/al-sabah-wa-al-masa\/tasbih-[0-9a-f]{8}\.png$/u);
+    expect(cardFile(card, 'al-sabah-wa-al-masa', 'tasbih')).toBe(file);
+    expect(cardFile(cardOf(base, 'الحمد لله'), 'al-sabah-wa-al-masa', 'tasbih')).not.toBe(file);
   });
 });

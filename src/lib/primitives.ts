@@ -8,7 +8,7 @@ const role = <V extends string, I extends string, E extends string>(
   Schema.Struct({
     variant: Schema.Literal(variant),
     ink: Schema.optionalKey(inks.length === 0 ? Schema.Never : Schema.Literals(inks)),
-    as: Schema.optionalKey(Schema.Literals(elements)).annotateKey({ element: true }),
+    as: Schema.optionalKey(Schema.Literals(elements)),
   });
 
 export const textProps = Schema.Union([
@@ -44,26 +44,7 @@ type Without<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 export type TextStyle = Without<TextProps, 'as'>;
 
-const gap = Schema.Literals(['tight', 'snug', 'base', 'loose', 'section']);
-const stackElement = Schema.optionalKey(
-  Schema.Literals(['div', 'section', 'nav', 'header', 'footer'])
-).annotateKey({ element: true });
-
-export const stackProps = Schema.Union([
-  Schema.Struct({ axis: Schema.Literal('block'), gap, as: stackElement }),
-  Schema.Struct({
-    axis: Schema.Literal('inline'),
-    gap,
-    wrap: Schema.optionalKey(Schema.Literal('wrap')),
-    as: stackElement,
-  }),
-]);
-
-export type StackProps = typeof stackProps.Type;
-
-const surfaceElement = Schema.optionalKey(
-  Schema.Literals(['div', 'section', 'article', 'li'])
-).annotateKey({ element: true });
+const surfaceElement = Schema.optionalKey(Schema.Literals(['div', 'section', 'article', 'li']));
 
 export const surfaceProps = Schema.Struct({
   kind: Schema.Literals([
@@ -97,7 +78,7 @@ export type SurfaceProps = typeof surfaceProps.Type;
 export const controlProps = Schema.Struct({
   feedback: Schema.Literals(['fill', 'lift', 'tone', 'line', 'dim', 'self']),
   ring: Schema.Literals(['outside', 'inside']),
-  href: Schema.optionalKey(Schema.String).annotateKey({ element: true }),
+  href: Schema.optionalKey(Schema.String),
 });
 
 export type ControlProps = typeof controlProps.Type;
@@ -106,13 +87,6 @@ export const textClassOf = ({ variant, ink }: TextStyle): ReadonlyArray<string> 
   'text',
   `text--${variant}`,
   ...(ink === undefined ? [] : [`text--${ink}`]),
-];
-
-export const stackClassOf = (props: Without<StackProps, 'as'>): ReadonlyArray<string> => [
-  'stack',
-  `stack--${props.axis}`,
-  `stack--${props.gap}`,
-  ...(props.axis === 'inline' && props.wrap === 'wrap' ? ['stack--wrap'] : []),
 ];
 
 export const surfaceClassOf = ({ kind }: Without<SurfaceProps, 'as'>): ReadonlyArray<string> => [

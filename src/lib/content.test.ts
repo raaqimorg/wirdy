@@ -1,14 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
-import { Effect, Exit, Schema } from 'effect';
+import { join, relative } from 'node:path';
+import { Effect, Exit } from 'effect';
 import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
 import { cardFile, cardOf as cardEffect, hadithCardOf } from './card';
-import { GROUP_SLUGS } from './groups';
+import { GROUP_SLUGS, GROUPS } from './groups';
 import { OCCASION_IDS, OCCASIONS } from './occasions';
 import { dhikrPath, hadithPath, slugOf } from './permalink';
 import permalinks from './permalinks.json';
-import { dhikrSchema, hadithSchema, STRICT, type Dhikr } from './schema';
+import { decodeDhikr, decodeHadith, type Dhikr } from './schema';
 import { GUIDE_IDS, GUIDES, type Guide } from './site';
 import { phrasesOf as phrasesEffect } from './phrases';
 import { FORMATS, posterFile, postersOf, themesOf } from './poster';
@@ -19,12 +19,12 @@ const cardOf = (data: Dhikr, body: string) => Effect.runSync(cardEffect(data, bo
 const phrasesOf = (text: string, counts: ReadonlyArray<number>) =>
   Effect.runSync(phrasesEffect(text, counts));
 const parseVariants = (text: string) => Effect.runSync(variantsEffect(text));
-const issuesOf = (schema: Schema.Decoder<unknown>, raw: unknown) => {
-  const exit = Effect.runSyncExit(Schema.decodeUnknownEffect(schema, STRICT)(raw));
+const issuesOf = <A, E>(decoded: Effect.Effect<A, E>) => {
+  const exit = Effect.runSyncExit(decoded);
   return Exit.isSuccess(exit) ? undefined : String(exit.cause);
 };
 
-const ROOT = join(process.cwd(), 'src/content/adhkar');
+const ROOT = join(process.cwd(), 'content/adhkar');
 const HEADLINE_LENGTH = 66;
 const bare = (words: string) => words.replace(/^(في|عند) /u, '');
 
@@ -37,12 +37,12 @@ const entries = readdirSync(ROOT, { recursive: true, encoding: 'utf8' })
       path,
       raw: file.data,
       body: file.content,
-      data: Schema.decodeUnknownSync(dhikrSchema, STRICT)(file.data),
+      data: Effect.runSync(decodeDhikr(path, file.data)),
     };
   });
 
 const hadiths = GUIDE_IDS.flatMap((guide) => {
-  const folder = join(process.cwd(), 'src/content', guide);
+  const folder = join(process.cwd(), 'content', guide);
   return readdirSync(folder, { encoding: 'utf8' })
     .filter((path) => path.endsWith('.md'))
     .toSorted()
@@ -53,7 +53,7 @@ const hadiths = GUIDE_IDS.flatMap((guide) => {
         path,
         raw: file.data,
         body: file.content,
-        data: Schema.decodeUnknownSync(hadithSchema, STRICT)(file.data),
+        data: Effect.runSync(decodeHadith(path, file.data)),
       };
     });
 });
@@ -68,8 +68,9 @@ const textsOf = (headline: string) =>
 
 const quran = entries.filter((entry) => entry.data.quran);
 const prose = entries.filter((entry) => !entry.data.quran);
-const albani = entries.filter((entry) => entry.data.takhrij.grader === 'الألباني');
-const outsideMorningAndEvening = entries.filter((entry) => entry.data.occasion !== 'sabah-masaa');
+const outsideMorningAndEvening = entries.filter(
+  (entry) => entry.data.occasion !== 'al-sabah-wa-al-masa'
+);
 const oneTimeOnly = entries.filter((entry) => entry.data.mode !== 'both');
 
 const byOccasion = (occasion: Dhikr['occasion']) =>
@@ -92,16 +93,12 @@ describe('the group links', () => {
     ...hadiths.map(({ data }) => data.group),
   ]);
 
-  it.each([...groups])('give %s a slug', (group) => {
-    expect(Object.hasOwn(GROUP_SLUGS, group)).toBe(true);
-  });
-
   it('are lowercase Latin words joined by hyphens', () => {
     for (const slug of Object.values(GROUP_SLUGS)) expect(slug).toMatch(/^[a-z][a-z0-9-]*$/u);
   });
 
   it('name no group that the content does not have', () => {
-    expect(Object.keys(GROUP_SLUGS).filter((group) => !groups.has(group))).toEqual([]);
+    expect(GROUPS.filter((group) => !groups.has(group))).toEqual([]);
   });
 
   it.each(OCCASION_IDS)('are unique in %s, and never the slug of one of its adhkar', (occasion) => {
@@ -111,26 +108,21 @@ describe('the group links', () => {
     );
     expect(new Set(slugs).size).toBe(slugs.length);
     const adhkar = new Set(onPage.map(({ path }) => slugOf(path.replace(/\.md$/u, ''))));
-    expect(slugs.filter((slug) => adhkar.has(slug!))).toEqual([]);
+    expect(slugs.filter((slug) => adhkar.has(slug))).toEqual([]);
   });
 });
 
 describe.each(entries)('$path', ({ path, raw, body, data }) => {
   it('has valid frontmatter', () => {
-    expect(issuesOf(dhikrSchema, raw)).toBeUndefined();
-  });
-
-  it('sits in the folder of its occasion', () => {
-    expect(dirname(path)).toBe(data.occasion);
+    expect(issuesOf(decodeDhikr(path, raw))).toBeUndefined();
   });
 
   it('sits under a group', () => {
     expect(data.group).toBeTruthy();
   });
 
-  it('starts its file name with its order', () => {
-    const order = String(data.order).padStart(2, '0');
-    expect(basename(path)).toMatch(new RegExp(`^${order}-[a-z0-9]+(-[a-z0-9]+)*\\.md$`, 'u'));
+  it('names its file as its link, in lowercase Latin words after its order', () => {
+    expect(path).toMatch(/^[a-z-]+\/\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md$/u);
   });
 
   it('has a text', () => {
@@ -170,16 +162,6 @@ describe.each(oneTimeOnly)('$path, for one time only', ({ body }) => {
   });
 });
 
-describe.each(albani)('$path, graded by al-Albani', ({ data }) => {
-  it('carries a ruling of صحيح or حسن', () => {
-    expect(data.takhrij.ruling).toMatch(/صحيح|حسن/u);
-  });
-
-  it('carries no ruling of weakness', () => {
-    expect(data.takhrij.ruling).not.toMatch(/ضعيف|موضوع|منكر|لا أصل|شاذ/u);
-  });
-});
-
 describe.each(entries.filter((entry) => entry.data.counts))(
   '$path, with a count for each phrase',
   ({ body, data }) => {
@@ -202,7 +184,7 @@ describe('the alternative forms', () => {
   });
 
   it('sit under a group heading', () => {
-    expect(forms.filter(({ data }) => data.group === undefined || data.group === '')).toEqual([]);
+    expect(forms.filter(({ data }) => data.group === undefined)).toEqual([]);
   });
 });
 
@@ -255,7 +237,7 @@ describe.each(GUIDE_IDS)('the hadiths of %s', (guide) => {
   it('have group slugs that no hadith there has', () => {
     const slugs = [...new Set(hadithsOf(guide).map(({ data }) => GROUP_SLUGS[data.group]))];
     const own = new Set(hadithsOf(guide).map(({ path }) => slugOf(path.replace(/\.md$/u, ''))));
-    expect(slugs.filter((slug) => own.has(slug!))).toEqual([]);
+    expect(slugs.filter((slug) => own.has(slug))).toEqual([]);
   });
 });
 
@@ -263,12 +245,11 @@ const siteOf = (link: string) => new URL(link).hostname;
 
 describe.each(hadiths)('$guide/$path', ({ path, raw, body, data }) => {
   it('has valid frontmatter', () => {
-    expect(issuesOf(hadithSchema, raw)).toBeUndefined();
+    expect(issuesOf(decodeHadith(path, raw))).toBeUndefined();
   });
 
-  it('starts its file name with its order', () => {
-    const order = String(data.order).padStart(2, '0');
-    expect(path).toMatch(new RegExp(`^${order}-[a-z0-9]+(-[a-z0-9]+)*\\.md$`, 'u'));
+  it('names its file as its link, in lowercase Latin words after its order', () => {
+    expect(path).toMatch(/^\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md$/u);
   });
 
   it('rests on dorar.net, or on two other sites that agree', () => {
@@ -276,11 +257,6 @@ describe.each(hadiths)('$guide/$path', ({ path, raw, body, data }) => {
     if (siteOf(url) === 'dorar.net') return;
     expect(also).toBeDefined();
     expect(siteOf(also!)).not.toBe(siteOf(url));
-  });
-
-  it('carries a ruling of صحيح or حسن, and none of weakness', () => {
-    expect(data.takhrij.ruling).toMatch(/صحيح|حسن/u);
-    expect(data.takhrij.ruling).not.toMatch(/ضعيف|موضوع|منكر|لا أصل|شاذ/u);
   });
 
   it('has a text on one line', () => {
@@ -449,7 +425,10 @@ describe('the posters', () => {
         .map((path) => `posters/${path}`)
     : [];
   const wanted = Effect.runSync(
-    postersOf(entries, { jumuah: hadithsOf('jumuah'), tibb: hadithsOf('tibb') })
+    postersOf(entries, {
+      'sunan-al-jumuah': hadithsOf('sunan-al-jumuah'),
+      'al-tibb-al-nabawi': hadithsOf('al-tibb-al-nabawi'),
+    })
   ).flatMap((poster) =>
     FORMATS.flatMap((format) => themesOf(format).map((theme) => posterFile(poster, format, theme)))
   );
@@ -491,5 +470,42 @@ describe('the sharing cards', () => {
       .filter((card) => card.cut)
       .flatMap((card) => card.blocks.map((block) => block.at(-1)!.split(' ').at(-1)!));
     expect(last.filter((word) => /^(لَا|لَآ|إِلَّا|إِلَهَ|إِلَـٰهَ|لَمْ|لَنْ|مَا)$/u.test(word))).toEqual([]);
+  });
+});
+
+describe('the frontmatter', () => {
+  const { path, raw } = entries[0]!;
+  const takhrij = raw['takhrij'] as Record<string, unknown>;
+
+  it('takes the occasion from the folder and the order from the file name', () => {
+    const data = Effect.runSync(decodeDhikr('ind-al-nawm/07-ayat-al-kursi.md', raw));
+    expect([data.occasion, data.order]).toEqual(['ind-al-nawm', 7]);
+  });
+
+  it('refuses a folder that is no section', () => {
+    expect(issuesOf(decodeDhikr('nawm/07-ayat-al-kursi.md', raw))).toContain('nawm/07');
+  });
+
+  it('refuses a file name without its order', () => {
+    expect(issuesOf(decodeDhikr('ind-al-nawm/ayat-al-kursi.md', raw))).toContain('01-');
+  });
+
+  it.each(['occasion', 'order'])('refuses %s, which the path already gives', (key) => {
+    expect(issuesOf(decodeDhikr(path, { ...raw, [key]: 1 }))).toContain(key);
+  });
+
+  it('refuses a group that has no link', () => {
+    expect(issuesOf(decodeDhikr(path, { ...raw, group: 'بقية الأقسام' }))).toContain('group');
+  });
+
+  it.each(['ضعيف', 'حسن لغيره، وفيه منكر', 'لا بأس به'])('refuses the ruling «%s»', (ruling) => {
+    expect(issuesOf(decodeDhikr(path, { ...raw, takhrij: { ...takhrij, ruling } }))).toContain(
+      'ruling'
+    );
+  });
+
+  it('gives a hadith its order from the file name', () => {
+    const { path: file, raw: frontmatter } = hadiths[0]!;
+    expect(Effect.runSync(decodeHadith(file, frontmatter)).order).toBe(Number(file.slice(0, 2)));
   });
 });

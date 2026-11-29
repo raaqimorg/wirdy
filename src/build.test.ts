@@ -18,7 +18,7 @@ let all = '';
 let css = '';
 
 const DIST = join(process.cwd(), 'dist');
-const ADHKAR = join(process.cwd(), 'src/content/adhkar');
+const ADHKAR = join(process.cwd(), 'content/adhkar');
 const contentFiles = readdirSync(ADHKAR, { recursive: true, encoding: 'utf8' }).filter((f) =>
   f.endsWith('.md')
 );
@@ -29,7 +29,7 @@ const headlines = new Set(
 const guidePages = GUIDE_IDS.map((guide) => GUIDES[guide].path.slice(1, -1));
 const sectionPages = OCCASIONS.map(({ path }) => path.slice(1, -1));
 const hadithsOf = (guide: (typeof GUIDE_IDS)[number]) =>
-  readdirSync(join(process.cwd(), 'src/content', guide))
+  readdirSync(join(process.cwd(), 'content', guide))
     .filter((f) => f.endsWith('.md'))
     .toSorted()
     .map((f) => f.replace(/\.md$/u, '').replace(/^\d+-/u, ''));
@@ -95,7 +95,7 @@ const barOf = (page: string) => page.match(/<nav class="bar[ "][\s\S]*?<\/nav>/u
 const onlyAt = (mode: string) =>
   contentFiles.filter(
     (f) =>
-      f.startsWith('sabah-masaa/') &&
+      f.startsWith('al-sabah-wa-al-masa/') &&
       readFileSync(join(ADHKAR, f), 'utf8').includes(`mode: "${mode}"`)
   ).length;
 
@@ -129,11 +129,6 @@ beforeAll(() => {
 });
 
 describe('built site', () => {
-  it('ships no canvas page', () => {
-    expect(existsSync(join(DIST, 'canvas'))).toBe(false);
-    for (const page of [html, ...Object.values(pages)]) expect(page).not.toContain('/canvas');
-  });
-
   it('gives every page one stylesheet and no style of its own, so the cascade keeps its order', () => {
     const files = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((file) =>
       file.endsWith('.html')
@@ -327,7 +322,7 @@ describe('built site', () => {
   });
 
   it('ships both wird variants, and strikes neither', () => {
-    const page = pages['sabah-masaa']!;
+    const page = pages['al-sabah-wa-al-masa']!;
     expect(page).toContain('class="variant-text variant-text--sabah"');
     expect(page).toContain('class="variant-text variant-text--masaa"');
     expect(css).not.toContain('line-through');
@@ -457,9 +452,9 @@ describe('built site', () => {
   });
 
   it('counts the adhkar of the time that shows', () => {
-    const page = pages['sabah-masaa']!;
+    const page = pages['al-sabah-wa-al-masa']!;
     const kicker = page.match(/<p class="banner__kicker[^"]*">[\s\S]*?<\/p>/u)![0];
-    const total = countOf('sabah-masaa');
+    const total = countOf('al-sabah-wa-al-masa');
     expect(kicker).toContain(
       `<span class="variant-text variant-text--sabah">${adhkarLabel(total - onlyAt('masaa'))}</span>`
     );
@@ -519,7 +514,7 @@ describe('built site', () => {
   });
 
   it('switches between the morning and the evening form, and marks the one that shows', () => {
-    const page = pages['sabah-masaa']!;
+    const page = pages['al-sabah-wa-al-masa']!;
     const group = page.match(/<div class="wird-switch[^"]*" role="group"[\s\S]*?<\/div>/u)![0];
     expect(group).toContain(
       '<a class="wird-switch__option surface surface--segment text text--control" href="?w=s" data-wird-form="s" data-hover="fill">الصباح</a>'
@@ -548,7 +543,7 @@ describe('built site', () => {
   });
 
   it('shows the forms of tasbih as one choice of four, each phrase with its count', () => {
-    const page = pages['salah']!;
+    const page = pages['bad-al-salah']!;
     expect(page.match(/<li class="choices__item"/gu)).toHaveLength(4);
     expect(page).toContain('تكفي واحدة منها');
     const counts = page.match(/<span class="badge [^"]*">\s*[٠-٩]+/gu)!;
@@ -563,7 +558,7 @@ describe('built site', () => {
 
   it('hides a dhikr of the other time, in a list only, unless a link points at it', () => {
     const alone = own('al-sabah-wa-al-masa/asbahna-ala-fitrat-al-islam');
-    expect(pages['sabah-masaa']).toContain('entry--masaa');
+    expect(pages['al-sabah-wa-al-masa']).toContain('entry--masaa');
     expect(alone).not.toContain('entry--masaa');
     expect(css).toMatch(/\.entry--masaa:not\(:target\)[^{]*\{[^}]*display:none/u);
   });
@@ -577,7 +572,7 @@ describe('built site', () => {
   });
 
   it('names no form on a page whose adhkar have one form', () => {
-    for (const id of OCCASION_IDS.filter((other) => other !== 'sabah-masaa')) {
+    for (const id of OCCASION_IDS.filter((other) => other !== 'al-sabah-wa-al-masa')) {
       expect(pages[id]).not.toMatch(/class="wird-switch[ "]/u);
     }
   });
@@ -653,7 +648,7 @@ describe('built site', () => {
       (page) => page.match(/<title>([^<]+)<\/title>/u)![1]
     );
     expect(new Set(titles).size).toBe(titles.length);
-    expect(pages['nawm']).toContain('<title>أذكار النوم | وِردي</title>');
+    expect(pages['ind-al-nawm']).toContain('<title>أذكار النوم | وِردي</title>');
   });
 
   it('names a dhikr or hadith page by its headline alone, with no section', () => {
@@ -711,7 +706,7 @@ describe('built site', () => {
       const missing = files.filter(([href]) => !existsSync(join(DIST, href)));
       expect({ id, files: files.length, missing }).toEqual({
         id,
-        files: id === 'sabah-masaa' ? 18 : 9,
+        files: id === 'al-sabah-wa-al-masa' ? 18 : 9,
         missing: [],
       });
     }
@@ -1064,7 +1059,7 @@ describe('built site', () => {
 
   it('leads from each dhikr to the previous and the next in its occasion', () => {
     const list = contentFiles
-      .filter((f) => f.startsWith('nawm/'))
+      .filter((f) => f.startsWith('ind-al-nawm/'))
       .toSorted()
       .map((f) => `/${pageOf(f).path}/`);
     for (const [index, path] of list.entries()) {
@@ -1174,9 +1169,9 @@ describe('built site', () => {
     expect(page).toContain(`data-share-title="${full}"`);
     const crumbs = graphOf(page).find((node) => node['@type'] === 'BreadcrumbList')!;
     expect((crumbs['itemListElement'] as { name: string }[]).at(-1)!.name).toBe(full);
-    expect(pages['fi-al-salah']).toContain(`aria-label="نسخ: ${full}"`);
-    expect(pages['fi-al-salah']).toContain(`aria-label="صفحة الذكر: ${full}"`);
-    expect(pages['fi-al-salah']).toContain(`<h3 class="visually-hidden">${full}</h3>`);
+    expect(pages['athna-al-salah']).toContain(`aria-label="نسخ: ${full}"`);
+    expect(pages['athna-al-salah']).toContain(`aria-label="صفحة الذكر: ${full}"`);
+    expect(pages['athna-al-salah']).toContain(`<h3 class="visually-hidden">${full}</h3>`);
     expect(own('athna-al-salah/allahumma-ighfir-li-dhanbi-kullah')).toMatch(
       /<a class="neighbours__link[^"]*"[^>]*>[\s\S]*?[^ >] <span class="text text--body text--muted">في السجود<\/span>/u
     );
@@ -1295,8 +1290,8 @@ describe('built site', () => {
     const quran = 'kfgqpc-hafs';
     expect(facesOf(html)).toEqual([...ui, naskh]);
     expect(facesOf(notFound)).toEqual(ui);
-    expect(facesOf(pages['hamm']!)).toEqual([...ui, naskh]);
-    expect(facesOf(pages['nawm']!)).toEqual([...ui, naskh, quran]);
+    expect(facesOf(pages['al-hamm-wa-al-ghadab']!)).toEqual([...ui, naskh]);
+    expect(facesOf(pages['ind-al-nawm']!)).toEqual([...ui, naskh, quran]);
     expect(facesOf(own('ind-al-nawm/ayat-al-kursi'))).toEqual([...ui, naskh, quran]);
     expect(facesOf(own('al-hamm-wa-al-ghadab/dua-al-karb'))).toEqual([...ui, naskh]);
   });
@@ -1357,7 +1352,7 @@ describe('built site', () => {
   });
 
   it('shows the first آية of each of المعوذات, and no more', () => {
-    for (const id of ['sabah-masaa', 'salah', 'nawm']) {
+    for (const id of ['al-sabah-wa-al-masa', 'bad-al-salah', 'ind-al-nawm']) {
       const cards =
         pages[id]!.match(/<div class="entry__text[^"]*">[\s\S]*?<div class="entry__side">/gu) ?? [];
       const card = cards.find((c) => c.includes('ٱلْفَلَقِ'))!;
@@ -1374,9 +1369,9 @@ describe('built site', () => {
       readFileSync(join(ADHKAR, f), 'utf8').includes('ayat: "fold"')
     );
     expect(folded.toSorted()).toEqual([
-      'istiqaz/03-khawatim-al-imran.md',
-      'nawm/01-surata-al-isra-wa-al-zumar.md',
-      'nawm/02-surata-al-sajdah-wa-al-mulk.md',
+      'ind-al-istiqaz/03-khawatim-al-imran.md',
+      'ind-al-nawm/01-surata-al-isra-wa-al-zumar.md',
+      'ind-al-nawm/02-surata-al-sajdah-wa-al-mulk.md',
     ]);
     for (const file of folded) {
       const [occasion, name] = file
@@ -1408,9 +1403,9 @@ describe('built site', () => {
   });
 
   it('keeps آية الكرسي whole', () => {
-    const file = readFileSync(join(ADHKAR, 'nawm/04-ayat-al-kursi.md'), 'utf8').trim();
+    const file = readFileSync(join(ADHKAR, 'ind-al-nawm/04-ayat-al-kursi.md'), 'utf8').trim();
     const ending = file.slice(file.lastIndexOf(' ', file.length - 12) + 1);
-    expect(pages['nawm']).toContain(ending);
+    expect(pages['ind-al-nawm']).toContain(ending);
   });
 
   it('opens no سورة with the بسملة', () => {

@@ -78,7 +78,12 @@ describe('match', () => {
 
   it('finds a dhikr by the moment it is said, after the words and the place', () => {
     const said = [
-      rowOf({ title: 'افتح', words: 'اللهم افتح لي', about: 'إذا دخل المسجد', place: 'masjid' }),
+      rowOf({
+        title: 'افتح',
+        words: 'اللهم افتح لي',
+        about: 'إذا دخل المسجد',
+        place: 'al-adhan-wa-al-masjid',
+      }),
     ];
     expect(match(said, 'المسجد')!.hits).toEqual([0]);
   });

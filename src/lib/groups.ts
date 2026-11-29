@@ -4,12 +4,10 @@ import type { FORMS } from './schema';
 type FormNumber = (typeof FORMS)[number];
 
 export type Run<T> = {
-  readonly group: Option.Option<string>;
+  readonly group: Option.Option<Group>;
   readonly items: Array.NonEmptyReadonlyArray<T>;
 };
 export type Form<T> = { readonly form: FormNumber; readonly items: Array.NonEmptyReadonlyArray<T> };
-
-export class UnknownGroup extends Data.TaggedError('UnknownGroup')<{ readonly message: string }> {}
 
 export class MissingForm extends Data.TaggedError('MissingForm')<{ readonly message: string }> {}
 
@@ -24,7 +22,7 @@ function runsBy<T, K>(
   );
 }
 
-export function runsByGroup<T extends { readonly data: { readonly group?: string } }>(
+export function runsByGroup<T extends { readonly data: { readonly group?: Group } }>(
   entries: ReadonlyArray<T>
 ): ReadonlyArray<Run<T>> {
   return Array.map(
@@ -44,7 +42,7 @@ export const formsOf = <T extends { readonly data: { readonly form?: FormNumber 
         : Effect.succeed({ form: key, items })
   );
 
-export const GROUP_SLUGS: Readonly<Record<string, string>> = {
+export const GROUP_SLUGS = {
   القرآن: 'al-qiraah',
   'أصبحنا وأمسينا': 'asbahna-wa-amsayna',
   'الاستغفار والدعاء': 'al-istighfar-wa-al-dua',
@@ -145,15 +143,10 @@ export const GROUP_SLUGS: Readonly<Record<string, string>> = {
   'بعد صلاة الجمعة': 'bad-salat-al-jumuah',
   'في سائر يومها': 'fi-sair-yawmiha',
   'ساعة الإجابة': 'saat-al-ijabah',
-};
+} as const;
 
-export const groupId = (group: string): Effect.Effect<string, UnknownGroup> =>
-  Option.match(Record.get(GROUP_SLUGS, group), {
-    onSome: Effect.succeed,
-    onNone: () =>
-      Effect.fail(
-        new UnknownGroup({
-          message: `No slug for the group «${group}». Add one to GROUP_SLUGS in src/lib/groups.ts.`,
-        })
-      ),
-  });
+export type Group = keyof typeof GROUP_SLUGS;
+
+export const GROUPS: ReadonlyArray<Group> = Record.keys(GROUP_SLUGS);
+
+export const groupId = (group: Group): string => GROUP_SLUGS[group];

@@ -2,7 +2,7 @@
 
 The 136 emblems drawn in November 2026 and not chosen, and ten retired, so any section can take one instead of starting from nothing. Each sits under the section it was drawn for, on that section's color, but belongs to none now: any of them fits any section whose content carries its meaning.
 
-Each keeps the rules of the set: a 240-unit square, flat geometric shapes, black shade at low opacity, and one lit shape in full eggshell (`src/lib/palette.ts`). Each drawing is a still frame in `docs/emblem-ideas/`, and its shapes are the ones to draw again. The 68 of the second round are also in [`proposals/2026-11-27-emblems/index.html`](proposals/2026-11-27-emblems/index.html), with an Arabic caption each, on a page that tries any emblem on any section.
+Each keeps the rules of the set: a 240-unit square, flat geometric shapes, black shade at low opacity, and one lit shape in full eggshell (`src/lib/palette.ts`). Each drawing is a still frame in `docs/emblem-ideas/`, and its shapes are the ones to draw again.
 
 To use one:
 
@@ -11,7 +11,7 @@ To use one:
 3. Run `bun run opengraph` and `bun run opengraph:adhkar`, because the cards draw the emblems.
 4. Remove it from this page.
 
-## الصباح والمساء (`sabah-masaa`)
+## الصباح والمساء (`al-sabah-wa-al-masa`)
 
 ### The horizon
 
@@ -93,7 +93,7 @@ Nine places of the sun on its arc from east to west, the lit one at the horizon:
 
 A grid of strokes, each leaning its own way, and one lit stroke standing straight. «أصبحنا على فطرة الإسلام».
 
-## الأذان والمسجد (`masjid`)
+## الأذان والمسجد (`al-adhan-wa-al-masjid`)
 
 ### The call
 
@@ -149,7 +149,7 @@ Twelve drops in rows, one limb after another, the last drop lit. Then come «ا�
 
 «اللهم افتح لي أبواب رحمتك». An arched door pushed open, and the light through its gap.
 
-## أثناء الصلاة (`fi-al-salah`)
+## أثناء الصلاة (`athna-al-salah`)
 
 ### Standing, bowing, prostrating
 
@@ -187,7 +187,7 @@ Rows around the Kaʿbah from above: squares inside squares, all facing one lit c
 
 A ring in four arcs: standing, bowing, prostrating, sitting. The prostration is lit, where «سبحان ربي الأعلى» is said.
 
-## بعد الصلاة (`salah`)
+## بعد الصلاة (`bad-al-salah`)
 
 ### Three rings of beads
 
@@ -269,7 +269,7 @@ Three tall bars, the third lit: «أستغفر الله» three times, the first
 
 «اللهم أعني على ذكرك وشكرك وحسن عبادتك». Three circles bound in a triangle, the top one lit.
 
-## عند النوم (`nawm`)
+## عند النوم (`ind-al-nawm`)
 
 ### The closing eye
 
@@ -307,7 +307,7 @@ Three tall bars, the third lit: «أستغفر الله» three times, the first
 
 «باسمك اللهم أموت وأحيا». A curve goes down into the night and up again, with the lit point at its depth.
 
-## عند الاستيقاظ (`istiqaz`)
+## عند الاستيقاظ (`ind-al-istiqaz`)
 
 ### The opening eye
 
@@ -351,7 +351,7 @@ A grid of dark windows and one lit: «من تعار من الليل» and rememb
 
 Bands of night, lighter as they go down, and the first lit line at the horizon.
 
-## كل وقت (`mutlaq`)
+## كل وقت (`kull-waqt`)
 
 ### Without end
 
@@ -503,7 +503,7 @@ Harm falls on every side, and a lit arc shelters what is under it.
 
 From the content: «أعوذ بك من زوال نعمتك، وتحول عافيتك، وفجاءة نقمتك».
 
-## المواسم والحج (`mawasim`)
+## المواسم والحج (`al-mawasim-wa-al-hajj`)
 
 ### The new moon
 
@@ -535,7 +535,7 @@ Ten nights in two rows, and one lit, not known which. «اللهم إنك عفو
 
 «ذهب الظمأ، وابتلت العروق». A vessel outlined in shade, filled with light at the fast's breaking.
 
-## الطعام والشراب (`taam`)
+## الطعام والشراب (`al-taam-wa-al-sharab`)
 
 ### A bowl and dates
 
@@ -567,7 +567,7 @@ A stem with fruit on both sides, and the first fruit lit at its top: the dua on 
 
 «اللهم أطعم من أطعمني وأسق من أسقاني». Two vessels facing each other, the lower one lit: what is given comes back.
 
-## البيت والأهل (`bayt`)
+## البيت والأهل (`al-bayt-wa-al-ahl`)
 
 ### The new garment
 
@@ -587,7 +587,7 @@ A stem with fruit on both sides, and the first fruit lit at its top: the dua on 
 
 «بارك الله لك، وبارك عليك، وجمع بينكما في خير». Two paths meeting at a lit point.
 
-## الخروج والسفر (`safar`)
+## الخروج والسفر (`al-khuruj-wa-al-safar`)
 
 ### The winding road
 
@@ -613,7 +613,7 @@ A winding road with three stops, and a lit traveler at its end. It was the emble
 
 «أعوذ بكلمات الله التامات من شر ما خلق», said on stopping at a place: a lit dome over a tent.
 
-## الناس والمجالس (`nas`)
+## الناس والمجالس (`al-nas-wa-al-majalis`)
 
 ### The meeting
 
@@ -645,7 +645,7 @@ Eight seats in a ring, and the lit one is who stood and said «كفارة الم
 
 Two arrows in a circle, the returning one lit: a favour goes, and «جزاك الله خيرا» comes back.
 
-## الهم والغضب (`hamm`)
+## الهم والغضب (`al-hamm-wa-al-ghadab`)
 
 ### Relief
 
@@ -683,7 +683,7 @@ One road becomes two, and one of them is lit: «دعاء الاستخارة».
 
 «أعوذ بالله من الشيطان الرجيم» in anger: a sharp line that settles into a lit straight one.
 
-## المرض والرقية (`marad`)
+## المرض والرقية (`al-marad-wa-al-ruqyah`)
 
 ### The pulse
 
@@ -709,7 +709,7 @@ A lit pulse across faint lines. It was the emblem of «المرض والرقية
 
 «لا بأس، طهور إن شاء الله». A lit square, and small squares falling away from it.
 
-## الموت والجنائز (`janaiz`)
+## الموت والجنائز (`al-mawt-wa-al-janaiz`)
 
 ### Layers of earth
 
@@ -735,7 +735,7 @@ Layers of earth, darker as they go down, with a lit resting place. It was the em
 
 «السلام عليكم أهل الديار من المؤمنين والمسلمين». Rows of graves, and the visitor's lit path between them.
 
-## المطر والريح (`matar`)
+## المطر والريح (`al-matar-wa-al-rih`)
 
 ### Slanted rain
 
@@ -761,7 +761,7 @@ Rain in slanted strokes, with one lit drop. It was the emblem of «المطر و
 
 Three gusts that curl at their ends, the middle one lit. «اللهم إني أسألك خيرها».
 
-## سنن الجمعة (`jumuah`)
+## سنن الجمعة (`sunan-al-jumuah`)
 
 ### The five hours
 
@@ -881,7 +881,7 @@ Retired: the second emblem of الجمعة.
 
 «أو يمس من طيب بيته». A censer with a thin lit thread of smoke.
 
-## الطب النبوي (`tibb`)
+## الطب النبوي (`al-tibb-al-nabawi`)
 
 ### A third for breath
 
