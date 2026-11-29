@@ -2,13 +2,14 @@
 import Badge from './Badge.astro';
 import { timesLabel } from '../lib/arabic';
 import type { Phrase } from '../lib/phrases';
+import { classes as css } from '../styles/components/phrase.classes';
 
 type Props = Phrase;
 
 const { text, count } = Astro.props;
 ---
 
-<span class="phrase">
+<span class={css.phrase}>
   <span>{text}</span>
   <Badge>{timesLabel(count)}</Badge>
 </span>

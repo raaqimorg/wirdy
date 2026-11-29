@@ -6,6 +6,7 @@ import { formLabel } from '../lib/arabic';
 import type { AdhkarEntry } from '../lib/collection';
 import { formsOf } from '../lib/groups';
 import { slugOf } from '../lib/permalink';
+import { classes as css } from '../styles/components/choices.classes';
 
 interface Props {
   entries: ReadonlyArray<AdhkarEntry>;
@@ -15,10 +16,10 @@ const { entries } = Astro.props;
 const forms = Effect.runSync(formsOf(entries));
 ---
 
-<ol class:list={['choices', ...surfaceClassOf({ kind: 'panel' })]}>
+<ol class:list={[css.choices, ...surfaceClassOf({ kind: 'panel' })]}>
   {forms.map(({ form, items }) => (
-    <li class="choices__item">
-      <h3 class:list={['choices__title', ...textClassOf({ variant: 'heading' })]}>
+    <li class={css.choices__item}>
+      <h3 class:list={[css.choices__title, ...textClassOf({ variant: 'heading' })]}>
         {formLabel(form)}
       </h3>
       <ol>

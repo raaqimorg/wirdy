@@ -1,4 +1,5 @@
 ---
+import { classes as css } from '../styles/components/entry-list.classes';
 interface Props {
   variant?: 'plain' | 'titled' | 'single' | undefined;
 }
@@ -6,6 +7,6 @@ interface Props {
 const { variant = 'plain' } = Astro.props;
 ---
 
-<ol class:list={['entry-list', variant !== 'plain' && `entry-list--${variant}`]}>
+<ol class:list={[css['entry-list'], variant !== 'plain' && css[`entry-list--${variant}`]]}>
   <slot />
 </ol>

@@ -5,6 +5,7 @@ import Takhrij from './Takhrij.astro';
 import { timeOf } from '../lib/lead';
 import type { Dhikr } from '../lib/schema';
 import { takhrijLine } from '../lib/takhrij';
+import { classes as css } from '../styles/components/entry.classes';
 
 type Where =
   | { where: 'page' }
@@ -38,24 +39,24 @@ const field = textClassOf({ variant: 'caption', ink: 'faint' });
 const value = textClassOf({ variant: 'caption' });
 const daytime = time === undefined ? undefined : timeOf(time);
 const Fold = single ? Fragment : 'details';
-const fold = single ? {} : { class: 'entry__more' };
+const fold = single ? {} : { class: css.entry__more };
 ---
 
 <li
   class:list={[
-    'entry',
-    single && 'entry--single',
-    props.where === 'choice' && 'entry--nested',
-    text !== 'plain' && `entry--${text}`,
-    time && `entry--${time}`,
+    css.entry,
+    single && css['entry--single'],
+    props.where === 'choice' && css['entry--nested'],
+    text !== 'plain' && css[`entry--${text}`],
+    time && css[`entry--${time}`],
     ...surfaceClassOf({ kind: 'panel' }),
   ]}
   id={id}
 >
-  <div class="entry__main">
+  <div class={css.entry__main}>
     {Heading && name === undefined && <Heading class="visually-hidden">{title}</Heading>}
     {Heading && name !== undefined && (
-      <Heading class:list={['entry__name', ...textClassOf({ variant: 'kicker' })]}>
+      <Heading class:list={[css.entry__name, ...textClassOf({ variant: 'kicker' })]}>
         {name}
         {title.startsWith(name) && title !== name && (
           <span class="visually-hidden">{title.slice(name.length)}</span>
@@ -64,57 +65,57 @@ const fold = single ? {} : { class: 'entry__more' };
     )}
     {(count || moment || daytime) && (
       <p
-        class:list={['entry__lead', ...textClassOf({ variant: 'label' })]}
+        class:list={[css.entry__lead, ...textClassOf({ variant: 'label' })]}
         data-time-only={!count && !moment ? '' : undefined}
       >
         {count && (
-          <span class:list={['entry__count', ...textClassOf({ variant: 'label', ink: 'tone' })]}>
+          <span class:list={[css.entry__count, ...textClassOf({ variant: 'label', ink: 'tone' })]}>
             {count}
           </span>
         )}
         {count && moment && '، '}
         {moment}
         {daytime && (
-          <span class="entry__time">
+          <span class={css.entry__time}>
             {(count || moment) && '، '}
             {daytime}
           </span>
         )}
       </p>
     )}
-    {how && <p class:list={['entry__how', ...quiet]}>{how}</p>}
-    {rawi && <p class:list={['entry__rawi', ...quiet]}>{rawi}</p>}
-    <div class:list={['entry__text', ...textClassOf({ variant: reading })]}>
+    {how && <p class:list={[css.entry__how, ...quiet]}>{how}</p>}
+    {rawi && <p class:list={[css.entry__rawi, ...quiet]}>{rawi}</p>}
+    <div class:list={[css.entry__text, ...textClassOf({ variant: reading })]}>
       <slot />
     </div>
   </div>
   <Fold {...fold}>
     {!single && (
       <summary
-        class:list={['entry__toggle', ...textClassOf({ variant: 'kicker' })]}
+        class:list={[css.entry__toggle, ...textClassOf({ variant: 'kicker' })]}
         data-hover="line"
       >
-        <span class="entry__toggle-closed">التخريج</span>
-        <span class="entry__toggle-open">إخفاء</span>
+        <span class={css['entry__toggle-closed']}>التخريج</span>
+        <span class={css['entry__toggle-open']}>إخفاء</span>
         <Icon name="chevron" />
       </summary>
     )}
-    <div class="entry__side">
-      <dl class="entry__info">
+    <div class={css.entry__side}>
+      <dl class={css.entry__info}>
         {fadl && (
-          <div class="entry__row">
+          <div class={css.entry__row}>
             <dt class:list={field}>الفضل</dt>
-            <dd class:list={['entry__words', ...quiet]}>{fadl}</dd>
+            <dd class:list={[css.entry__words, ...quiet]}>{fadl}</dd>
           </div>
         )}
-        <div class="entry__row">
+        <div class={css.entry__row}>
           <dt class:list={field}>التخريج</dt>
           <dd class:list={value}>
             <Takhrij href={takhrij.url} text={takhrijLine(takhrij)} />
           </dd>
         </div>
         {text === 'quran' && (
-          <div class="entry__row">
+          <div class={css.entry__row}>
             <dt class:list={field}>النص</dt>
             <dd class:list={value}>
               <Takhrij href="https://tanzil.net/" text="موقع تنزيل" />

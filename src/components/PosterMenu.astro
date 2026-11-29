@@ -11,6 +11,8 @@ import {
   type Poster,
   type ThemeName,
 } from '../lib/poster';
+import { classes as icon } from '../styles/components/icon.classes';
+import { classes as css } from '../styles/components/poster-menu.classes';
 
 interface Props {
   posters: ReadonlyArray<Poster>;
@@ -42,41 +44,46 @@ const save = controlOf({ feedback: 'tone', ring: 'outside' });
   <div class="poster-menu" data-poster-menu data-posters={JSON.stringify(files)}>
     <Button
       variant="icon"
-      place="poster-menu__button"
+      place={css['poster-menu__button']}
       aria-label="صورة للمشاركة"
       data-sheet-open="posters"
     >
       <Icon name="share" />
     </Button>
     <dialog
-      class:list={['poster-menu__panel', ...surfaceClassOf({ kind: 'menu' })]}
+      class:list={[css['poster-menu__panel'], ...surfaceClassOf({ kind: 'menu' })]}
       id="posters"
       aria-label="صورة للمشاركة"
       data-sheet
       autofocus
     >
-      <div class="poster-menu__head" data-sheet-handle>
+      <div class={css['poster-menu__head']} data-sheet-handle>
         <span
-          class:list={['poster-menu__grabber', ...surfaceClassOf({ kind: 'handle' })]}
+          class:list={[css['poster-menu__grabber'], ...surfaceClassOf({ kind: 'handle' })]}
           aria-hidden="true"
         />
         <p class:list={textClassOf({ variant: 'strong' })}>صورة للمشاركة</p>
-        <Button variant="icon" place="poster-menu__close" aria-label="إغلاق" data-sheet-close>
+        <Button
+          variant="icon"
+          place={css['poster-menu__close']}
+          aria-label="إغلاق"
+          data-sheet-close
+        >
           <Icon name="close" />
         </Button>
       </div>
-      <div class="poster-menu__body">
+      <div class={css['poster-menu__body']}>
         <p
-          class:list={['poster-menu__heading', ...textClassOf({ variant: 'caption' })]}
+          class:list={[css['poster-menu__heading'], ...textClassOf({ variant: 'caption' })]}
           id="poster-format"
         >
           الشكل
         </p>
-        <div class="poster-menu__group" role="radiogroup" aria-labelledby="poster-format">
+        <div class={css['poster-menu__group']} role="radiogroup" aria-labelledby="poster-format">
           {FORMATS.map((format) => (
             <button
               class:list={[
-                'poster-menu__option',
+                css['poster-menu__option'],
                 ...option.class,
                 ...textClassOf({ variant: 'row' }),
               ]}
@@ -86,29 +93,29 @@ const save = controlOf({ feedback: 'tone', ring: 'outside' });
               data-poster-format={format.name}
               data-hover={option['data-hover']}
             >
-              <Icon name="check" place="poster-menu__check" ink="tone" />
+              <Icon name="check" place={css['poster-menu__check']} ink="tone" />
               <span
                 class:list={[
-                  'poster-menu__shape',
-                  `poster-menu__shape--${format.name}`,
+                  css['poster-menu__shape'],
+                  css[`poster-menu__shape--${format.name}`],
                   ...surfaceClassOf({ kind: 'swatch' }),
                 ]}
               />
-              <span class="poster-menu__name">{format.title}</span>
+              <span class={css['poster-menu__name']}>{format.title}</span>
             </button>
           ))}
         </div>
         <p
-          class:list={['poster-menu__heading', ...textClassOf({ variant: 'caption' })]}
+          class:list={[css['poster-menu__heading'], ...textClassOf({ variant: 'caption' })]}
           id="poster-theme"
         >
           اللون
         </p>
-        <div class="poster-menu__group" role="radiogroup" aria-labelledby="poster-theme">
+        <div class={css['poster-menu__group']} role="radiogroup" aria-labelledby="poster-theme">
           {themes.map((theme) => (
             <button
               class:list={[
-                'poster-menu__option',
+                css['poster-menu__option'],
                 ...option.class,
                 ...textClassOf({ variant: 'row' }),
               ]}
@@ -118,19 +125,19 @@ const save = controlOf({ feedback: 'tone', ring: 'outside' });
               data-poster-theme={theme}
               data-hover={option['data-hover']}
             >
-              <Icon name="check" place="poster-menu__check" ink="tone" />
+              <Icon name="check" place={css['poster-menu__check']} ink="tone" />
               <span
                 class:list={[
-                  'poster-menu__swatch',
+                  css['poster-menu__swatch'],
                   ...surfaceClassOf({ kind: theme === 'light' ? 'swatch-day' : 'swatch-night' }),
                 ]}
               />
-              <span class="poster-menu__name">
+              <span class={css['poster-menu__name']}>
                 {THEME_TITLES[theme]}
                 {theme === 'dark' && (
                   <span
                     class:list={[
-                      'poster-menu__note',
+                      css['poster-menu__note'],
                       ...textClassOf({ variant: 'fine', ink: 'muted' }),
                     ]}
                   >
@@ -142,11 +149,11 @@ const save = controlOf({ feedback: 'tone', ring: 'outside' });
           ))}
         </div>
       </div>
-      <div class="poster-menu__foot">
+      <div class={css['poster-menu__foot']}>
         <span class="visually-hidden" role="status" data-status />
         <a
           class:list={[
-            'poster-menu__save',
+            css['poster-menu__save'],
             ...save.class,
             ...textClassOf({ variant: 'strong', ink: 'eggshell' }),
           ]}
@@ -155,8 +162,8 @@ const save = controlOf({ feedback: 'tone', ring: 'outside' });
           data-poster-save
           data-hover={save['data-hover']}
         >
-          <Icon name="save" place="poster-menu__icon icon--idle" />
-          <Icon name="check" place="poster-menu__icon icon--done" />
+          <Icon name="save" place={`${css['poster-menu__icon']} ${icon['icon--idle']}`} />
+          <Icon name="check" place={`${css['poster-menu__icon']} ${icon['icon--done']}`} />
           <span data-label>حفظ الصورة</span>
         </a>
       </div>

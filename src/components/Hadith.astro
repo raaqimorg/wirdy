@@ -7,6 +7,8 @@ import { hadithPath } from '../lib/permalink';
 import type { Hadith } from '../lib/schema';
 import type { Guide } from '../lib/site';
 import { isOpening } from '../lib/title';
+import { classes as entry } from '../styles/components/entry.classes';
+import { classes as icon } from '../styles/components/icon.classes';
 
 interface Props {
   guide: Guide;
@@ -40,24 +42,24 @@ const path = hadithPath(guide, slug);
 >
   <p>{body.trim()}</p>
   {!single && (
-    <div slot="actions" class="entry__acts">
+    <div slot="actions" class={entry.entry__acts}>
       <span class="visually-hidden" role="status" data-status />
       <Button
         variant="text"
         text={{ variant: 'label', ink: 'tone' }}
-        place="entry__act"
+        place={entry.entry__act}
         aria-label={`نسخ: ${data.title}`}
         data-copy={copy.sabah}
       >
-        <Icon name="copy" place="icon--idle" />
-        <Icon name="check" place="icon--done" />
-        <Icon name="alert" place="icon--fail" />
+        <Icon name="copy" place={icon['icon--idle']} />
+        <Icon name="check" place={icon['icon--done']} />
+        <Icon name="alert" place={icon['icon--fail']} />
         <span data-label>نسخ</span>
       </Button>
       <Button
         variant="text"
         text={{ variant: 'label', ink: 'tone' }}
-        place="entry__act"
+        place={entry.entry__act}
         href={path}
         aria-label={`صفحة الحديث: ${data.title}`}
       >
