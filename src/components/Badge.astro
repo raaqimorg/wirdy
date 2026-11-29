@@ -1,7 +1,8 @@
 ---
 import { textClassOf } from '../lib/primitives';
+import { classes as css } from '../styles/components/badge.classes';
 ---
 
-<span class:list={['badge', ...textClassOf({ variant: 'label', ink: 'tone' })]}>
+<span class:list={[css.badge, ...textClassOf({ variant: 'label', ink: 'tone' })]}>
   <slot />
 </span>

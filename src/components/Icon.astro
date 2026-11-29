@@ -1,5 +1,6 @@
 ---
 import { ICON_GRID, ICONS, type IconName } from '../lib/icons';
+import { classes as css } from '../styles/components/icon.classes';
 
 interface Props {
   name: IconName;
@@ -12,7 +13,7 @@ const { paths } = ICONS[name];
 ---
 
 <svg
-  class:list={['icon', 'icon--line', ink !== undefined && `text--${ink}`, place]}
+  class:list={[css.icon, css['icon--line'], ink !== undefined && `text--${ink}`, place]}
   viewBox={`0 0 ${ICON_GRID} ${ICON_GRID}`}
   aria-hidden="true"
 >

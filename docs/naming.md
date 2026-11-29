@@ -20,7 +20,7 @@ The names of folders, files, functions, types, constants, tests, and scripts. Re
 - `src/scripts/`: the search module script and the service worker.
 - `src/canvas/`: the dev-only design system canvas: its routes, its content library, and its page scripts.
 - `src/styles/primitives/`: one stylesheet per primitive, imported by `index.css` before the components.
-- `scripts/<topic>/`: the Bun scripts (`check`, `drift`, `gallery`, `icons`, `opengraph`, `posters`, `promo`, `urls`, `verification`, `visits`).
+- `scripts/<topic>/`: the Bun scripts (`check`, `classes`, `drift`, `gallery`, `icons`, `opengraph`, `posters`, `promo`, `urls`, `verification`, `visits`).
 - `src/lib/fixtures/`: the saved pages the tests read.
 
 ## Files
@@ -29,7 +29,7 @@ The names of folders, files, functions, types, constants, tests, and scripts. Re
 - No `utils.ts`, `helpers.ts`, `constants.ts`, or `types.ts`. Put a helper, constant, or type in the file that uses it, and move it when a second file needs it.
 - Put a type beside its schema: `Dhikr` with `dhikrSchema` in `schema.ts`.
 - Name a component file in PascalCase: `OccasionCard.astro`.
-- Name its stylesheet in kebab-case: `src/styles/components/occasion-card.css`.
+- Name its stylesheet in kebab-case: `src/styles/components/occasion-card.css`, and its class map after it: `occasion-card.classes.ts`.
 - Name its board after it, with `.states.ts`: `src/components/OccasionCard.states.ts`, which exports `BOARD`, and for a primitive also the props Schema (`textProps`) and its type (`TextProps`).
 - Name a page for its URL, in transliterated Arabic: `al-tibb-al-nabawi.astro` serves `/al-tibb-al-nabawi/`. Name a route parameter for what it holds: `[occasion]`, `[dhikr]`.
 - Name an endpoint for the file it serves: `robots.txt.ts`, `sitemap.xml.ts`.

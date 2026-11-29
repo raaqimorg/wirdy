@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import { controlOf, textClassOf, type TextStyle } from '../lib/primitives';
+import { classes as css } from '../styles/components/button.classes';
 
 type Label = Extract<TextStyle, { variant: 'label' | 'control' | 'fine' | 'note' | 'body' }>;
 
@@ -32,8 +33,8 @@ const Tag = href === undefined ? 'button' : 'a';
 
 <Tag
   class:list={[
-    'button',
-    (variant === 'text' || variant === 'icon') && `button--${variant}`,
+    css.button,
+    (variant === 'text' || variant === 'icon') && css[`button--${variant}`],
     ...control.class,
     ...textClassOf(text ?? LABEL[variant]),
     place,

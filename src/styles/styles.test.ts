@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
+import { classMapOf, classNamesOf } from '../lib/classes';
 import { PALETTE } from '../lib/palette';
 import {
   ARC,
@@ -22,17 +23,52 @@ const read = (file: string) => readFileSync(join(STYLES, file), 'utf8');
 const pascal = (name: string) =>
   name.replaceAll(/(^|-)([a-z])/gu, (_, __, c: string) => c.toUpperCase());
 
-const blocks = readdirSync(join(STYLES, 'components')).map((file) => file.replace('.css', ''));
+const componentSheets = readdirSync(join(STYLES, 'components')).filter((file) =>
+  file.endsWith('.css')
+);
+const blocks = componentSheets.map((file) => file.replace(/\.css$/u, ''));
+const sheetOf = (block: string) => `components/${block}.css`;
+const componentOf = (block: string) =>
+  readFileSync(join(COMPONENTS, `${pascal(block)}.astro`), 'utf8');
+const camel = (name: string) => name.replaceAll(/-([a-z])/gu, (_, c: string) => c.toUpperCase());
+
+const SRC = join(process.cwd(), 'src');
+const markup = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+  .filter((file) => file.endsWith('.astro'))
+  .map((file) => ({ file, source: readFileSync(join(SRC, file), 'utf8') }));
+const mapImports = (source: string) =>
+  [
+    ...source.matchAll(
+      /^import \{ classes as (\w+) \} from '[./]+\/styles\/components\/([\w-]+)\.classes';$/gmu
+    ),
+  ].map(([, name, block]) => ({ name: name!, block: block! }));
+const classNames = new Set(blocks.flatMap((block) => classNamesOf(read(sheetOf(block)))));
+const isClass = (name: string) =>
+  classNames.has(name) ||
+  (/(?:__|--)$/u.test(name) && [...classNames].some((known) => known.startsWith(name)));
+const classesWritten = (source: string) => {
+  const code = source
+    .replaceAll(/<script[\s\S]*?<\/script>/gu, '')
+    .replaceAll(/\w+\[(['`])[^'`]*\1\]/gu, '');
+  const attributes = [...code.matchAll(/\s(?:class|place)="([^"]*)"/gu)].flatMap(([, value]) =>
+    value!.split(/\s+/u)
+  );
+  const lists = [...code.matchAll(/class:list=\{\[([\s\S]*?)\]\}/gu)].flatMap(([, inner]) =>
+    [...inner!.matchAll(/(?:^|,)\s*'([^']*)'(?=\s*(?:,|$))/gu)].flatMap(([, value]) =>
+      value!.split(/\s+/u)
+    )
+  );
+  const parts = [...code.matchAll(/['"`]([a-z][\w-]*(?:__|--)[\w-]*)/gu)].map(([, name]) => name!);
+  return [...new Set([...attributes, ...lists, ...parts])].filter((name) => isClass(name));
+};
 const primitives = readdirSync(join(STYLES, 'primitives')).map((file) => `primitives/${file}`);
 const sheets = ['tokens.css', 'base.css', 'utilities.css', 'fonts.css', ...primitives];
-const everything = [...sheets, ...blocks.map((block) => `components/${block}.css`)].map((file) =>
-  read(file)
-);
+const everything = [...sheets, ...blocks.map((block) => sheetOf(block))].map((file) => read(file));
 const all = everything.join('\n');
 const tokens = read('tokens.css');
 
 const panelOf = (block: string) =>
-  read(`components/${block}.css`)
+  read(sheetOf(block))
     .match(/\.[\w-]+__panel \{[\s\S]*?@media \(min-width: 40rem\) \{[\s\S]*?\n\}\n/u)![0]
     .replaceAll(block, 'menu');
 
@@ -244,7 +280,7 @@ describe('the separators of a list', () => {
       '.search-row:is(:hover, :active)::before,\n.search-row:is(:hover, :active) + .search-row::before {\n  opacity: 0;',
     ],
   ])('hide the two around a highlighted row in %s', (block, rule) => {
-    expect(read(`components/${block}.css`)).toContain(rule);
+    expect(read(sheetOf(block))).toContain(rule);
   });
 });
 
@@ -328,9 +364,37 @@ describe('the banner', () => {
 });
 
 describe('the component styles', () => {
-  it('are each imported once', () => {
+  it('are each imported once, in the order of the index', () => {
     const imports = [...read('index.css').matchAll(/"\.\/components\/([\w-]+)\.css"/gu)];
     expect(imports.map(([, name]) => name!).toSorted()).toEqual(blocks.toSorted());
+  });
+
+  it.each(blocks)('%s has a class map that lists every class it selects', (block) => {
+    expect(read(`components/${block}.classes.ts`)).toBe(
+      classMapOf(classNamesOf(read(sheetOf(block))))
+    );
+  });
+
+  it.each(blocks)('%s gives its class map to its own component as css', (block) => {
+    expect(mapImports(componentOf(block))).toContainEqual({ name: 'css', block });
+  });
+
+  it('give their class map as css to their own component, and under their own name to any other file', () => {
+    const strays = markup.flatMap(({ file, source }) =>
+      mapImports(source)
+        .filter(({ name, block }) =>
+          file === `components/${pascal(block)}.astro` ? name !== 'css' : name !== camel(block)
+        )
+        .map(({ name, block }) => `${file}: ${name} from ${block}`)
+    );
+    expect(strays).toEqual([]);
+  });
+
+  it('are written by a page or a component only through their class map', () => {
+    const written = markup.flatMap(({ file, source }) =>
+      classesWritten(source).map((name) => `${file}: ${name}`)
+    );
+    expect(written).toEqual([]);
   });
 
   it.each(blocks)('%s belongs to a component of the same name', (block) => {
@@ -342,7 +406,7 @@ describe('the component styles', () => {
   });
 
   it.each(blocks)('%s styles only its own block', (block) => {
-    const css = read(`components/${block}.css`).replaceAll(/@keyframes[\s\S]*?\n\}/gu, '');
+    const css = read(sheetOf(block)).replaceAll(/@keyframes[\s\S]*?\n\}/gu, '');
     const names = [...css.matchAll(/\.([a-z][\w-]*)/gu)].map(([, name]) => name!);
     const own = new RegExp(`^${block}(__|--|$)`, 'u');
     expect(names.filter((name) => !own.test(name))).toEqual([]);
@@ -492,7 +556,7 @@ describe('the primitives', () => {
   it('own type, color, and surfaces in every stylesheet of a component', () => {
     expect(
       blocks.flatMap((block) =>
-        ownedIn(read(`components/${block}.css`)).map((property) => `${block}: ${property}`)
+        ownedIn(read(sheetOf(block))).map((property) => `${block}: ${property}`)
       )
     ).toEqual([]);
   });

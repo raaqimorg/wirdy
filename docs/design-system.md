@@ -7,8 +7,8 @@ The shape of the styles and the components: tokens, then base styles, then one s
 - `src/styles/tokens.css`: every color, font, size, space, radius, and duration. No other stylesheet holds a raw value.
 - `src/styles/base.css`: the reset, the elements, the focus ring, and the hover and press of every control ([States](#states)). A button or a field starts with no padding and the line height of its text, so no browser's own default shows, and Chromium and Safari draw it alike.
 - `src/styles/utilities.css`: four classes of no component: `container`, `visually-hidden`, `salawat`, and `page` (the paper of a page with a color).
-- `src/styles/components/`: one file for each component, with its name (`EntryList.astro`, `entry-list.css`).
-- `src/styles/index.css`: the imports, in order. A component comes before the ones that use it.
+- `src/styles/components/`: one file for each component, with its name (`EntryList.astro`, `entry-list.css`), and beside it its class map (`entry-list.classes.ts`), which `bun run classes` writes: each class the sheet selects, mapped to itself. The component imports the map as `css` and writes each class through it (`css['entry-list']`), so a class the sheet lacks is a type error. A parent that places a child's class imports the child's map under the child's name (`icon['icon--idle']`) ([`exceptions.md`](exceptions.md#each-stylesheet-has-a-class-map)).
+- `src/styles/index.css`: the imports, in order. A component comes before the ones that use it. It is the only place a stylesheet is imported, so the site ships one stylesheet in this order.
 - `src/lib/palette.ts`: the colors TypeScript and the scripts need. It reads them from `tokens.css` at build time ([`exceptions.md`](exceptions.md#the-palette-reads-the-tokens)).
 - `src/layouts/`: `Paper` (the document), `Home` (the home, search, and 404 pages), and `Section` (every page with a color).
 
@@ -179,7 +179,7 @@ A frame lists its board's problems in red: more shapes than 48, a boolean that c
 ## To add a component
 
 1. Write `src/components/Name.astro`.
-2. For styles, write `src/styles/components/name.css` and import it in `src/styles/index.css`. Leave type, color, surfaces, and gaps to the primitives.
+2. For styles, write `src/styles/components/name.css`, import it in `src/styles/index.css`, run `bun run classes`, and write each class in `Name.astro` through `import css from '../styles/components/name.classes'`. Leave type, color, surfaces, and gaps to the primitives.
 3. Use the tokens. If none fits, take the nearest. Add a token only for a new value the design needs.
 4. Write `src/components/Name.states.ts`: its props as a `Schema` and the real content that fills them. Open the canvas and look at every cell.
 
@@ -188,5 +188,6 @@ A frame lists its board's problems in red: more shapes than 48, a boolean that c
 - `stylelint` (`.stylelintrc.json`) refuses a raw color, spacing, corner, type size, line, line height, weight, or duration outside `tokens.css`, any `px`, a physical direction (`margin-top`, not `margin-block-start`), a class of another shape, `!important`, and any other breakpoint. A spacing, a corner, or a type size takes no unit at all (`em`, `%`, `lh`, `vw` included), only a token, `0`, or a `calc` of tokens. A color takes no color function (`oklch`, `color-mix`, and the rest) and no name. `styles.test.ts` proves each refusal. The three values that break it carry a `stylelint-disable` with their reason: the visually hidden box in `utilities.css`, the padding of a plain foot row in `entry.css`, and the gap before ۝ in `surah.css`.
 - `bun run drift` reads the computed styles of every page in each state, in Chromium and WebKit, at four widths and in both modes, and lists each value that resolves to no token ([`development.md`](development.md#commands)). `bun run drift:check` lists what a change moved on screen.
 - `prettier` with `prettier-plugin-astro` formats the Astro files, because oxfmt does not.
-- `src/styles/styles.test.ts` checks that each token is defined and used, that the dark values and the palette match, and that each stylesheet styles only its own component.
-- `src/build.test.ts` checks that the classes in the pages and in the CSS are the same.
+- `src/styles/styles.test.ts` checks that each token is defined and used, that the dark values and the palette match, and that each stylesheet styles only its own component. It checks that each class map lists exactly the classes its sheet selects, that a component imports its own map as `css` and another file imports it under the block's name, and that no page or component writes a class of a component as a string (in `class`, `class:list`, or `place`). Only the inline scripts and `src/scripts/search.ts` name classes as strings, to find or toggle them.
+- `astro check` fails on a class a map lacks.
+- `src/build.test.ts` checks that the classes in the pages and in the CSS are the same, and that every page links the one stylesheet and has no `<style>` of its own, so the CSS keeps the order of `index.css`.
