@@ -1,6 +1,6 @@
 ---
 title: "الحسبلة"
-headline: "حسبنا الله ونعم الوكيل"
+headline: "الحسبلة: حسبنا الله ونعم الوكيل"
 occasion: "hamm"
 order: 12
 count: 1
