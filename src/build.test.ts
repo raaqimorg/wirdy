@@ -1236,6 +1236,7 @@ describe('built site', () => {
       /<h1 class="hero[^"]*">\s*<span class="hero__words">\s*لم نجد هذه الصفحة،\s+<span class="[^"]*text--faint">\s*اختر قسما، أو ابحث عن الذكر\s*<\/span>/u
     );
     expect(notFound).not.toContain('class="banner');
+    expect(notFound).not.toContain('og:url');
     for (const path of sectionPages) {
       expect(notFound).toMatch(cardTo(`/${path}/`));
     }
@@ -1249,6 +1250,7 @@ describe('built site', () => {
     expect(offline).toContain('<title>لا اتصال | وِردي</title>');
     expect(offline).toContain('<meta name="robots" content="noindex">');
     expect(offline).not.toContain('rel="canonical"');
+    expect(offline).not.toContain('og:url');
     expect(offline).toMatch(
       /<h1 class="hero[^"]*">\s*<span class="hero__words">\s*هذه الصفحة ليست على جهازك،\s+<span class="[^"]*text--faint">\s*/u
     );

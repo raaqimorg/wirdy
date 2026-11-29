@@ -124,7 +124,7 @@ const structuredData = {
     <meta name="theme-color" content={PALETTE.paper} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
+    {!noindex && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
     <meta property="og:locale" content="ar_AR" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title} />
