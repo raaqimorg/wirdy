@@ -37,6 +37,7 @@ The icon, card, poster, drift, and promo scripts need a Chromium browser (Brave,
 | `bun run promo:clip`       | Turns a simulator recording into a clip a film can seek.          |
 | `bun run visits`           | Sends the owner the visits of the last hour on Telegram.          |
 | `bun run visits:deploy`    | Deploys the Worker that sends the visits every hour.              |
+| `bun run urls:check <url>` | Fetches every address the build names from `<url>`.               |
 
 The `verification:*` scripts write a dhikr's proof. The `verifying-a-dhikr` skill (`.claude/skills/verifying-a-dhikr/SKILL.md`) says when to run each.
 
@@ -45,6 +46,8 @@ The `drift` scripts build the site, open every state in `scripts/drift/states.ts
 `bun run canvas` starts `astro dev` on port 4401 with `WIRDY_CANVAS=1`, which adds the routes under `/canvas/` ([`design-system.md`](design-system.md#the-canvas)). Astro runs it in the background: stop it with `bunx astro dev stop`. Its pages are the site's real components with the site's real CSS. The site's own pages work on the same port, so a template frame shows a real page.
 
 The `promo:*` scripts make a promo film from `promo/<slug>/` (`<f>` is that folder). The `making-a-promo` skill (`.claude/skills/making-a-promo/SKILL.md`) is the procedure, and its `template/` is the film to start from.
+
+`urls:check` reads `dist/` and fetches, from the base it is given, every address the site names: each page, image, card, poster, font, and file in a link, a source, the structured data, the poster menu, the sitemap, `llms.txt`, the manifest, the search index, and the service worker. A page must answer 200 and hold every place a link names in it (`#slug`); a file answers a `HEAD`; each plain rule in `_redirects` must answer its status with its target. It names itself `wirdy-url-check`, so the visits never count it. `bun run deploy` runs it on `https://wirdy.site` once the upload is done, and fails if one address does not answer; to try it first, serve the build with `bunx wrangler pages dev dist --port 8788` and run `bun run urls:check http://localhost:8788`.
 
 Never run `bun run deploy`, `bun run visits:deploy`, or a `wrangler` command that changes the live site or the Worker, unless the owner asks for that deploy.
 

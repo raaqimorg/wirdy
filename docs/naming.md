@@ -20,7 +20,7 @@ The names of folders, files, functions, types, constants, tests, and scripts. Re
 - `src/scripts/`: the search module script and the service worker.
 - `src/canvas/`: the dev-only design system canvas: its routes, its content library, and its page scripts.
 - `src/styles/primitives/`: one stylesheet per primitive, imported by `index.css` before the components.
-- `scripts/<topic>/`: the Bun scripts (`check`, `drift`, `gallery`, `icons`, `opengraph`, `posters`, `promo`, `verification`, `visits`).
+- `scripts/<topic>/`: the Bun scripts (`check`, `drift`, `gallery`, `icons`, `opengraph`, `posters`, `promo`, `urls`, `verification`, `visits`).
 - `src/lib/fixtures/`: the saved pages the tests read.
 
 ## Files
