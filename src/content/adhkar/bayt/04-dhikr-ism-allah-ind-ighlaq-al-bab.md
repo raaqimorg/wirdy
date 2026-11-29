@@ -1,6 +1,6 @@
 ---
 title: "التسمية"
-headline: "بسم الله"
+headline: "التسمية: بسم الله"
 context: "عند إغلاق البيت ليلًا"
 occasion: "bayt"
 order: 4
