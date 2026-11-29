@@ -3,6 +3,8 @@ import { surfaceClassOf, textClassOf } from '../lib/primitives';
 import Emblem from './Emblem.astro';
 import Icon from './Icon.astro';
 import type { EmblemName } from '../lib/emblems';
+import { classes as variantText } from '../styles/components/variant-text.classes';
+import { classes as css } from '../styles/components/banner.classes';
 
 type Top =
   | { where: 'section'; forms: 'one'; kicker: string }
@@ -36,15 +38,17 @@ const kicker = props.where === 'section' ? props.kicker : undefined;
 const eveningKicker =
   props.where === 'section' && props.forms === 'two' ? props.eveningKicker : undefined;
 const long = title.length > 24;
-const kickerClass = ['banner__kicker', ...textClassOf({ variant: 'control', ink: 'current' })];
+const kickerClass = [css.banner__kicker, ...textClassOf({ variant: 'control', ink: 'current' })];
 ---
 
-<header class:list={['banner', turns && 'banner--turns', ...surfaceClassOf({ kind: 'cover' })]}>
-  <div class="banner__inner container">
-    <div class="banner__words">
+<header
+  class:list={[css.banner, turns && css['banner--turns'], ...surfaceClassOf({ kind: 'cover' })]}
+>
+  <div class:list={[css.banner__inner, 'container']}>
+    <div class={css.banner__words}>
       {up ? (
         <nav class:list={kickerClass} aria-label="مسار الصفحة">
-          <a class="banner__up" href={up.href} data-hover="line">
+          <a class={css.banner__up} href={up.href} data-hover="line">
             <Icon name="back" />
             <span>{up.label}</span>
           </a>
@@ -53,8 +57,12 @@ const kickerClass = ['banner__kicker', ...textClassOf({ variant: 'control', ink:
         <p class:list={kickerClass}>
           {eveningKicker ? (
             <Fragment>
-              <span class="variant-text variant-text--sabah">{kicker}</span>
-              <span class="variant-text variant-text--masaa">{eveningKicker}</span>
+              <span class:list={['variant-text', variantText['variant-text--sabah']]}>
+                {kicker}
+              </span>
+              <span class:list={['variant-text', variantText['variant-text--masaa']]}>
+                {eveningKicker}
+              </span>
             </Fragment>
           ) : (
             kicker
@@ -63,26 +71,26 @@ const kickerClass = ['banner__kicker', ...textClassOf({ variant: 'control', ink:
       )}
       <h1
         class:list={[
-          'banner__title',
+          css.banner__title,
           ...textClassOf({ variant: long ? 'display-long' : 'display', ink: 'current' }),
         ]}
       >
         {evening ? (
           <Fragment>
-            <span class="variant-text variant-text--sabah">{title}</span>
-            <span class="variant-text variant-text--masaa">{evening}</span>
+            <span class:list={['variant-text', variantText['variant-text--sabah']]}>{title}</span>
+            <span class:list={['variant-text', variantText['variant-text--masaa']]}>{evening}</span>
           </Fragment>
         ) : (
           title
         )}
       </h1>
       {lede !== undefined && (
-        <p class:list={['banner__lede', ...textClassOf({ variant: 'lede', ink: 'current' })]}>
+        <p class:list={[css.banner__lede, ...textClassOf({ variant: 'lede', ink: 'current' })]}>
           {lede}
         </p>
       )}
     </div>
-    <div class="banner__graphic">
+    <div class={css.banner__graphic}>
       <Emblem name={emblem} motion="live" />
     </div>
   </div>

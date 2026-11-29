@@ -2,6 +2,7 @@
 import OccasionCard from './OccasionCard.astro';
 import type { Tile } from '../lib/collection';
 import { widthsOf } from '../lib/grid';
+import { classes as css } from '../styles/components/card-grid.classes';
 
 interface Props {
   tiles: ReadonlyArray<Tile>;
@@ -22,7 +23,7 @@ const wide = (index: number) => variant === 'featured' && widths[index] === 'wid
 
 <ul class={`card-grid card-grid--${variant}`}>
   {tiles.map((tile, index) => (
-    <li class:list={[wide(index) && 'card-grid__wide']}>
+    <li class:list={[wide(index) && css['card-grid__wide']]}>
       <OccasionCard tile={tile} variant={cardOf(index)} motion={motion} />
     </li>
   ))}

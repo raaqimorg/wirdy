@@ -134,6 +134,24 @@ describe('built site', () => {
     for (const page of [html, ...Object.values(pages)]) expect(page).not.toContain('/canvas');
   });
 
+  it('gives every page one stylesheet and no style of its own, so the cascade keeps its order', () => {
+    const files = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((file) =>
+      file.endsWith('.html')
+    );
+    const sheets = readdirSync(join(DIST, '_astro')).filter((file) => file.endsWith('.css'));
+    expect(sheets).toHaveLength(1);
+    const link = `<link rel="stylesheet" href="/_astro/${sheets[0]!}">`;
+    const others = files.filter((file) => {
+      const page = readFileSync(join(DIST, file), 'utf8').replaceAll(
+        /<noscript>[\s\S]*?<\/noscript>/gu,
+        ''
+      );
+      const links = page.match(/<link rel="stylesheet"[^>]*>/gu) ?? [];
+      return links.length !== 1 || links[0] !== link || page.includes('<style');
+    });
+    expect(others).toEqual([]);
+  });
+
   it('points every aria reference at an id on the same page', () => {
     const files = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((file) =>
       file.endsWith('.html')

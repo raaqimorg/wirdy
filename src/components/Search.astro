@@ -11,6 +11,7 @@ import type { SearchRow as Row } from '../lib/collection';
 import type { EmblemName } from '../lib/emblems';
 import { OCCASIONS } from '../lib/occasions';
 import { GUIDE_IDS, GUIDES } from '../lib/site';
+import { classes as css } from '../styles/components/search.classes';
 
 const sections: { id: EmblemName; heading: string; color: string }[] = [
   ...OCCASIONS,
@@ -25,29 +26,29 @@ const blank: Row = {
   emblem: 'tibb',
   href: '/',
 };
-const subtitle = ['search__subtitle', ...textClassOf({ variant: 'subhead' })];
-const note = ['search__note', ...textClassOf({ variant: 'note', ink: 'muted' })];
+const subtitle = [css.search__subtitle, ...textClassOf({ variant: 'subhead' })];
+const note = [css.search__note, ...textClassOf({ variant: 'note', ink: 'muted' })];
 ---
 
-<div class="search search--sheet" data-search>
+<div class:list={[css.search, css['search--sheet']]} data-search>
   <SearchField />
-  <div class="search__body">
-    <section class="search__recent" hidden data-search-recent>
-      <div class="search__recent-head">
+  <div class={css.search__body}>
+    <section class={css.search__recent} hidden data-search-recent>
+      <div class={css['search__recent-head']}>
         <h2 class:list={subtitle}>آخر ما فتحت</h2>
         <Button variant="text" text={{ variant: 'note', ink: 'muted' }} data-search-forget>
           مسح السجل
         </Button>
       </div>
-      <ul class="search__list" data-search-recent-list></ul>
+      <ul class={css.search__list} data-search-recent-list></ul>
     </section>
     <div data-search-browse>
       <h2 class:list={subtitle}>اقتراحات</h2>
-      <ul class="search__tries">
+      <ul class={css.search__tries}>
         {tries.map((word) => (
           <li class:list={surfaceClassOf({ kind: 'band' })}>
             <button
-              class:list={['search__try', ...textClassOf({ variant: 'body' })]}
+              class:list={[css.search__try, ...textClassOf({ variant: 'body' })]}
               type="button"
               data-search-try
               data-hover="fill"
@@ -61,13 +62,13 @@ const note = ['search__note', ...textClassOf({ variant: 'note', ink: 'muted' })]
     </div>
     <p class="visually-hidden" role="status" data-search-status></p>
     <div
-      class:list={['search__empty', ...textClassOf({ variant: 'note', ink: 'muted' })]}
+      class:list={[css.search__empty, ...textClassOf({ variant: 'note', ink: 'muted' })]}
       role="status"
       hidden
       data-search-empty
     >
       <Mark />
-      <p class:list={['search__empty-title', ...textClassOf({ variant: 'strong' })]}>
+      <p class:list={[css['search__empty-title'], ...textClassOf({ variant: 'strong' })]}>
         لا نتائج لـ «<bdi data-search-query></bdi>»
       </p>
       <p>جرب كلمة من أول الذكر، أو كلمة أقصر</p>
@@ -78,7 +79,7 @@ const note = ['search__note', ...textClassOf({ variant: 'note', ink: 'muted' })]
     <p class:list={note} hidden data-search-failed>
       تعذر تحميل البحث، فأعد تحميل الصفحة
     </p>
-    <ul class="search__list" hidden data-search-list></ul>
+    <ul class={css.search__list} hidden data-search-list></ul>
   </div>
   {sections.map(({ id, heading, color }) => (
     <template data-search-section-head={id}>

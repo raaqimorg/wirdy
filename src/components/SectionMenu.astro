@@ -6,6 +6,7 @@ import Icon from './Icon.astro';
 import { Effect } from 'effect';
 import { sectionTiles } from '../lib/collection';
 import { GUIDE_IDS, type Guide } from '../lib/site';
+import { classes as css } from '../styles/components/section-menu.classes';
 
 const tiles = await Effect.runPromise(sectionTiles);
 const here = Astro.url.pathname;
@@ -17,39 +18,39 @@ const link = controlOf({ feedback: 'fill', ring: 'outside' });
 <div class="section-menu">
   <Button
     variant="icon"
-    place="section-menu__button"
+    place={css['section-menu__button']}
     aria-label="الأقسام"
     data-sheet-open="sections"
   >
     <Icon name="sections" />
   </Button>
   <dialog
-    class:list={['section-menu__panel', ...surfaceClassOf({ kind: 'menu' })]}
+    class:list={[css['section-menu__panel'], ...surfaceClassOf({ kind: 'menu' })]}
     id="sections"
     aria-label="الأقسام"
     data-sheet
     data-expandable
     autofocus
   >
-    <div class="section-menu__head" data-sheet-handle>
+    <div class={css['section-menu__head']} data-sheet-handle>
       <span
-        class:list={['section-menu__grabber', ...surfaceClassOf({ kind: 'handle' })]}
+        class:list={[css['section-menu__grabber'], ...surfaceClassOf({ kind: 'handle' })]}
         aria-hidden="true"
       />
       <p class:list={textClassOf({ variant: 'strong' })}>الأقسام</p>
-      <Button variant="icon" place="section-menu__close" aria-label="إغلاق" data-sheet-close>
+      <Button variant="icon" place={css['section-menu__close']} aria-label="إغلاق" data-sheet-close>
         <Icon name="close" />
       </Button>
     </div>
-    <ul class="section-menu__body">
+    <ul class={css['section-menu__body']}>
       {groups.map((group) => (
-        <li class="section-menu__group">
+        <li class={css['section-menu__group']}>
           <ul>
             {group.map(({ id, heading, color, href }) => (
               <li>
                 <a
                   class:list={[
-                    'section-menu__link',
+                    css['section-menu__link'],
                     'tone',
                     ...link.class,
                     ...textClassOf({ variant: 'row' }),
@@ -59,11 +60,15 @@ const link = controlOf({ feedback: 'fill', ring: 'outside' });
                   aria-current={href === here ? 'page' : undefined}
                   data-hover={link['data-hover']}
                 >
-                  <span class:list={['section-menu__tile', ...surfaceClassOf({ kind: 'tile' })]}>
+                  <span
+                    class:list={[css['section-menu__tile'], ...surfaceClassOf({ kind: 'tile' })]}
+                  >
                     <Emblem name={id} motion="still" />
                   </span>
-                  <span class="section-menu__label">{heading}</span>
-                  {href === here && <Icon name="check" place="section-menu__check" ink="tone" />}
+                  <span class={css['section-menu__label']}>{heading}</span>
+                  {href === here && (
+                    <Icon name="check" place={css['section-menu__check']} ink="tone" />
+                  )}
                 </a>
               </li>
             ))}

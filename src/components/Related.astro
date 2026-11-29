@@ -2,6 +2,7 @@
 import { textClassOf } from '../lib/primitives';
 import CardGrid from './CardGrid.astro';
 import type { Tile } from '../lib/collection';
+import { classes as css } from '../styles/components/related.classes';
 
 interface Props {
   tiles: ReadonlyArray<Tile>;
@@ -10,7 +11,7 @@ interface Props {
 const { tiles } = Astro.props;
 ---
 
-<nav class="related container" aria-label="بقية الأقسام">
-  <h2 class:list={['related__title', ...textClassOf({ variant: 'headline' })]}>بقية الأقسام</h2>
+<nav class:list={[css.related, 'container']} aria-label="بقية الأقسام">
+  <h2 class:list={[css.related__title, ...textClassOf({ variant: 'headline' })]}>بقية الأقسام</h2>
   <CardGrid tiles={tiles} variant="compact" />
 </nav>

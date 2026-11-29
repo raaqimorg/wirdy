@@ -2,6 +2,7 @@
 import Search from './Search.astro';
 import { surfaceClassOf } from '../lib/primitives';
 import { SEARCH_INDEX } from '../lib/search';
+import { classes as css } from '../styles/components/search-sheet.classes';
 
 interface Props {
   ground: 'tone' | 'paper';
@@ -13,8 +14,8 @@ const stage = ground === 'tone';
 
 <dialog
   class:list={[
-    'search-sheet',
-    stage && 'search-sheet--stage',
+    css['search-sheet'],
+    stage && css['search-sheet--stage'],
     ...surfaceClassOf({ kind: 'overlay' }),
   ]}
   aria-label="البحث"

@@ -3,6 +3,8 @@ import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { Option } from 'effect';
 import type { Copy } from '../lib/copy';
+import { classes as icon } from '../styles/components/icon.classes';
+import { classes as css } from '../styles/components/dhikr-actions.classes';
 
 interface Props {
   href: string;
@@ -15,18 +17,18 @@ interface Props {
 const { href, title, image, file, copy } = Astro.props;
 ---
 
-<p class="dhikr-actions">
+<p class={css['dhikr-actions']}>
   <span class="visually-hidden" role="status" data-status></span>
   <Button href={href} variant="primary" data-share-title={title}>
-    <Icon name="share" place="icon--idle" />
-    <Icon name="check" place="icon--done" />
-    <Icon name="alert" place="icon--fail" />
+    <Icon name="share" place={icon['icon--idle']} />
+    <Icon name="check" place={icon['icon--done']} />
+    <Icon name="alert" place={icon['icon--fail']} />
     <span data-label>مشاركة</span>
   </Button>
   <Button data-copy={copy.sabah} data-copy-masaa={Option.getOrUndefined(copy.masaa)}>
-    <Icon name="copy" place="icon--idle" />
-    <Icon name="check" place="icon--done" />
-    <Icon name="alert" place="icon--fail" />
+    <Icon name="copy" place={icon['icon--idle']} />
+    <Icon name="check" place={icon['icon--done']} />
+    <Icon name="alert" place={icon['icon--fail']} />
     <span data-label>نسخ</span>
   </Button>
   <Button href={image} download={file}>

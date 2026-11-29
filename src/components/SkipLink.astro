@@ -1,10 +1,11 @@
 ---
 import { surfaceClassOf, textClassOf } from '../lib/primitives';
+import { classes as css } from '../styles/components/skip-link.classes';
 ---
 
 <a
   class:list={[
-    'skip-link',
+    css['skip-link'],
     ...textClassOf({ variant: 'row', ink: 'paper' }),
     ...surfaceClassOf({ kind: 'inverse' }),
   ]}
