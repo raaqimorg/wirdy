@@ -4,11 +4,11 @@ import { SchemaAST } from 'effect';
 import { describe, expect, it } from 'vitest';
 import {
   controlOf,
-  controlProps,
+  controlStyle,
   surfaceClassOf,
-  surfaceProps,
+  surfaceStyle,
   textClassOf,
-  textProps,
+  textStyle,
 } from './primitives';
 
 describe('textClassOf', () => {
@@ -74,9 +74,9 @@ describe('the design system doc', () => {
     doc.split('\n').find((line) => line.startsWith(`| \`${primitive}\``)) ?? '';
 
   it.each([
-    ['Text', fieldOf(textProps.ast, 'variant')],
-    ['Surface', fieldOf(surfaceProps.ast, 'kind')],
-    ['Control', fieldOf(controlProps.ast, 'feedback')],
+    ['Text', fieldOf(textStyle.ast, 'variant')],
+    ['Surface', fieldOf(surfaceStyle.ast, 'kind')],
+    ['Control', fieldOf(controlStyle.ast, 'feedback')],
   ])('names every variant of %s in its row', (primitive, variants) => {
     expect(variants.length).toBeGreaterThan(0);
     expect(variants.filter((variant) => !row(primitive).includes(`\`${variant}\``))).toEqual([]);
