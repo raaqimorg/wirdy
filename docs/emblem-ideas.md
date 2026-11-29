@@ -1,6 +1,6 @@
 # Emblem ideas
 
-The 126 emblems drawn in November 2026 and not chosen, and ten retired, so any section can take one instead of starting from nothing. Each sits under the section it was drawn for, on that section's color, but belongs to none now: any of them fits any section whose content carries its meaning.
+The 136 emblems drawn in November 2026 and not chosen, and ten retired, so any section can take one instead of starting from nothing. Each sits under the section it was drawn for, on that section's color, but belongs to none now: any of them fits any section whose content carries its meaning.
 
 Each keeps the rules of the set: a 240-unit square, flat geometric shapes, black shade at low opacity, and one lit shape in full eggshell (`src/lib/palette.ts`). Each drawing is a still frame in `docs/emblem-ideas/`, and its shapes are the ones to draw again. The 68 of the second round are also in [`proposals/2026-11-27-emblems/index.html`](proposals/2026-11-27-emblems/index.html), with an Arabic caption each, on a page that tries any emblem on any section.
 
@@ -393,14 +393,6 @@ Two words light on the tongue, and the lit pan that holds them sinks. The other 
 
 From the content: «خفيفتان على اللسان، ثقيلتان في الميزان». Reused: the balance drawn for ما لم يثبت, turned the other way.
 
-### A treasure
-
-<img src="emblem-ideas/treasure.svg" width="160" alt="">
-
-A treasury's arched door, a chest inside, and a lit jewel over it: six words kept like a treasure.
-
-From the content: «كنز من كنوز الجنة» (لا حول ولا قوة إلا بالله).
-
 ### What remains
 
 <img src="emblem-ideas/what-remains.svg" width="160" alt="">
@@ -420,6 +412,96 @@ One lit point and ten rays from it, each ending in a dot. From the content: «ي
 <img src="emblem-ideas/any-hour.svg" width="160" alt="">
 
 Twelve dots around a ring, the lit one is now. Remembrance at any time has no hour.
+
+## جوامع الدعاء (`jawami-al-dua`)
+
+### The arrow on target
+
+<img src="emblem-ideas/arrow-on-target.svg" width="160" alt="">
+
+A slim lit arrow in the centre of three dark rings.
+
+From the content: «واذكر بالهدى هدايتك الطريق، والسداد سداد السهم» (اللهم اهدني وسددني).
+
+### Held steady
+
+<img src="emblem-ideas/held-steady.svg" width="160" alt="">
+
+A pendulum whose dark strokes swing to each side, and one lit line that stays upright.
+
+From the content: «يا مقلب القلوب ثبت قلبي على دينك».
+
+### Gathered
+
+<img src="emblem-ideas/gathered.svg" width="160" alt="">
+
+Nine strands from the foot meet at one lit point: few words that gather much.
+
+From the content: «كان يستحب الجوامع من الدعاء، ويدع ما سوى ذلك».
+
+### Rising
+
+<img src="emblem-ideas/rising-answered.svg" width="160" alt="">
+
+A lit line rises from the ground through gaps in dark layers.
+
+From the content: «الذي إذا دعي به أجاب، وإذا سئل به أعطى» (اسم الله الأعظم).
+
+### Near and far
+
+<img src="emblem-ideas/near-and-far.svg" width="160" alt="">
+
+Circles that shrink with distance, the farthest lit.
+
+From the content: «من الخير كله عاجله وآجله، ما علمت منه وما لم أعلم».
+
+### The sheaf
+
+<img src="emblem-ideas/sheaf.svg" width="160" alt="">
+
+Stalks bound by one lit tie.
+
+From the content: «كان يستحب الجوامع من الدعاء».
+
+### The compass held true
+
+<img src="emblem-ideas/compass-held-true.svg" width="160" alt="">
+
+A compass whose lit half needle points up.
+
+From the content: «يا مقلب القلوب ثبت قلبي على دينك».
+
+### Rough made smooth
+
+<img src="emblem-ideas/rough-made-smooth.svg" width="160" alt="">
+
+Dark crags that sink into a lit level road.
+
+From the content: «وأنت تجعل الحزن إذا شئت سهلا».
+
+### The safeguard
+
+<img src="emblem-ideas/safeguard.svg" width="160" alt="">
+
+Two dark blocks, this world and the next, inside a slim lit frame.
+
+From the content: «أصلح لي ديني الذي هو عصمة أمري».
+
+### All of the good
+
+<img src="emblem-ideas/all-of-the-good.svg" width="160" alt="">
+
+Four quarters in four shades inside a lit ring.
+
+From the content: «من الخير كله عاجله وآجله، ما علمت منه وما لم أعلم».
+
+### The shelter
+
+<img src="emblem-ideas/shelter.svg" width="160" alt="">
+
+Harm falls on every side, and a lit arc shelters what is under it.
+
+From the content: «أعوذ بك من زوال نعمتك، وتحول عافيتك، وفجاءة نقمتك».
 
 ## المواسم والحج (`mawasim`)
 

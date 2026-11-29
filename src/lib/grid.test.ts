@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { widthsOf } from './grid';
 import { OCCASION_IDS } from './occasions';
+import { GUIDE_IDS } from './site';
 
 const COUNTS = Array.from({ length: 19 }, (_, index) => index + 2);
 const unitsOf = (count: number) => widthsOf(count).map((width) => (width === 'wide' ? 2 : 1));
@@ -9,7 +10,7 @@ const widesStartingMidRow = (count: number) => {
   const units = unitsOf(count);
   return units.filter((unit, index) => unit === 2 && sum(units.slice(0, index)) % 2 === 1);
 };
-const SECTIONS = OCCASION_IDS.length + 1;
+const SECTIONS = OCCASION_IDS.length + GUIDE_IDS.length;
 const rowsOfFour = (count: number) => {
   const rows: string[] = [];
   const row: number[] = [];

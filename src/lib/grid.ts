@@ -14,9 +14,9 @@ const ROWS: ReadonlyArray<Block> = [
   'pair',
   'pair',
   'wide',
-  'wide',
   'pair',
-  'wide',
+  'pair',
+  'pair',
 ];
 
 function blocksOf(count: number): ReadonlyArray<Block> {

@@ -31,24 +31,27 @@ Each dhikr belongs to one occasion: its folder and its `occasion` field. `src/li
 
 A section answers one question a reader has in the moment: where am I, what am I doing, or what do I feel. Its name says what the reader looks for, and no section is «متفرقة». A section has three to five groups where it can, and a group two to six adhkar. The sections of worship keep the order of the day and the prayer.
 
-| Folder        | Heading        |
-| ------------- | -------------- |
-| `sabah-masaa` | الصباح والمساء |
-| `masjid`      | الأذان والمسجد  |
-| `fi-al-salah` | أثناء الصلاة    |
-| `salah`       | بعد الصلاة      |
-| `nawm`        | عند النوم      |
-| `istiqaz`     | عند الاستيقاظ   |
-| `mutlaq`      | كل وقت         |
-| `mawasim`     | المواسم والحج  |
-| `taam`        | الطعام والشراب |
-| `bayt`        | البيت والأهل    |
-| `safar`       | الخروج والسفر  |
-| `nas`         | الناس والمجالس |
-| `hamm`        | الهم والغضب    |
-| `marad`       | المرض والرقية  |
-| `janaiz`      | الموت والجنائز |
-| `matar`       | المطر والريح   |
+| Folder          | Heading        |
+| --------------- | -------------- |
+| `sabah-masaa`   | الصباح والمساء |
+| `masjid`        | الأذان والمسجد  |
+| `fi-al-salah`   | أثناء الصلاة    |
+| `salah`         | بعد الصلاة      |
+| `nawm`          | عند النوم      |
+| `istiqaz`       | عند الاستيقاظ   |
+| `mutlaq`        | كل وقت         |
+| `jawami-al-dua` | جوامع الدعاء   |
+| `mawasim`       | المواسم والحج  |
+| `taam`          | الطعام والشراب |
+| `bayt`          | البيت والأهل    |
+| `safar`         | الخروج والسفر  |
+| `nas`           | الناس والمجالس |
+| `hamm`          | الهم والغضب    |
+| `marad`         | المرض والرقية  |
+| `janaiz`        | الموت والجنائز |
+| `matar`         | المطر والريح   |
+
+«جوامع الدعاء» holds the comprehensive duas he ﷺ made at no set time: «كان يستحب الجوامع من الدعاء، ويدع ما سوى ذلك» (صحيح الجامع ٤٩٤٩, [dorar.net](https://dorar.net/h/bK8tO2Hd)). «كل وقت» keeps the dhikr: tasbih, tahlil, tahmid, istighfar, and the salawat. A dua that a sound narration ties to a time stays in that time's section, and one that only a weak narration ties to a time stays here, with a `note`.
 
 The guides, «سنن الجمعة» and «الطب النبوي», close the list ([The guides](#the-guides)).
 
@@ -61,7 +64,7 @@ A dhikr of two occasions, such as آية الكرسي, has one file in each, wit
 1. The order a hadith states. Examples: «تمام المائة» after the tasbih, and «اجعلهن آخر ما تتكلم به» last before sleep.
 2. The sequence of the moment: the adhan, then wudu, then going out, entering, and leaving the mosque.
 3. Adhkar of one kind stay together under a `group`. Every dhikr on a page has a `group`, so the page shows its index.
-4. Where no moment gives a sequence (the sections from المواسم والحج on, and الطب النبوي), the groups go from the most sacred down, or in the order of the need. المواسم والحج: the crescent and fasting, then الأضحية, then the rites of الحج. الطعام والشراب: before the meal, the blessing in it, after it, then the guest and the host. البيت والأهل: اللباس, the house at night, الخلاء, then marriage and children. الخروج والسفر: leaving the house and the market, riding, seeing a traveler off, then the journey and the return. الناس والمجالس: السلام, kindness and love, the gathering and the tongue, then sneezing. الهم والغضب: what pleases and what displeases, then worry, الكرب and debt, anger, fear and the enemy, the whispers of الشيطان and الطيرة, then الاستخارة. المرض والرقية: the sick person, then الرقية, then visiting the sick and seeing the afflicted. الموت والجنائز: from the deathbed to the grave. المطر والريح: the wind and the clouds, the rain, the prayer for rain, then the sounds of animals. الطب النبوي: الرقية, the reward of the sick, the principles of treatment, the remedies by their blessing (honey, then Zamzam, then the others, then cupping), then keeping healthy and contagion.
+4. Where no moment gives a sequence (the sections from جوامع الدعاء on, and الطب النبوي), the groups go from the most sacred down, or in the order of the need. جوامع الدعاء: the duas that are answered, the good of this world and the next, guidance and steadfastness, repentance and forgiveness, then الاستعاذة. المواسم والحج: the crescent and fasting, then الأضحية, then the rites of الحج. الطعام والشراب: before the meal, the blessing in it, after it, then the guest and the host. البيت والأهل: اللباس, the house at night, الخلاء, then marriage and children. الخروج والسفر: leaving the house and the market, riding, seeing a traveler off, then the journey and the return. الناس والمجالس: السلام, kindness and love, the gathering and the tongue, then sneezing. الهم والغضب: what pleases and what displeases, then worry, الكرب and debt, anger, fear and the enemy, the whispers of الشيطان and الطيرة, then الاستخارة. المرض والرقية: the sick person, then الرقية, then visiting the sick and seeing the afflicted. الموت والجنائز: from the deathbed to the grave. المطر والريح: the wind and the clouds, the rain, the prayer for rain, then the sounds of animals. الطب النبوي: الرقية, the reward of the sick, the principles of treatment, the remedies by their blessing (honey, then Zamzam, then the others, then cupping), then keeping healthy and contagion.
 
 Each group has a Latin slug, such as `/sabah-masaa/#al-hifz`, in `GROUP_SLUGS` (`src/lib/groups.ts`), or the build fails. A slug is lowercase words joined by hyphens, and never equals a dhikr's slug on the same page.
 
@@ -135,7 +138,7 @@ takhrij:
 
 - `sources`: each page read, with its text as the page gave it. Only dorar.net gives a ruling. Shamela gives the wording in the books. hdith.com and sunnah.com give the wording in the primary collections. Tanzil gives the Quran. alukah.net proves nothing alone. usul.ai searches inside one book of the Turath and Shamela editions, so it finds a hadith's Shamela page, but its text is Shamela's, and it proves nothing alone.
 - A dhikr needs dorar.net and Shamela. Look up hdith.com and sunnah.com, and where they have the book, at least one carries the text. A page not found is `absent`, with the searches tried.
-- `claims`: what the card states (`text`, `count`, `moment`, `manner`, `fadl`, `takhrij`), each with the exact words of a source. The count, moment, and fadl are in the cited dorar.net page.
+- `claims`: what the card states (`text`, `count`, `moment`, `manner`, `fadl`, `takhrij`), each with the exact words of a source. The count, moment, and fadl are in the cited dorar.net page. «كل وقت» and «جوامع الدعاء» state no moment (`TIMELESS` in `src/lib/occasions.ts`), so a dhikr there claims one only with a `when` or a `context`, and moving a dhikr between them keeps its proof.
 - `differences`: a phrase a source lacks, with the reason. `commanded`: the hadith commands it, and another source gives the words. `carried`: the hadith gives one form and says the other is the same. `narration`: editions or narrations differ. `reported`: the hadith reports he said it, and another source gives the words. A Quran text, and a `commanded` or `reported` text, needs words of its own hadith on each Shamela, hdith.com, and sunnah.com page, so a page of another hadith never passes. Every one of those pages holds words the proof cites. When two sources disagree on a ruling or a wording, ask the owner.
 - `rulings`: the other rulings on dorar.net.
 

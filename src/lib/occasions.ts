@@ -21,6 +21,7 @@ const SECTIONS = {
     title: 'أذكار الاستيقاظ',
   },
   mutlaq: { heading: 'كل وقت', title: 'أذكار كل وقت' },
+  'jawami-al-dua': { heading: 'جوامع الدعاء', title: 'جوامع الدعاء' },
   mawasim: { heading: 'المواسم والحج', title: 'أذكار المواسم والحج' },
   taam: { heading: 'الطعام والشراب', title: 'أذكار الطعام والشراب' },
   bayt: { heading: 'البيت والأهل', title: 'أذكار البيت والأهل' },
@@ -56,5 +57,7 @@ export function sectionOf(id: Occasion): Section {
     color: toneOf(hueAt(OCCASION_IDS.indexOf(id), OCCASION_IDS.length), OCCASION_IDS.length),
   };
 }
+
+export const TIMELESS: ReadonlySet<Occasion> = new Set<Occasion>(['mutlaq', 'jawami-al-dua']);
 
 export const listed = (mode: 'both' | 'sabah' | 'masaa'): boolean => mode !== 'masaa';
