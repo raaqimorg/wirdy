@@ -1,8 +1,8 @@
 ---
-title: "التهليل"
+title: "تاج الذكر"
 headline: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد"
 context: "في الصباح والمساء"
-names: ["تاج الذكر"]
+names: ["التهليل"]
 occasion: "sabah-masaa"
 order: 14
 count: 1
