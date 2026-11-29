@@ -58,7 +58,7 @@ export const adhkarCanonicals: Effect.Effect<ReadonlyMap<string, string>> = Effe
     )
 );
 
-export type Written<D> = {
+type Written<D> = {
   readonly id: string;
   readonly data: D;
   readonly body?: string | undefined;

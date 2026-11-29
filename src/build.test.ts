@@ -140,6 +140,18 @@ describe('built site', () => {
     expect(missing).toEqual([]);
   });
 
+  it('writes no object or prop of a component as an attribute of any page', () => {
+    const files = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((file) =>
+      file.endsWith('.html')
+    );
+    const leaks = files.flatMap((file) =>
+      [...readFileSync(join(DIST, file), 'utf8').matchAll(/\s[a-z-]+="\[object Object\]"/gu)].map(
+        ([attribute]) => `${file}:${attribute}`
+      )
+    );
+    expect(leaks).toEqual([]);
+  });
+
   it('is right-to-left Arabic on every page', () => {
     for (const page of [html, ...Object.values(pages)]) {
       expect(page).toContain('lang="ar"');

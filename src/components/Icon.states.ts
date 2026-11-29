@@ -7,6 +7,7 @@ export const BOARD = board({
   layer: 'composite',
   props: Schema.Struct({
     name: Schema.Literals(Record.keys(ICONS)),
+    ink: Schema.optionalKey(Schema.Literals(['faint', 'tone'])),
     place: Schema.optionalKey(Schema.String).annotateKey({ element: true }),
   }),
   content: () => [{ name: 'drawn', props: {} }],
