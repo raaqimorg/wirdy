@@ -123,6 +123,14 @@ const unbroken: ReadonlyArray<Shape> = [
   }),
 ];
 
+const treasure: ReadonlyArray<Shape> = [
+  dark('path', { d: 'M40 240V120A80 80 0 0 1 200 120V240Z', ...shade(0.16) }),
+  dark('rect', { x: 68, y: 160, width: 104, height: 64, rx: 4, ...shade(0.3) }),
+  dark('path', { d: 'M68 160A52 28 0 0 1 172 160Z', ...shade(0.3) }),
+  dark('rect', { x: 113, y: 168, width: 14, height: 20, rx: 3, ...egg(0.5) }),
+  lit('path', 'grow', { d: 'M120 54L150 82L120 124L90 82Z', ...egg() }),
+];
+
 const HEX = 30;
 const COMB_STEP = HEX * Math.sqrt(3);
 
@@ -265,6 +273,7 @@ export const EMBLEMS: Readonly<Record<EmblemName, ReadonlyArray<Shape>>> = {
   nawm: sky,
   istiqaz: light,
   mutlaq: unbroken,
+  'jawami-al-dua': treasure,
   mawasim: rounds,
   taam: covered,
   bayt: house,

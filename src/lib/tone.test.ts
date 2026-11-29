@@ -28,7 +28,7 @@ const DAY_AND_NIGHT = [LIGHTNESS, DEEP_LIGHTNESS].flatMap(
       [`at ${String(lightness)} by night`, lightness * NIGHT, chromaOf(lightness) * NIGHT],
     ] as const
 );
-const COUNTS = Array.from({ length: 15 }, (_, index) => index + 2);
+const COUNTS = Array.from({ length: 16 }, (_, index) => index + 2);
 const huesFor = (count: number) => Array.from({ length: count }, (_, index) => hueAt(index, count));
 const placeOf = (hue: number) => (hue - ARC.from + 360) % 360;
 const distance = (one: string, other: string) => {
