@@ -12,6 +12,7 @@ import {
   fold,
   markedOf,
   match,
+  nameOf,
   nearestOf,
   ranges,
   rowOf,
@@ -75,6 +76,8 @@ export const fillRow = (
     (yield* part(item, 'title', HTMLElement)).textContent = row.title;
     const words = yield* part(item, 'words', HTMLElement);
     words.textContent = row.words;
+    if (row.names === undefined) delete words.dataset['names'];
+    else words.dataset['names'] = row.names;
     if (row.also === undefined) delete words.dataset['also'];
     else words.dataset['also'] = row.also;
     if (row.about === undefined) delete words.dataset['about'];
@@ -162,7 +165,9 @@ type Entry = {
   readonly href: string;
   readonly section: string;
   readonly title: HTMLElement;
+  readonly name: HTMLElement;
   readonly words: HTMLElement;
+  readonly names: string;
   readonly text: { readonly title: string; readonly words: string };
   readonly row: ReturnType<typeof rowOf>;
 };
@@ -171,7 +176,8 @@ const entryOf = (item: HTMLElement): Effect.Effect<Entry, MissingElement> =>
   Effect.gen(function* () {
     const title = yield* part(item, 'title', HTMLElement);
     const words = yield* part(item, 'words', HTMLElement);
-    const place = yield* part(item, 'place', HTMLElement);
+    const name = yield* part(item, 'name', HTMLElement);
+    const where = yield* part(item, 'where', HTMLElement);
     const text = { title: textOf(title), words: textOf(words) };
     const link = yield* element(item, 'a', HTMLAnchorElement);
     return {
@@ -179,14 +185,17 @@ const entryOf = (item: HTMLElement): Effect.Effect<Entry, MissingElement> =>
       href: link.getAttribute('href') ?? '',
       section: item.dataset['searchSection'] ?? '',
       title,
+      name,
       words,
+      names: words.dataset['names'] ?? '',
       text,
       row: rowOf({
         ...text,
+        names: words.dataset['names'],
         also: words.dataset['also'],
         about: words.dataset['about'],
         source: words.dataset['source'],
-        place: textOf(place),
+        place: textOf(where),
       }),
     };
   });
@@ -242,6 +251,7 @@ export const mountSearch = (root: HTMLElement): Effect.Effect<void, MissingEleme
           const title = lookup(copy, '[data-search-title]', HTMLElement);
           const words = lookup(copy, '[data-search-words]', HTMLElement);
           if (Option.isNone(title) || Option.isNone(words)) return Option.none();
+          for (const name of copy.querySelectorAll('[data-search-name]')) name.replaceChildren();
           copy.toggleAttribute('hidden', false);
           paint(title.value, text.title, []);
           const { from, to } = windowOf(text.words, []);
@@ -308,8 +318,12 @@ export const mountSearch = (root: HTMLElement): Effect.Effect<void, MissingEleme
         count.textContent = toArabicDigits(group.length);
         list.append(head, ...group.map(({ item }) => item));
       }
-      for (const { title, words, text, row } of hitEntries) {
-        paint(title, text.title, ranges(text.title, row.title, marked));
+      for (const { title, name, words, names, text, row } of hitEntries) {
+        const inTitle = ranges(text.title, row.title, marked);
+        paint(title, text.title, inTitle);
+        const byName = inTitle.length > 0 ? Option.none() : nameOf(names, found.value.words);
+        if (Option.isNone(byName)) name.replaceChildren();
+        else paint(name, byName.value, ranges(byName.value, fold(byName.value), marked));
         const inWords = ranges(text.words, row.words, marked);
         const { from, to } = windowOf(text.words, inWords);
         paint(words, text.words, inWords, from, to);

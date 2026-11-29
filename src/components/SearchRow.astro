@@ -5,7 +5,7 @@ interface Props {
   row: SearchRow;
 }
 
-const { title, words, also, about, source, heading, color, emblem, group, quran, href } =
+const { title, names, words, also, about, source, heading, color, emblem, group, quran, href } =
   Astro.props.row;
 ---
 
@@ -18,7 +18,8 @@ const { title, words, also, about, source, heading, color, emblem, group, quran,
     <span class="search-row__title" data-search-title>
       {title}
     </span>
-    <span class="search-row__place" data-search-place>
+    <span class="search-row__place">
+      <span data-search-name></span>
       <span class="visually-hidden" data-search-where>
         {group ? `${heading}، ${group}` : heading}
       </span>
@@ -26,6 +27,7 @@ const { title, words, also, about, source, heading, color, emblem, group, quran,
     <span
       class="search-row__words"
       data-search-words
+      data-names={names}
       data-also={also}
       data-about={about}
       data-source={source}

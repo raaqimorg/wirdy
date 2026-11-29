@@ -1,6 +1,7 @@
 ---
 title: "خواتيم آل عمران"
 headline: "خواتيم آل عمران: إن في خلق السماوات والأرض"
+names: ["خواتيم سورة آل عمران"]
 occasion: "istiqaz"
 order: 3
 count: 1

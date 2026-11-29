@@ -1,6 +1,7 @@
 ---
 title: "دعاء المصيبة"
 headline: "إنا لله وإنا إليه راجعون، اللهم أجرني في مصيبتي"
+names: ["الاسترجاع"]
 occasion: "janaiz"
 order: 6
 count: 1

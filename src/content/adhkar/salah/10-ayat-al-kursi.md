@@ -2,6 +2,7 @@
 title: "آية الكرسي"
 headline: "آية الكرسي: الله لا إله إلا هو الحي القيوم"
 context: "بعد الصلاة"
+names: ["أعظم آية في كتاب الله"]
 occasion: "salah"
 order: 10
 count: 1

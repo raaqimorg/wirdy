@@ -7,7 +7,7 @@ import { listed, OCCASIONS, type Occasion } from './occasions';
 import { canonicalPathsOf, dhikrAnchor, dhikrPath, hadithAnchor, slugOf } from './permalink';
 import type { Dhikr } from './schema';
 import { GUIDE_IDS, GUIDES, type Guide } from './site';
-import type { SearchRow } from './search';
+import { NAMES_JOIN, type SearchRow } from './search';
 import { titleIn } from './title';
 import { formOf, hasVariants, type MalformedMarker } from './variants';
 
@@ -105,6 +105,7 @@ const adhkarRow = (
     const about = [data.when, data.how, data.fadl].filter((part) => part !== undefined).join(' ');
     return {
       title: titleIn(data, section.heading),
+      ...(data.names !== undefined && { names: data.names.join(NAMES_JOIN) }),
       words,
       ...Option.match(also, { onNone: () => ({}), onSome: (evening) => ({ also: evening }) }),
       ...(about !== '' && { about }),
