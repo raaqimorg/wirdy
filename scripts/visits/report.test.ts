@@ -37,6 +37,7 @@ const detailsOf = (given: Partial<Details>): Details => ({
   countries: [],
   pages: [],
   sources: [],
+  fromQafiyah: 0,
   posters: 0,
   missing: [],
   failures: 0,
@@ -340,6 +341,13 @@ describe('reportText', () => {
     );
   });
 
+  test('names the readers who came from the link on قافية among the apps', () => {
+    const details = detailsOf({ sources: [{ id: 'X', count: 4 }], fromQafiyah: 3 });
+    expect(reportText(midnight, totalsOf({ day: 10 }), Option.some(details), first)).toContain(
+      '\n🔗 إكس ٤، قافية ٣، متصفح ٣\n'
+    );
+  });
+
   test('names every app with readers, not only the first three', () => {
     const details = detailsOf({
       sources: [
@@ -398,6 +406,7 @@ describe('reportText', () => {
       countries: [{ key: 'EG', count: 3 }],
       pages: [{ key: '/', count: 3 }],
       sources: SOURCE_IDS.map((id) => ({ id, count: 1 })),
+      fromQafiyah: 1,
       posters: 3,
     });
     expect(

@@ -1,5 +1,5 @@
 import { Array, Data, Effect, Option, Redacted, Schedule, Schema } from 'effect';
-import { COUNTRY_LIMIT, SOURCE_IDS, toCount } from './report.ts';
+import { COUNTRY_LIMIT, QAFIYAH_PATH, SOURCE_IDS, toCount } from './report.ts';
 import type { Details, SourceId, SourceTally, Tally, Totals, Window, Windows } from './report.ts';
 
 export class AnalyticsFailed extends Data.TaggedError('AnalyticsFailed')<{
@@ -90,6 +90,11 @@ export function detailsQueryOf(day: Window): string {
     ),
     ...SOURCE_IDS.map((id) =>
       groups(`from${id}`, `limit: 1, filter: ${readsOf(day, [fromSource(id)])}`, VISITS)
+    ),
+    groups(
+      'fromQafiyah',
+      `limit: 1, filter: ${readersOf(day, 'edgeResponseStatus: 302', [`{ clientRequestPath: "${QAFIYAH_PATH}" }`])}`,
+      'count'
     ),
     groups(
       'posters',
@@ -211,6 +216,7 @@ export const decodeDetails = (json: unknown) =>
         count: toCount(row.sum.visits),
       })),
       sources: yield* sourcesIn(zone),
+      fromQafiyah: yield* countIn(zone, 'fromQafiyah'),
       posters: yield* countIn(zone, 'posters'),
       missing: missing.map((row): Tally => ({
         key: row.dimensions.clientRequestPath,
