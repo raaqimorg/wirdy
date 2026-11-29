@@ -6,7 +6,7 @@ order: 18
 count: 1
 mode: "both"
 quran: false
-group: "الصلاة على النبي ﷺ"
+group: "الصلاة على النبي ﷺ والرضا"
 takhrij:
   grader: "البخاري"
   source: "صحيح البخاري ٣٣٧٠"
