@@ -96,6 +96,18 @@ describe('descriptionOf', () => {
       'عند الكرب. «لا إله إلا الله العظيم الحليم، لا إله إلا الله رب العرش العظيم». ٣ مرات. كفته. صحيح البخاري (٦٣٤٦)'
     );
   });
+  it('keeps a virtue whole when the description fits', () => {
+    expect(descriptionOf(card, 'كفته من كل شيء')).toContain('. كفته من كل شيء. ');
+  });
+
+  it('cuts a long virtue at a clause, and only when the description does not fit otherwise', () => {
+    const virtue = long.join('، ');
+    const description = descriptionOf(card, virtue);
+    expect(description.length).toBeLessThanOrEqual(200);
+    expect(description).toContain(`${long[0] ?? ''}، `);
+    expect(description).toContain('…');
+    expect(description).not.toContain(long.at(-1) ?? '');
+  });
 });
 
 describe('hadithDescriptionOf', () => {

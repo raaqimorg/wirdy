@@ -107,7 +107,7 @@ takhrij:
 - `how`: the manner the narration gives, such as «يضع يده اليمنى تحت خدّه». The card shows it on its own line, under the moment.
 - `group`: a short Arabic heading from `GROUP_SLUGS`, such as «الطعام والشراب». Adhkar in a row with one `group` show under it. Use it for one situation in an occasion, or for alternatives. A page where every dhikr has a group opens with links to its groups.
 - `form`: the number of an alternative, from 1. Adhkar of one group and one `form` are said together, and one form is enough. The page shows them in one card, under «الصيغة الأولى» and so on, with «تكفي واحدة منها». Each keeps its own file, link, and page.
-- `fadl`: the virtue in the words of the same hadith, short, such as «كفته من كل شيء». The card shows it under the text, muted. Leave it out when the hadith states none. It never brings in a second source.
+- `fadl`: the virtue in the words of the same hadith, such as «كفته من كل شيء». Give the whole virtue the hadith states, every reward in it, with no «…»: the card shows it in its own row under the text, muted, so a long one costs the reader nothing. Stop where the virtue ends, and leave out the story around it. A virtue of more than about 200 letters goes to the owner first. Leave it out when the hadith states none. It never brings in a second source.
 - `takhrij.grader`: `البخاري`, `مسلم`, or `الألباني`: the reason the dhikr is in. The schema refuses any other grader.
 - `takhrij.source`: the book and number as dorar.net shows them (الصفحة أو الرقم), in Arabic numerals.
 - `takhrij.ruling`: the ruling as dorar.net shows it (خلاصة حكم المحدث), with the scholar when the book is not al-Bukhari or Muslim. The schema refuses a ruling without صحيح or حسن, and one with ضعيف, موضوع, منكر, لا أصل, or شاذ.
