@@ -6,6 +6,14 @@ const SECTIONS = {
     heading: 'الصباح والمساء',
     title: 'أذكار الصباح والمساء',
   },
+  'jawami-al-dua': {
+    heading: 'جوامع الدعاء',
+    title: 'جوامع الدعاء',
+  },
+  'kull-waqt': {
+    heading: 'كل وقت',
+    title: 'أذكار كل وقت',
+  },
   'al-adhan-wa-al-masjid': {
     heading: 'الأذان والمسجد',
     title: 'أذكار الأذان والمسجد',
@@ -18,37 +26,25 @@ const SECTIONS = {
     heading: 'بعد الصلاة',
     title: 'أذكار بعد الصلاة',
   },
-  'ind-al-nawm': {
-    heading: 'عند النوم',
-    title: 'أذكار النوم',
-  },
   'ind-al-istiqaz': {
     heading: 'عند الاستيقاظ',
     title: 'أذكار الاستيقاظ',
   },
-  'kull-waqt': {
-    heading: 'كل وقت',
-    title: 'أذكار كل وقت',
-  },
-  'jawami-al-dua': {
-    heading: 'جوامع الدعاء',
-    title: 'جوامع الدعاء',
-  },
-  'al-mawasim-wa-al-hajj': {
-    heading: 'المواسم والحج',
-    title: 'أذكار المواسم والحج',
+  'ind-al-nawm': {
+    heading: 'عند النوم',
+    title: 'أذكار النوم',
   },
   'al-taam-wa-al-sharab': {
     heading: 'الطعام والشراب',
     title: 'أذكار الطعام والشراب',
   },
-  'al-bayt-wa-al-ahl': {
-    heading: 'البيت والأهل',
-    title: 'أذكار البيت والأهل',
-  },
   'al-khuruj-wa-al-safar': {
     heading: 'الخروج والسفر',
     title: 'أذكار الخروج والسفر',
+  },
+  'al-bayt-wa-al-ahl': {
+    heading: 'البيت والأهل',
+    title: 'أذكار البيت والأهل',
   },
   'al-nas-wa-al-majalis': {
     heading: 'الناس والمجالس',
@@ -69,6 +65,10 @@ const SECTIONS = {
   'al-matar-wa-al-rih': {
     heading: 'المطر والريح',
     title: 'أذكار المطر والريح',
+  },
+  'al-mawasim-wa-al-hajj': {
+    heading: 'المواسم والحج',
+    title: 'أذكار المواسم والحج',
   },
 } as const;
 

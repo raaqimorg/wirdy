@@ -6,7 +6,7 @@ import { foldOf, suwarOf } from './lead';
 import { listed, OCCASIONS, type Occasion } from './occasions';
 import { canonicalPathsOf, dhikrAnchor, dhikrPath, hadithAnchor, slugOf } from './permalink';
 import { orderOf, placeOf, type Dhikr, type Hadith } from './schema';
-import { GUIDE_IDS, GUIDES, type Guide } from './site';
+import { GUIDE_IDS, GUIDES, SECTION_IDS, type Guide } from './site';
 import { NAMES_JOIN, type SearchRow } from './search';
 import { titleIn } from './title';
 import { formOf, hasVariants, type MalformedMarker } from './variants';
@@ -113,9 +113,11 @@ export const occasionTiles: Effect.Effect<ReadonlyArray<Tile>> = Effect.forEach(
   { concurrency: 'unbounded' }
 );
 
+const bySection = Order.mapInput(Order.Number, (tile: Tile) => SECTION_IDS.indexOf(tile.id));
+
 export const sectionTiles: Effect.Effect<ReadonlyArray<Tile>> = Effect.map(
   Effect.all([occasionTiles, guideTiles]),
-  ([occasions, guides]) => [...occasions, ...guides]
+  ([occasions, guides]) => Array.sort([...occasions, ...guides], bySection)
 );
 
 function shownAyat(data: Dhikr, text: string): string {
