@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { Option } from 'effect';
 import {
+  COUNTRY_LIMIT,
   SOURCE_IDS,
   alertText,
   countryLabel,
@@ -134,6 +135,7 @@ describe('countryLabel', () => {
     ['PS', 'فلسطين'],
     ['MM', 'ميانمار'],
     ['CD', 'الكونغو الديمقراطية'],
+    ['CN', 'الصين'],
   ])('gives %s the short name readers say, %s', (code, name) => {
     expect(Option.getOrNull(countryLabel(code))).toBe(name);
   });
@@ -289,9 +291,9 @@ describe('reportText', () => {
         '<b>٣ ذاكرين</b> في آخر ساعة، و<b>٢٢٤</b> أمس',
         '↓ أول أمس: ٣٠١ ذاكر',
         '',
-        '🌍 السعودية ١٣٣، أمريكا ٣٣، سنغافورة ١٢، بلدان أخرى ٤٦',
-        '🚪 الرئيسية ١٥٤، سنن الجمعة ٧، الطعام والشراب ٥، صفحات أخرى ٥٨',
-        '🔗 إكس ٨٧، إنستغرام ٩، مصادر أخرى ١٢٨',
+        '🌍 السعودية ١٣٣، أمريكا ٣٣، سنغافورة ١٢، ألمانيا ٧',
+        '🚪 الرئيسية ١٥٤، سنن الجمعة ٧، الطعام والشراب ٥',
+        '🔗 إكس ٨٧، إنستغرام ٩، متصفح ١٢٨',
         '🖼 فتح الملصق ٢٢ مرة',
         'كتب الله أجرك',
         '',
@@ -300,7 +302,7 @@ describe('reportText', () => {
     );
   });
 
-  test('counts a country it cannot name with the others', () => {
+  test('leaves out a country it cannot name, and adds no others', () => {
     const details = detailsOf({
       countries: [
         { key: 'XX', count: 3 },
@@ -308,14 +310,33 @@ describe('reportText', () => {
       ],
     });
     expect(reportText(midnight, totalsOf({ day: 5 }), Option.some(details), first)).toContain(
-      '\n🌍 السعودية ٢، بلدان أخرى ٣\n'
+      '\n🌍 السعودية ٢\n'
     );
   });
 
-  test('adds no others when every reader is named', () => {
-    const details = detailsOf({ countries: [{ key: 'SA', count: 5 }] });
-    expect(reportText(midnight, totalsOf({ day: 5 }), Option.some(details), first)).toContain(
-      '\n🌍 السعودية ٥\n'
+  test('names every country up to the limit', () => {
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const codes = letters
+      .flatMap((one) => letters.map((other) => `${one}${other}`))
+      .filter((code, index, all) => {
+        const name = Option.getOrNull(countryLabel(code));
+        return (
+          name !== null &&
+          all.findIndex((one) => Option.getOrNull(countryLabel(one)) === name) === index
+        );
+      })
+      .slice(0, COUNTRY_LIMIT + 1);
+    const details = detailsOf({ countries: codes.map((key) => ({ key, count: 1 })) });
+    const text = reportText(midnight, totalsOf({ day: codes.length }), Option.some(details), first);
+    const line = text.split('\n').find((part) => part.startsWith('🌍')) ?? '';
+    expect(codes.length).toBe(COUNTRY_LIMIT + 1);
+    expect(line.match(/١/gu)?.length).toBe(COUNTRY_LIMIT);
+  });
+
+  test('ends the apps with the readers no app named, as a browser', () => {
+    const details = detailsOf({ sources: [{ id: 'X', count: 4 }] });
+    expect(reportText(midnight, totalsOf({ day: 10 }), Option.some(details), first)).toContain(
+      '\n🔗 إكس ٤، متصفح ٦\n'
     );
   });
 

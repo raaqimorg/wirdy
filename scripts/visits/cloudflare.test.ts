@@ -43,6 +43,15 @@ describe('totalsQueryOf', () => {
     expect(query).toContain('{ userAgent_notlike: "%compatible;%" }');
   });
 
+  test('leaves out an iPhone with a made-up WebKit, and an old Chrome on a computer', () => {
+    expect(query).toContain(
+      '{ OR: [{ userAgent_notlike: "%iPhone%" }, { userAgent_like: "%AppleWebKit/605.1.15%" }] }'
+    );
+    expect(query).toContain(
+      '{ OR: [{ userAgent_notlike: "%Chrome/__.%" }, { userAgent_like: "%Mobile%" }] }'
+    );
+  });
+
   test('takes the zone as a variable', () => {
     expect(query).toContain('zones(filter: { zoneTag: $zone })');
   });
@@ -53,7 +62,7 @@ describe('detailsQueryOf', () => {
 
   test('asks the countries and the pages by visits', () => {
     expect(query).toContain(
-      'countries: httpRequestsAdaptiveGroups(limit: 10, orderBy: [sum_visits_DESC]'
+      'countries: httpRequestsAdaptiveGroups(limit: 100, orderBy: [sum_visits_DESC]'
     );
     expect(query).toContain('dimensions { clientCountryName }');
     expect(query).toContain(

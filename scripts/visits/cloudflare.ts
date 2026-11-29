@@ -1,5 +1,5 @@
 import { Array, Data, Effect, Option, Redacted, Schedule, Schema } from 'effect';
-import { SOURCE_IDS, toCount } from './report.ts';
+import { COUNTRY_LIMIT, SOURCE_IDS, toCount } from './report.ts';
 import type { Details, SourceId, SourceTally, Tally, Totals, Window, Windows } from './report.ts';
 
 export class AnalyticsFailed extends Data.TaggedError('AnalyticsFailed')<{
@@ -28,6 +28,8 @@ const NOT_SITE_PATHS = ['%.php%', '%wp-%', '%/.%'];
 const READER_AGENT = [
   '{ userAgent_like: "Mozilla/5.0 (%" }',
   ...NOT_READER_AGENTS.map((pattern) => `{ userAgent_notlike: "${pattern}" }`),
+  '{ OR: [{ userAgent_notlike: "%iPhone%" }, { userAgent_like: "%AppleWebKit/605.1.15%" }] }',
+  '{ OR: [{ userAgent_notlike: "%Chrome/__.%" }, { userAgent_like: "%Mobile%" }] }',
 ];
 
 const SOURCE_AGENTS: Readonly<Record<SourceId, ReadonlyArray<string>>> = {
@@ -78,7 +80,7 @@ export function detailsQueryOf(day: Window): string {
   return queryOf([
     groups(
       'countries',
-      `limit: 10, orderBy: [sum_visits_DESC], filter: ${readsOf(day)}`,
+      `limit: ${String(COUNTRY_LIMIT)}, orderBy: [sum_visits_DESC], filter: ${readsOf(day)}`,
       `${VISITS} dimensions { clientCountryName }`
     ),
     groups(
