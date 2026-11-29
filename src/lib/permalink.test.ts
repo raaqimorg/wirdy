@@ -21,11 +21,11 @@ describe('slugOf', () => {
 
 describe('the links of a dhikr', () => {
   it('has its own page', () => {
-    expect(dhikrPath('nawm', 'ayat-al-kursi')).toBe('/nawm/ayat-al-kursi/');
+    expect(dhikrPath('nawm', 'ayat-al-kursi')).toBe('/ind-al-nawm/ayat-al-kursi/');
   });
 
   it('has its place in the occasion page', () => {
-    expect(dhikrAnchor('nawm', 'ayat-al-kursi')).toBe('/nawm/#ayat-al-kursi');
+    expect(dhikrAnchor('nawm', 'ayat-al-kursi')).toBe('/ind-al-nawm/#ayat-al-kursi');
   });
 });
 
@@ -41,19 +41,27 @@ describe('the links of a hadith of الطب النبوي', () => {
 
 describe('the canonical page of a dhikr', () => {
   const canonical = canonicalPathsOf([
-    { path: '/sabah-masaa/ayat-al-kursi/', headline: 'آية الكرسي' },
-    { path: '/salah/ayat-al-kursi/', headline: 'آية الكرسي' },
-    { path: '/nawm/ayat-al-kursi/', headline: 'آية الكرسي' },
-    { path: '/nawm/bismika-amutu-wa-ahya/', headline: 'باسمك اللهم أموت وأحيا' },
+    { path: '/al-sabah-wa-al-masa/ayat-al-kursi/', headline: 'آية الكرسي' },
+    { path: '/bad-al-salah/ayat-al-kursi/', headline: 'آية الكرسي' },
+    { path: '/ind-al-nawm/ayat-al-kursi/', headline: 'آية الكرسي' },
+    { path: '/ind-al-nawm/bismika-allahumma-amutu-wa-ahya/', headline: 'باسمك اللهم أموت وأحيا' },
   ]);
 
   it('is the first page in site order that shares its headline', () => {
-    expect(canonical.get('/sabah-masaa/ayat-al-kursi/')).toBe('/sabah-masaa/ayat-al-kursi/');
-    expect(canonical.get('/salah/ayat-al-kursi/')).toBe('/sabah-masaa/ayat-al-kursi/');
-    expect(canonical.get('/nawm/ayat-al-kursi/')).toBe('/sabah-masaa/ayat-al-kursi/');
+    expect(canonical.get('/al-sabah-wa-al-masa/ayat-al-kursi/')).toBe(
+      '/al-sabah-wa-al-masa/ayat-al-kursi/'
+    );
+    expect(canonical.get('/bad-al-salah/ayat-al-kursi/')).toBe(
+      '/al-sabah-wa-al-masa/ayat-al-kursi/'
+    );
+    expect(canonical.get('/ind-al-nawm/ayat-al-kursi/')).toBe(
+      '/al-sabah-wa-al-masa/ayat-al-kursi/'
+    );
   });
 
   it('is the page itself when no other page shares its headline', () => {
-    expect(canonical.get('/nawm/bismika-amutu-wa-ahya/')).toBe('/nawm/bismika-amutu-wa-ahya/');
+    expect(canonical.get('/ind-al-nawm/bismika-allahumma-amutu-wa-ahya/')).toBe(
+      '/ind-al-nawm/bismika-allahumma-amutu-wa-ahya/'
+    );
   });
 });

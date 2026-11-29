@@ -31,7 +31,7 @@ export const RAAQIM = {
 
 export const GUIDES = {
   jumuah: {
-    path: '/al-jumuah/',
+    path: '/sunan-al-jumuah/',
     heading: 'سنن الجمعة',
     title: 'سنن الجمعة',
     topics: 'في فضل يوم الجمعة والغسل والتبكير والخطبة والصلاة وسورة الكهف وساعة الإجابة',

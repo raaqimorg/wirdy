@@ -268,7 +268,7 @@ describe('Dhikr', () => {
       '<dd class="entry__words text text--note text--muted">كفته</dd>',
       '<a class="takhrij"',
       'data-copy=',
-      'href="/sabah-masaa/sayyid-al-istighfar/"',
+      'href="/al-sabah-wa-al-masa/sayyid-al-istighfar/"',
     ].map((part) => html.indexOf(part));
     expect(leadOf(html)).toBe('٣ مرات، إذا أخذ مضجعه');
     expect(html).toMatch(
@@ -366,7 +366,7 @@ describe('Dhikr', () => {
       /<button type="button" data-hover="line" aria-label="نسخ: سيد الاستغفار" data-copy="سبحان الله\n\nصحيح البخاري \(١\)" class="button button--text [^"]*entry__act">[\s\S]*?<span data-label>نسخ<\/span>/u
     );
     expect(html).toMatch(
-      /<a href="\/sabah-masaa\/sayyid-al-istighfar\/" data-hover="line" aria-label="صفحة الذكر: سيد الاستغفار" class="button button--text [^"]*entry__act">\s*<span>صفحة الذكر<\/span>/u
+      /<a href="\/al-sabah-wa-al-masa\/sayyid-al-istighfar\/" data-hover="line" aria-label="صفحة الذكر: سيد الاستغفار" class="button button--text [^"]*entry__act">\s*<span>صفحة الذكر<\/span>/u
     );
     expect(html).not.toContain('data-share-title');
   });

@@ -27,6 +27,7 @@ const headlines = new Set(
   contentFiles.map((f) => readFileSync(join(ADHKAR, f), 'utf8').match(/^headline: (.+)$/mu)![1])
 );
 const guidePages = GUIDE_IDS.map((guide) => GUIDES[guide].path.slice(1, -1));
+const sectionPages = OCCASIONS.map(({ path }) => path.slice(1, -1));
 const hadithsOf = (guide: (typeof GUIDE_IDS)[number]) =>
   readdirSync(join(process.cwd(), 'src/content', guide))
     .filter((f) => f.endsWith('.md'))
@@ -37,6 +38,14 @@ const hadiths = GUIDE_IDS.flatMap((guide) =>
 );
 
 const countOf = (id: string) => contentFiles.filter((f) => f.startsWith(`${id}/`)).length;
+const pageOf = (file: string) => {
+  const [occasion = '', name = ''] = file
+    .replace(/\.md$/u, '')
+    .replace(/\/\d+-/u, '/')
+    .split('/');
+  const section = OCCASIONS.find(({ id }) => id === occasion);
+  return { occasion, name, path: `${section?.path.slice(1) ?? `${occasion}/`}${name}` };
+};
 const graphOf = (page: string) =>
   JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/u)![1]!)[
     '@graph'
@@ -109,7 +118,7 @@ beforeAll(() => {
   });
   html = readFileSync(join(DIST, 'index.html'), 'utf8');
   pages = Object.fromEntries(
-    OCCASION_IDS.map((id) => [id, readFileSync(join(DIST, id, 'index.html'), 'utf8')])
+    OCCASIONS.map(({ id, path }) => [id, readFileSync(join(DIST, path, 'index.html'), 'utf8')])
   );
   all = [html, ...Object.values(pages)].join('\n');
   notFound = existsSync(join(DIST, '404.html')) ? readFileSync(join(DIST, '404.html'), 'utf8') : '';
@@ -140,6 +149,21 @@ describe('built site', () => {
     expect(missing).toEqual([]);
   });
 
+  it('gives no two elements of a page the same id', () => {
+    const files = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((file) =>
+      file.endsWith('.html')
+    );
+    const repeated = files.flatMap((file) => {
+      const ids = [...readFileSync(join(DIST, file), 'utf8').matchAll(/\sid="([^"]+)"/gu)].map(
+        ([, id]) => id
+      );
+      return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))].map(
+        (id) => `${file}: ${id}`
+      );
+    });
+    expect(repeated).toEqual([]);
+  });
+
   it('writes no object or prop of a component as an attribute of any page', () => {
     const files = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((file) =>
       file.endsWith('.html')
@@ -167,8 +191,8 @@ describe('built site', () => {
   });
 
   it('opens with a card for each occasion page and each guide', () => {
-    for (const id of [...OCCASION_IDS, ...guidePages]) {
-      expect(html).toMatch(cardTo(`/${id}/`));
+    for (const path of [...sectionPages, ...guidePages]) {
+      expect(html).toMatch(cardTo(`/${path}/`));
     }
     expect(html).not.toContain('/ma-lam-yathbut/');
     expect(html.match(/class="occasion-card /gu)).toHaveLength(
@@ -193,7 +217,10 @@ describe('built site', () => {
       id: guidePages[index]!,
       color: GUIDES[guide].color,
     }));
-    for (const { id, color } of [...OCCASIONS, ...guides]) {
+    for (const { id, color } of [
+      ...OCCASIONS.map((occasion, index) => ({ id: sectionPages[index]!, color: occasion.color })),
+      ...guides,
+    ]) {
       expect(own(id)).toMatch(
         new RegExp(
           `<body class="tone" style="--tone: ${color}"> ?<a class="skip-link[^"]*"[^<]*</a> ?<div class="page">`,
@@ -201,7 +228,7 @@ describe('built site', () => {
         )
       );
     }
-    expect(own('nawm/ayat-al-kursi')).toMatch(
+    expect(own('ind-al-nawm/ayat-al-kursi')).toMatch(
       /<body class="tone" style="--tone: #[0-9a-f]{6}"> ?<a class="skip-link[^"]*"[^<]*<\/a> ?<div class="page">/u
     );
     for (const page of [html, notFound]) {
@@ -222,7 +249,7 @@ describe('built site', () => {
   });
 
   it('ends each list page with the other sections, never itself', () => {
-    const sections = [...OCCASION_IDS, ...guidePages];
+    const sections = [...sectionPages, ...guidePages];
     for (const id of sections) {
       const page = own(id);
       const related = page.match(/<nav class="related container"[\s\S]*?<\/nav>/gu)!;
@@ -243,8 +270,8 @@ describe('built site', () => {
   });
 
   it('opens a menu of every section from an icon in the bar of each page but home and the 404 page', () => {
-    const sections = [...OCCASION_IDS, ...guidePages];
-    for (const path of [...sections, 'nawm/ayat-al-kursi']) {
+    const sections = [...sectionPages, ...guidePages];
+    for (const path of [...sections, 'ind-al-nawm/ayat-al-kursi']) {
       const bar = barOf(own(path));
       expect(bar).toMatch(
         /<button type="button" aria-label="الأقسام" data-sheet-open="sections" class="button button--icon [^"]*section-menu__button">\s*<svg class="icon/u
@@ -265,15 +292,15 @@ describe('built site', () => {
   });
 
   it('keeps one bar and one height at the top of every page', () => {
-    for (const path of ['nawm', 'nawm/ayat-al-kursi', ...guidePages]) {
+    for (const path of ['ind-al-nawm', 'ind-al-nawm/ayat-al-kursi', ...guidePages]) {
       const page = own(path);
       expect(page.match(/<nav class="bar[ "]/gu)).toHaveLength(1);
       expect(page.match(/<div class="banner__inner container">/gu)).toHaveLength(1);
     }
-    for (const path of ['nawm/ayat-al-kursi']) {
+    for (const path of ['ind-al-nawm/ayat-al-kursi']) {
       expect(own(path)).toMatch(/<p class="banner__lede[^"]*">[^<]+<\/p>/u);
     }
-    for (const path of ['nawm', ...guidePages]) {
+    for (const path of ['ind-al-nawm', ...guidePages]) {
       expect(own(path)).not.toContain('class="banner__lede');
     }
     expect(css).toMatch(/\.banner__inner\{[^}]*height:var\(--size-banner\)/u);
@@ -325,7 +352,7 @@ describe('built site', () => {
       notFound,
       ...Object.values(pages),
       ...guidePages.map((id) => own(id)),
-      own('nawm/ayat-al-kursi'),
+      own('ind-al-nawm/ayat-al-kursi'),
     ];
     for (const page of every) {
       const footer = page.match(/<footer class="site-footer">[\s\S]*?<\/footer>/u)![0];
@@ -344,14 +371,14 @@ describe('built site', () => {
   });
 
   it('names the section over the title of a dhikr, as the way back to its place', () => {
-    expect(own('nawm/ayat-al-kursi')).toMatch(
-      /<a class="banner__up" href="\/nawm\/#ayat-al-kursi" data-hover="line">\s*<svg[\s\S]*?<span>عند النوم<\/span>/u
+    expect(own('ind-al-nawm/ayat-al-kursi')).toMatch(
+      /<a class="banner__up" href="\/ind-al-nawm\/#ayat-al-kursi" data-hover="line">\s*<svg[\s\S]*?<span>عند النوم<\/span>/u
     );
   });
 
   it('says the section once at the top of a dhikr, unless a group is named after it', () => {
     const repeats = contentFiles.flatMap((file) => {
-      const path = file.replace(/\.md$/u, '').replace(/\/\d+-/u, '/');
+      const { path } = pageOf(file);
       const top = own(path).match(/<header class="banner[\s\S]*?<\/header>/u)![0];
       const up = top.match(/<a class="banner__up"[^>]*>\s*<svg[\s\S]*?<span>([^<]+)</u)![1]!;
       const lede = top.match(/<p class="banner__lede[^"]*">([^<]+)</u)![1]!;
@@ -424,7 +451,7 @@ describe('built site', () => {
   });
 
   it('names a dhikr by the form that shows', () => {
-    expect(own('sabah-masaa/bika-asbahna')).toMatch(
+    expect(own('al-sabah-wa-al-masa/allahumma-bika-asbahna')).toMatch(
       /<h1 class="banner__title[^"]*">\s*<span class="variant-text variant-text--sabah">اللهم بك أصبحنا<\/span>\s*<span class="variant-text variant-text--masaa">اللهم بك أمسينا<\/span>/u
     );
   });
@@ -446,8 +473,8 @@ describe('built site', () => {
       new Set(['currentColor', PALETTE.shade])
     );
     expect(petals(inked)).toEqual(petals(colored));
-    for (const id of OCCASION_IDS) {
-      expect(barOf(own(id))).not.toMatch(/bar--home|bar__plain/u);
+    for (const path of sectionPages) {
+      expect(barOf(own(path))).not.toMatch(/bar--home|bar__plain/u);
     }
   });
 
@@ -455,8 +482,8 @@ describe('built site', () => {
     const cards = [...html.matchAll(/<svg class="emblem occasion-card__emblem"[^>]*>/gu)];
     expect(cards).toHaveLength(OCCASION_IDS.length + guidePages.length);
     for (const [svg] of cards) expect(svg).toContain('data-live');
-    for (const id of [...OCCASION_IDS, ...guidePages]) {
-      const page = own(id);
+    for (const path of [...sectionPages, ...guidePages]) {
+      const page = own(path);
       const banner = page.match(/<header class="banner[\s\S]*?<\/header>/u)![0];
       expect(banner).toMatch(/<svg class="emblem"[^>]*data-live/u);
       expect(banner.match(/data-enter="/gu)).toHaveLength(1);
@@ -517,7 +544,7 @@ describe('built site', () => {
   });
 
   it('hides a dhikr of the other time, in a list only, unless a link points at it', () => {
-    const alone = own('sabah-masaa/fitrat-al-islam');
+    const alone = own('al-sabah-wa-al-masa/asbahna-ala-fitrat-al-islam');
     expect(pages['sabah-masaa']).toContain('entry--masaa');
     expect(alone).not.toContain('entry--masaa');
     expect(css).toMatch(/\.entry--masaa:not\(:target\)[^{]*\{[^}]*display:none/u);
@@ -592,9 +619,11 @@ describe('built site', () => {
   });
 
   it('declares one canonical URL per page, matching og:url', () => {
-    const urls = { '': html, ...pages };
-    for (const [id, page] of Object.entries(urls)) {
-      const url = `https://wirdy.site/${id ? `${id}/` : ''}`;
+    const urls = [
+      ['https://wirdy.site/', html] as const,
+      ...OCCASIONS.map(({ id, path }) => [`https://wirdy.site${path}`, pages[id]!] as const),
+    ];
+    for (const [url, page] of urls) {
       expect(page.match(/rel="canonical"/gu)).toHaveLength(1);
       expect(page).toContain(`<link rel="canonical" href="${url}"`);
       expect(page).toContain(`<meta property="og:url" content="${url}"`);
@@ -610,25 +639,25 @@ describe('built site', () => {
   });
 
   it('names a dhikr or hadith page by its headline alone, with no section', () => {
-    expect(own('nawm/bismika-amutu-wa-ahya')).toContain(
+    expect(own('ind-al-nawm/bismika-allahumma-amutu-wa-ahya')).toContain(
       '<title>باسمك اللهم أموت وأحيا | وِردي</title>'
     );
-    expect(own('al-jumuah/arban-badaha')).toContain(
+    expect(own('sunan-al-jumuah/arba-rakaat')).toContain(
       '<title>إذا صلى أحدكم الجمعة فليصل بعدها أربعًا | وِردي</title>'
     );
   });
 
   it('points a dhikr said in more than one place to its first page, and shares its own', () => {
-    const first = 'https://wirdy.site/sabah-masaa/ayat-al-kursi/';
-    for (const path of ['sabah-masaa', 'nawm', 'salah']) {
+    const first = 'https://wirdy.site/al-sabah-wa-al-masa/ayat-al-kursi/';
+    for (const path of ['al-sabah-wa-al-masa', 'ind-al-nawm', 'bad-al-salah']) {
       const page = own(`${path}/ayat-al-kursi`);
       expect(page).toContain(`<link rel="canonical" href="${first}"`);
       expect(page).toContain(
         `<meta property="og:url" content="https://wirdy.site/${path}/ayat-al-kursi/"`
       );
     }
-    expect(own('nawm/bismika-amutu-wa-ahya')).toContain(
-      '<link rel="canonical" href="https://wirdy.site/nawm/bismika-amutu-wa-ahya/"'
+    expect(own('ind-al-nawm/bismika-allahumma-amutu-wa-ahya')).toContain(
+      '<link rel="canonical" href="https://wirdy.site/ind-al-nawm/bismika-allahumma-amutu-wa-ahya/"'
     );
   });
 
@@ -883,11 +912,11 @@ describe('built site', () => {
 
   it('gives each occasion page a breadcrumb from the home page, and the home page none', () => {
     expect(graphOf(html).some((node) => node['@type'] === 'BreadcrumbList')).toBe(false);
-    for (const { id, title } of OCCASIONS) {
+    for (const { id, path, title } of OCCASIONS) {
       const crumbs = graphOf(pages[id]!).find((node) => node['@type'] === 'BreadcrumbList')!;
       expect(crumbs['itemListElement']).toEqual([
         { '@type': 'ListItem', position: 1, name: 'وِردي', item: 'https://wirdy.site/' },
-        { '@type': 'ListItem', position: 2, name: title, item: `https://wirdy.site/${id}/` },
+        { '@type': 'ListItem', position: 2, name: title, item: `https://wirdy.site${path}` },
       ]);
     }
   });
@@ -914,7 +943,7 @@ describe('built site', () => {
     const manifest = JSON.parse(readFileSync(join(DIST, 'site.webmanifest'), 'utf8'));
     expect(manifest.id).toBe('/');
     expect(manifest.shortcuts).toEqual(
-      OCCASIONS.map(({ id, title }) => ({ name: title, url: `/${id}/` }))
+      OCCASIONS.map(({ path, title }) => ({ name: title, url: path }))
     );
   });
 
@@ -922,8 +951,8 @@ describe('built site', () => {
     const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
     expect(sitemap).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(sitemap).toContain('<loc>https://wirdy.site/</loc>');
-    for (const id of OCCASION_IDS) {
-      expect(sitemap).toContain(`<loc>https://wirdy.site/${id}/</loc>`);
+    for (const path of sectionPages) {
+      expect(sitemap).toContain(`<loc>https://wirdy.site/${path}/</loc>`);
     }
     for (const id of guidePages) {
       expect(sitemap).toContain(`<loc>https://wirdy.site/${id}/</loc>`);
@@ -940,8 +969,8 @@ describe('built site', () => {
   it('ships an llms.txt that links every section and Raaqim, and robots.txt points to it', () => {
     const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8');
     expect(llms.startsWith(`# Wirdy (${SITE.name})\n\n> `)).toBe(true);
-    for (const { id, heading } of OCCASIONS) {
-      expect(llms).toContain(`- [${heading}](https://wirdy.site/${id}/): `);
+    for (const { path, heading } of OCCASIONS) {
+      expect(llms).toContain(`- [${heading}](https://wirdy.site${path}): `);
     }
     for (const guide of GUIDE_IDS) {
       const { heading, path } = GUIDES[guide];
@@ -984,7 +1013,7 @@ describe('built site', () => {
 
   it('writes the words of the interface with no tashkil, but the name وِردي', () => {
     const marked = /[\u064B-\u0652\u0670]/u;
-    const sections = [...OCCASION_IDS, ...guidePages].map((id) => own(id));
+    const sections = [...sectionPages, ...guidePages].map((path) => own(path));
     const found = [html, notFound, ...sections].flatMap((page) =>
       page
         .replace(/<head>[\s\S]*?<\/head>/u, '')
@@ -1019,7 +1048,7 @@ describe('built site', () => {
     const list = contentFiles
       .filter((f) => f.startsWith('nawm/'))
       .toSorted()
-      .map((f) => `/${f.replace(/\.md$/u, '').replace(/\/\d+-/u, '/')}/`);
+      .map((f) => `/${pageOf(f).path}/`);
     for (const [index, path] of list.entries()) {
       const page = readFileSync(join(DIST, path, 'index.html'), 'utf8');
       const links = [
@@ -1032,12 +1061,11 @@ describe('built site', () => {
   });
 
   it('gives each dhikr a page with its own card, breadcrumbs, and a way to its place', () => {
-    const slugs = contentFiles.map((f) => f.replace(/\.md$/u, '').replace(/\/\d+-/u, '/'));
-    expect(slugs).toHaveLength(expected);
+    const places = contentFiles.map((f) => pageOf(f));
+    expect(places).toHaveLength(expected);
     const images = new Set<string>();
-    for (const slug of slugs) {
+    for (const { occasion, name, path: slug } of places) {
       const page = readFileSync(join(DIST, slug, 'index.html'), 'utf8');
-      const [occasion, name] = slug.split('/');
       const image = metaOf(page, 'property', 'og:image')!;
       images.add(image);
       expect(existsSync(join(DIST, new URL(image).pathname))).toBe(true);
@@ -1051,7 +1079,7 @@ describe('built site', () => {
         page.match(/<title>([^<]+)<\/title>/u)![1]
       );
       expect(page.match(/<h1[ >]/gu)).toHaveLength(1);
-      expect(page).toContain(`href="/${occasion}/#${name}"`);
+      expect(page).toContain(`href="/${slug.split('/')[0]}/#${name}"`);
       const crumbs = graphOf(page).find((node) => node['@type'] === 'BreadcrumbList')!;
       expect(crumbs['itemListElement']).toHaveLength(3);
       expect(page).not.toContain('class="crumbs"');
@@ -1061,10 +1089,10 @@ describe('built site', () => {
       expect(page).toMatch(
         /<a href="\/og\/[^"]+" data-hover="fill" download="wirdy-[^"]+" class="button [^"]*">/u
       );
-      expect(pages[occasion!]).toMatch(
+      expect(pages[occasion]).toMatch(
         new RegExp(`<a href="/${slug}/" data-hover="line" aria-label="صفحة الذكر: `, 'u')
       );
-      expect(pages[occasion!]).toContain(`id="${name}"`);
+      expect(pages[occasion]).toContain(`id="${name}"`);
     }
     expect(images.size).toBe(expected);
   });
@@ -1112,7 +1140,7 @@ describe('built site', () => {
   });
 
   it('marks the way back from a dhikr or a hadith as the trail of the page', () => {
-    for (const path of ['nawm/ayat-al-kursi', hadiths[0]!]) {
+    for (const path of ['ind-al-nawm/ayat-al-kursi', hadiths[0]!]) {
       expect(own(path)).toMatch(
         /<nav class="banner__kicker[^"]*" aria-label="مسار الصفحة">\s*<a class="banner__up"/u
       );
@@ -1120,7 +1148,7 @@ describe('built site', () => {
   });
 
   it('shows the context of a dhikr under its name, and in parentheses in plain text', () => {
-    const page = own('fi-al-salah/audhu-biridaka');
+    const page = own('athna-al-salah/allahumma-inni-audhu-biridak-fi-al-sujud');
     const full = 'اللهم إني أعوذ برضاك (في السجود)';
     expect(page).toMatch(
       /<h1 class="banner__title[^"]*">\s*اللهم إني أعوذ برضاك\s*<\/h1>\s*<p class="banner__lede[^"]*">في السجود/u
@@ -1131,16 +1159,16 @@ describe('built site', () => {
     expect(pages['fi-al-salah']).toContain(`aria-label="نسخ: ${full}"`);
     expect(pages['fi-al-salah']).toContain(`aria-label="صفحة الذكر: ${full}"`);
     expect(pages['fi-al-salah']).toContain(`<h3 class="visually-hidden">${full}</h3>`);
-    expect(own('fi-al-salah/ighfir-li-dhanbi-kullahu')).toMatch(
+    expect(own('athna-al-salah/allahumma-ighfir-li-dhanbi-kullah')).toMatch(
       /<a class="neighbours__link[^"]*"[^>]*>[\s\S]*?[^ >] <span class="text text--body text--muted">في السجود<\/span>/u
     );
   });
 
   it('puts the group under the name when the card already says the moment', () => {
-    expect(own('sabah-masaa/kalimat-allah-at-tammat')).toMatch(
+    expect(own('al-sabah-wa-al-masa/audhu-bi-kalimat-allah-al-tammat')).toMatch(
       /<h1 class="banner__title[^"]*">\s*أعوذ بكلمات الله التامات\s*<\/h1>\s*<p class="banner__lede[^"]*">الحفظ<\/p>/u
     );
-    expect(own('sabah-masaa/ayat-al-kursi')).not.toContain('text--body text--muted');
+    expect(own('al-sabah-wa-al-masa/ayat-al-kursi')).not.toContain('text--body text--muted');
   });
 
   it('copies each dhikr as it shows, with its takhrij last', () => {
@@ -1208,8 +1236,8 @@ describe('built site', () => {
       /<h1 class="hero[^"]*">\s*<span class="hero__words">\s*لم نجد هذه الصفحة،\s+<span class="[^"]*text--faint">\s*اختر قسما، أو ابحث عن الذكر\s*<\/span>/u
     );
     expect(notFound).not.toContain('class="banner');
-    for (const id of OCCASION_IDS) {
-      expect(notFound).toMatch(cardTo(`/${id}/`));
+    for (const path of sectionPages) {
+      expect(notFound).toMatch(cardTo(`/${path}/`));
     }
     for (const page of [html, ...Object.values(pages)]) {
       expect(page).not.toContain('name="robots"');
@@ -1224,8 +1252,8 @@ describe('built site', () => {
     expect(offline).toMatch(
       /<h1 class="hero[^"]*">\s*<span class="hero__words">\s*هذه الصفحة ليست على جهازك،\s+<span class="[^"]*text--faint">\s*/u
     );
-    for (const id of OCCASION_IDS) {
-      expect(offline).toMatch(cardTo(`/${id}/`));
+    for (const path of sectionPages) {
+      expect(offline).toMatch(cardTo(`/${path}/`));
     }
     expect(readFileSync(join(DIST, 'sitemap.xml'), 'utf8')).not.toContain('bila-ittisal');
   });
@@ -1249,8 +1277,8 @@ describe('built site', () => {
     expect(facesOf(notFound)).toEqual(ui);
     expect(facesOf(pages['hamm']!)).toEqual([...ui, naskh]);
     expect(facesOf(pages['nawm']!)).toEqual([...ui, naskh, quran]);
-    expect(facesOf(own('nawm/ayat-al-kursi'))).toEqual([...ui, naskh, quran]);
-    expect(facesOf(own('hamm/al-karb'))).toEqual([...ui, naskh]);
+    expect(facesOf(own('ind-al-nawm/ayat-al-kursi'))).toEqual([...ui, naskh, quran]);
+    expect(facesOf(own('al-hamm-wa-al-ghadab/dua-al-karb'))).toEqual([...ui, naskh]);
   });
 
   it('keeps short and long pages the same width where a scroll bar takes space', () => {
@@ -1327,8 +1355,8 @@ describe('built site', () => {
     );
     expect(folded.toSorted()).toEqual([
       'istiqaz/03-khawatim-al-imran.md',
-      'nawm/01-al-isra-wa-al-zumar.md',
-      'nawm/02-al-sajdah-wa-al-mulk.md',
+      'nawm/01-surata-al-isra-wa-al-zumar.md',
+      'nawm/02-surata-al-sajdah-wa-al-mulk.md',
     ]);
     for (const file of folded) {
       const [occasion, name] = file
@@ -1343,7 +1371,7 @@ describe('built site', () => {
       const card = pages[occasion!]!.match(
         new RegExp(`<li class="entry[^"]*" id="${name}">[\\s\\S]*?</li>`, 'u')
       )![0];
-      for (const page of [card, own(`${occasion}/${name}`)]) {
+      for (const page of [card, own(pageOf(file).path)]) {
         expect(page.match(/<details class="surah__rest">/gu)).toHaveLength(suwar.length);
         expect(page.match(/<summary class="surah__more[^"]*" data-hover="fill">/gu)).toHaveLength(
           suwar.length
@@ -1424,7 +1452,7 @@ describe('built site', () => {
       notFound,
       ...Object.values(pages),
       ...guidePages.map((id) => own(id)),
-      own('nawm/ayat-al-kursi'),
+      own('ind-al-nawm/ayat-al-kursi'),
     ]) {
       expect(barOf(page)).toMatch(
         /<button type="button" aria-label="ابحث في الأذكار" data-search-open="true" class="button button--icon [^"]*bar__search">/u
@@ -1448,14 +1476,14 @@ describe('built site', () => {
       expect(own(path!.slice(1, -1))).toContain(`id="${id}"`);
     }
     for (const file of contentFiles) {
-      expect(hrefs).toContain(`/${file.replace(/\.md$/u, '').replace(/\/\d+-/u, '/#')}`);
+      expect(hrefs).toContain(`/${pageOf(file).path.replace('/', '/#')}`);
     }
     const headers = readFileSync(join(DIST, '_headers'), 'utf8');
     expect(headers).toContain('/search/index.json\n  Cache-Control: no-cache\n');
     expect(headers).not.toContain('/search/*');
-    expect(own('nawm').match(/<dialog class="search-sheet search-sheet--stage[ "]/gu)).toHaveLength(
-      1
-    );
+    expect(
+      own('ind-al-nawm').match(/<dialog class="search-sheet search-sheet--stage[ "]/gu)
+    ).toHaveLength(1);
   });
   it('keeps the home page, its sections, the offline page, and search on the device, and each other page once opened', () => {
     const worker = readFileSync(join(DIST, 'service-worker.js'), 'utf8');
