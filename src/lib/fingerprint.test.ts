@@ -116,6 +116,10 @@ describe('claimsOf', () => {
     expect(claimsOf(Object.assign({}, general, { context: 'عند النوم' }))).toContain('moment');
   });
 
+  it('adds no moment for a dhikr of جوامع الدعاء without a cue', () => {
+    expect(claimsOf({ ...general, occasion: 'jawami-al-dua' })).toEqual(['text', 'takhrij']);
+  });
+
   it('adds the manner and the fadl when they are stated', () => {
     expect(claimsOf({ ...general, how: 'بيده', fadl: 'فضل' })).toEqual([
       'text',

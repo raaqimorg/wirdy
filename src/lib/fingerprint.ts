@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { TIMELESS } from './occasions';
 import type { Dhikr } from './schema';
 
 export type Claim = 'text' | 'count' | 'moment' | 'manner' | 'fadl' | 'takhrij';
@@ -45,7 +46,7 @@ export function claimsOf({
   const made: Readonly<Record<Claim, boolean>> = {
     text: true,
     count: count > 1 || counts !== undefined,
-    moment: occasion !== 'mutlaq' || when !== undefined || context !== undefined,
+    moment: !TIMELESS.has(occasion) || when !== undefined || context !== undefined,
     manner: how !== undefined,
     fadl: fadl !== undefined,
     takhrij: true,

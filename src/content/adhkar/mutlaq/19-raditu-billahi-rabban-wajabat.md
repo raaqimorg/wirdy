@@ -6,7 +6,7 @@ order: 19
 count: 1
 mode: "both"
 quran: false
-group: "الرضا والدعاء"
+group: "الصلاة على النبي ﷺ والرضا"
 fadl: "وجبت له الجنة"
 takhrij:
   grader: "الألباني"
