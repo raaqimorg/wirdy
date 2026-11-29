@@ -4,6 +4,7 @@ import {
   fold,
   markedOf,
   match as matchOption,
+  nameOf,
   nearestOf,
   ranges,
   rowOf,
@@ -124,6 +125,27 @@ describe('match', () => {
     expect(match(said, 'البخاري')!.hits).toEqual([2, 0]);
   });
 
+  it('finds a dhikr by a name it is known by, as by its title', () => {
+    const named = [
+      rowOf({ title: 'لا', words: 'لا إله إلا الله', place: '' }),
+      rowOf({ title: 'التهليل', names: 'تاج الذكر', words: 'لا إله إلا الله', place: '' }),
+    ];
+    expect(match(named, 'تاج')!.hits).toEqual([1]);
+  });
+
+  it('puts first the rows whose names hold the whole query', () => {
+    const named = [
+      rowOf({ title: 'سيد', names: 'تاج الاستغفار', words: '', place: '' }),
+      rowOf({ title: 'التهليل', names: 'تاج الذكر', words: '', place: '' }),
+    ];
+    expect(match(named, 'تاج الذكر')!.hits).toEqual([1, 0]);
+  });
+
+  it('finds two سور named together by the name of one', () => {
+    const named = [rowOf({ title: 'سورتا السجدة والملك', words: '', place: '' })];
+    expect(match(named, 'سورة الملك')!.hits).toEqual([0]);
+  });
+
   it('matches a word of one or two letters only at the start of a word', () => {
     const short = [
       rowOf({ title: 'ليست', words: '', place: '' }),
@@ -138,6 +160,23 @@ describe('match', () => {
     expect(match(arabic, 'رَضِيتُ')!.hits).toEqual([0]);
     expect(match(arabic, 'رضيت')!.hits).toEqual([0]);
     expect(match(arabic, 'بالله')!.hits).toEqual([0]);
+  });
+});
+
+describe('nameOf', () => {
+  it('gives a name that holds a word of the query', () => {
+    expect(Option.getOrNull(nameOf('الباقيات الصالحات، غراس الجنة', ['الجنه']))).toBe('غراس الجنة');
+  });
+
+  it('gives the name that holds the most words of the query', () => {
+    expect(Option.getOrNull(nameOf('سورة الإخلاص، سورة الفلق، سورة الناس', ['سوره', 'الناس']))).toBe(
+      'سورة الناس'
+    );
+  });
+
+  it('gives nothing when no name holds a word of the query', () => {
+    expect(Option.isNone(nameOf('تاج الذكر', ['التهليل']))).toBe(true);
+    expect(Option.isNone(nameOf('', ['تاج']))).toBe(true);
   });
 });
 

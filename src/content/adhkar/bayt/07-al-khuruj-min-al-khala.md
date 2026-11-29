@@ -1,6 +1,7 @@
 ---
 title: "غفرانك"
 headline: "دعاء الخروج من الخلاء: غفرانك"
+names: ["دعاء الخروج من الحمام"]
 occasion: "bayt"
 order: 7
 count: 1

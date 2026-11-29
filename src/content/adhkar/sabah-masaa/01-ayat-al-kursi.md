@@ -2,6 +2,7 @@
 title: "آية الكرسي"
 headline: "آية الكرسي: الله لا إله إلا هو الحي القيوم"
 context: "في الصباح والمساء"
+names: ["أعظم آية في كتاب الله"]
 occasion: "sabah-masaa"
 order: 1
 count: 1

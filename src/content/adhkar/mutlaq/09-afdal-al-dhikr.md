@@ -1,6 +1,7 @@
 ---
 title: "أفضل الذكر"
 headline: "لا إله إلا الله"
+names: ["كلمة التوحيد"]
 occasion: "mutlaq"
 order: 9
 count: 1

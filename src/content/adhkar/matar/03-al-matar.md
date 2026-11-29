@@ -1,6 +1,7 @@
 ---
 title: "اللهم صيبًا نافعًا"
 headline: "دعاء نزول المطر: اللهم صيبًا نافعًا"
+names: ["دعاء نزول المطر"]
 occasion: "matar"
 order: 3
 count: 1

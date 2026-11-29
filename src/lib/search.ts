@@ -4,8 +4,11 @@ import { GUIDE_IDS } from './site';
 
 export const SEARCH_INDEX = '/search/index.json';
 
+export const NAMES_JOIN = '، ';
+
 export const searchRowSchema = Schema.Struct({
   title: Schema.String,
+  names: Schema.optionalKey(Schema.String),
   words: Schema.String,
   also: Schema.optionalKey(Schema.String),
   about: Schema.optionalKey(Schema.String),
@@ -24,6 +27,7 @@ export type Folded = { readonly out: string; readonly map: ReadonlyArray<number>
 
 export type Row = {
   readonly title: Folded;
+  readonly names: string;
   readonly words: Folded;
   readonly also: string;
   readonly about: string;
@@ -78,6 +82,7 @@ const SYNONYMS: Readonly<Record<string, ReadonlyArray<string>>> = {
   عطس: ['العاطس'],
   ابو: ['ابي'],
   المعوذتين: ['المعوذات'],
+  سوره: ['سورتا'],
 };
 
 export function fold(text: string): Folded {
@@ -94,6 +99,7 @@ export function fold(text: string): Folded {
 
 export function rowOf(entry: {
   readonly title: string;
+  readonly names?: string | undefined;
   readonly words: string;
   readonly also?: string | undefined;
   readonly about?: string | undefined;
@@ -102,6 +108,7 @@ export function rowOf(entry: {
 }): Row {
   return {
     title: fold(entry.title),
+    names: fold(entry.names ?? '').out,
     words: fold(entry.words),
     also: fold(entry.also ?? '').out,
     about: fold(entry.about ?? '').out,
@@ -126,10 +133,11 @@ function placesOf(text: string, word: string): ReadonlyArray<number> {
 const has = (text: string, word: string) =>
   formsOf(word).some((form) => placesOf(text, form).length > 0);
 
-function rankOf(row: Row, words: ReadonlyArray<string>): Option.Option<number> {
+function rankOf(row: Row, words: ReadonlyArray<string>, phrase = ''): Option.Option<number> {
+  if (phrase !== '' && row.names.includes(phrase)) return Option.some(-1);
   let rank = 0;
   for (const word of words) {
-    if (has(row.title.out, word)) continue;
+    if (has(row.title.out, word) || has(row.names, word)) continue;
     if (has(row.words.out, word) || has(row.also, word)) rank = Math.max(rank, 1);
     else if (has(row.place, word) || has(row.about, word)) rank = Math.max(rank, 2);
     else if (has(row.source, word)) rank = 3;
@@ -148,10 +156,12 @@ export function wordsOf(query: string): ReadonlyArray<string> {
   return kept.length === 0 ? words : kept;
 }
 
-const hitsOf = (rows: ReadonlyArray<Row>, words: ReadonlyArray<string>) =>
+const phraseOf = (query: string): string => fold(query).out.trim().split(/\s+/u).join(' ');
+
+const hitsOf = (rows: ReadonlyArray<Row>, words: ReadonlyArray<string>, phrase = '') =>
   Array.sort(
     Array.getSomes(
-      rows.map((row, index) => Option.map(rankOf(row, words), (rank) => ({ index, rank })))
+      rows.map((row, index) => Option.map(rankOf(row, words, phrase), (rank) => ({ index, rank })))
     ),
     byRank
   ).map(({ index }) => index);
@@ -159,7 +169,7 @@ const hitsOf = (rows: ReadonlyArray<Row>, words: ReadonlyArray<string>) =>
 export function match(rows: ReadonlyArray<Row>, query: string): Option.Option<Match> {
   const words = wordsOf(query);
   if (words.length === 0) return Option.none();
-  return Option.some({ words, hits: hitsOf(rows, words) });
+  return Option.some({ words, hits: hitsOf(rows, words, phraseOf(query)) });
 }
 
 const COMMON = 0.2;
@@ -198,6 +208,19 @@ export function nearestOf(rows: ReadonlyArray<Row>, query: string): Option.Optio
     words: shown,
     match: { words: shown, hits: top.map(({ index }) => index) },
   });
+}
+
+export function nameOf(names: string, words: ReadonlyArray<string>): Option.Option<string> {
+  let best = Option.none<string>();
+  let most = 0;
+  for (const name of names.split(NAMES_JOIN)) {
+    const held = words.filter((word) => has(fold(name).out, word)).length;
+    if (held > most) {
+      best = Option.some(name);
+      most = held;
+    }
+  }
+  return best;
 }
 
 export const markedOf = (words: ReadonlyArray<string>): ReadonlyArray<string> =>

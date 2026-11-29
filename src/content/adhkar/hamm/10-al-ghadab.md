@@ -2,6 +2,7 @@
 title: "أعوذ بالله من الشيطان الرجيم"
 headline: "أعوذ بالله من الشيطان الرجيم"
 context: "عند الغضب"
+names: ["الاستعاذة"]
 occasion: "hamm"
 order: 10
 count: 1

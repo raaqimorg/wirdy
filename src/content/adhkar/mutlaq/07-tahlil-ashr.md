@@ -1,6 +1,7 @@
 ---
 title: "التهليل عشرًا"
 headline: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد"
+names: ["تاج الذكر"]
 occasion: "mutlaq"
 order: 7
 count: 10
