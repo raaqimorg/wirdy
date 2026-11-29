@@ -25,6 +25,18 @@
   background: var(--color-panel);
 }
 
+:not(.surface--band) + .surface--band,
+.surface--band:first-child {
+  border-start-start-radius: var(--radius-large);
+  border-start-end-radius: var(--radius-large);
+}
+
+.surface--band:has(+ :not(.surface--band)),
+.surface--band:last-child {
+  border-end-start-radius: var(--radius-large);
+  border-end-end-radius: var(--radius-large);
+}
+
 .surface--masthead {
   color: var(--search-field-ink, var(--color-ink));
   background: var(--search-field-bar, var(--color-paper));
@@ -87,6 +99,13 @@
 .surface--stage {
   color: var(--color-eggshell);
   background: var(--tone-fill);
+}
+
+.surface--cover {
+  color: var(--color-eggshell);
+  background: var(--tone-fill);
+  border-end-start-radius: var(--radius-large);
+  border-end-end-radius: var(--radius-large);
 }
 
 .surface--tile {

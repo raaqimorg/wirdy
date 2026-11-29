@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { groups } = Astro.props;
+const link = controlOf({ feedback: 'lift', ring: 'outside' });
 ---
 
 <nav class="group-index" aria-label="فهرس المجموعات">
@@ -15,13 +16,9 @@ const { groups } = Astro.props;
     {groups.map((group) => (
       <li>
         <a
-          class:list={[
-            'group-index__link',
-            ...controlOf({ feedback: 'lift', ring: 'outside' }).class,
-            ...textClassOf({ variant: 'control' }),
-          ]}
+          class:list={['group-index__link', ...link.class, ...textClassOf({ variant: 'control' })]}
           href={`#${Effect.runSync(groupId(group))}`}
-          data-hover="fill"
+          data-hover={link['data-hover']}
         >
           {group}
         </a>

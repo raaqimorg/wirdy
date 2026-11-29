@@ -11,18 +11,14 @@ interface Props {
 
 const { tile, variant, motion } = Astro.props;
 const { id, heading, color, note, href } = tile;
+const card = controlOf({ feedback: 'self', ring: 'outside' });
 ---
 
 <a
-  class:list={[
-    'occasion-card',
-    `occasion-card--${variant}`,
-    'tone',
-    ...controlOf({ feedback: 'self', ring: 'outside' }).class,
-  ]}
+  class:list={['occasion-card', `occasion-card--${variant}`, 'tone', ...card.class]}
   href={href}
   style={`--tone: ${color}`}
-  data-hover="self"
+  data-hover={card['data-hover']}
 >
   <span class:list={['occasion-card__face', ...surfaceClassOf({ kind: 'panel' })]}>
     <span class:list={['occasion-card__stage', ...surfaceClassOf({ kind: 'fill' })]}>

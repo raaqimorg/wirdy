@@ -389,18 +389,8 @@ describe('the style lint', () => {
   });
 });
 
-const OWNED = new Set([
-  'font-family',
-  'font-size',
-  'font-weight',
-  'line-height',
-  'letter-spacing',
-  'color',
-  'background',
-  'background-color',
-  'border-radius',
-  'box-shadow',
-]);
+const OWNED =
+  /^(?:font|font-(?:family|size|weight)|line-height|letter-spacing|color|background(?:-color|-image)?|border(?:-(?:start|end|top|bottom)-(?:start|end|left|right))?-radius|box-shadow)$/u;
 
 const RESETS = new Set(['inherit', '0', 'none', 'transparent']);
 
@@ -424,7 +414,7 @@ const ownedIn = (css: string): ReadonlyArray<string> =>
         .filter(([, property, value]) => {
           const look = (value ?? '').trim();
           return (
-            OWNED.has(property ?? '') &&
+            OWNED.test(property ?? '') &&
             !RESETS.has(look) &&
             !SYSTEM.test(look) &&
             !CONTENT_FACE.test(look)
@@ -436,6 +426,16 @@ const ownedIn = (css: string): ReadonlyArray<string> =>
 describe('the primitives', () => {
   it('find a type size set in a stylesheet', () => {
     expect(ownedIn('.badge { margin: 0; font-size: var(--text-small); }')).toEqual(['font-size']);
+  });
+
+  it('find a corner set one side at a time', () => {
+    expect(
+      ownedIn('.badge { border-start-start-radius: var(--radius-large); font: inherit; }')
+    ).toEqual(['border-start-start-radius']);
+  });
+
+  it('find the type set in one shorthand', () => {
+    expect(ownedIn('.badge { font: 700 1rem/1.5 var(--font-sans); }')).toEqual(['font']);
   });
 
   it('count no reset as a look', () => {

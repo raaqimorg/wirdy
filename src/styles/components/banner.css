@@ -5,11 +5,6 @@
   padding-block: var(--space-3) var(--space-6);
 }
 
-.banner {
-  border-end-start-radius: var(--radius-large);
-  border-end-end-radius: var(--radius-large);
-}
-
 .banner__words {
   display: flex;
   flex: 1;

@@ -25,16 +25,6 @@
   position: relative;
 }
 
-.search__tries > :first-child {
-  border-start-start-radius: var(--radius-large);
-  border-start-end-radius: var(--radius-large);
-}
-
-.search__tries > :last-child {
-  border-end-start-radius: var(--radius-large);
-  border-end-end-radius: var(--radius-large);
-}
-
 .search__tries > * + *::before {
   content: "";
   position: absolute;

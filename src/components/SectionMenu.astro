@@ -11,6 +11,7 @@ const tiles = await Effect.runPromise(sectionTiles);
 const here = Astro.url.pathname;
 const isGuide = (id: string): id is Guide => GUIDE_IDS.some((guide) => guide === id);
 const groups = [tiles.filter(({ id }) => !isGuide(id)), tiles.filter(({ id }) => isGuide(id))];
+const link = controlOf({ feedback: 'fill', ring: 'outside' });
 ---
 
 <div class="section-menu">
@@ -50,13 +51,13 @@ const groups = [tiles.filter(({ id }) => !isGuide(id)), tiles.filter(({ id }) =>
                   class:list={[
                     'section-menu__link',
                     'tone',
-                    ...controlOf({ feedback: 'fill', ring: 'outside' }).class,
+                    ...link.class,
                     ...textClassOf({ variant: 'row' }),
                   ]}
                   href={href}
                   style={`--tone: ${color}`}
                   aria-current={href === here ? 'page' : undefined}
-                  data-hover="fill"
+                  data-hover={link['data-hover']}
                 >
                   <span class:list={['section-menu__tile', ...surfaceClassOf({ kind: 'tile' })]}>
                     <Emblem name={id} motion="still" />

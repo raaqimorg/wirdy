@@ -39,7 +39,7 @@ const long = title.length > 24;
 const kickerClass = ['banner__kicker', ...textClassOf({ variant: 'control', ink: 'current' })];
 ---
 
-<header class:list={['banner', turns && 'banner--turns', ...surfaceClassOf({ kind: 'stage' })]}>
+<header class:list={['banner', turns && 'banner--turns', ...surfaceClassOf({ kind: 'cover' })]}>
   <div class="banner__inner container">
     <div class="banner__words">
       {up ? (

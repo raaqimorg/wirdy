@@ -34,6 +34,8 @@ const files = Object.fromEntries(
 const [first] = posters;
 const [story] = FORMATS;
 const themes: ReadonlyArray<ThemeName> = ['light', 'dark'];
+const option = controlOf({ feedback: 'fill', ring: 'outside' });
+const save = controlOf({ feedback: 'tone', ring: 'outside' });
 ---
 
 {first && story && (
@@ -66,7 +68,7 @@ const themes: ReadonlyArray<ThemeName> = ['light', 'dark'];
       <div class="poster-menu__body">
         <p
           class:list={['poster-menu__heading', ...textClassOf({ variant: 'caption' })]}
-          id='\"poster-format\"'
+          id="poster-format"
         >
           الشكل
         </p>
@@ -75,14 +77,14 @@ const themes: ReadonlyArray<ThemeName> = ['light', 'dark'];
             <button
               class:list={[
                 'poster-menu__option',
-                ...controlOf({ feedback: 'fill', ring: 'outside' }).class,
+                ...option.class,
                 ...textClassOf({ variant: 'row' }),
               ]}
               type="button"
               aria-checked={format === story ? 'true' : 'false'}
               role="radio"
               data-poster-format={format.name}
-              data-hover="fill"
+              data-hover={option['data-hover']}
             >
               <Icon name="check" place="poster-menu__check" ink="tone" />
               <span
@@ -98,7 +100,7 @@ const themes: ReadonlyArray<ThemeName> = ['light', 'dark'];
         </div>
         <p
           class:list={['poster-menu__heading', ...textClassOf({ variant: 'caption' })]}
-          id='\"poster-theme\"'
+          id="poster-theme"
         >
           اللون
         </p>
@@ -107,14 +109,14 @@ const themes: ReadonlyArray<ThemeName> = ['light', 'dark'];
             <button
               class:list={[
                 'poster-menu__option',
-                ...controlOf({ feedback: 'fill', ring: 'outside' }).class,
+                ...option.class,
                 ...textClassOf({ variant: 'row' }),
               ]}
               type="button"
               aria-checked={theme === 'light' ? 'true' : 'false'}
               role="radio"
               data-poster-theme={theme}
-              data-hover="fill"
+              data-hover={option['data-hover']}
             >
               <Icon name="check" place="poster-menu__check" ink="tone" />
               <span
@@ -145,13 +147,13 @@ const themes: ReadonlyArray<ThemeName> = ['light', 'dark'];
         <a
           class:list={[
             'poster-menu__save',
-            ...controlOf({ feedback: 'tone', ring: 'outside' }).class,
+            ...save.class,
             ...textClassOf({ variant: 'strong', ink: 'eggshell' }),
           ]}
           href={`/${posterFile(first, story, 'light')}`}
           download={posterDownload(first, story, 'light')}
           data-poster-save
-          data-hover="fill"
+          data-hover={save['data-hover']}
         >
           <Icon name="save" place="poster-menu__icon icon--idle" />
           <Icon name="check" place="poster-menu__icon icon--done" />

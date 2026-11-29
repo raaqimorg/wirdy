@@ -4,18 +4,6 @@
   contain-intrinsic-size: auto 6rem;
 }
 
-:not(.search-row) + .search-row,
-.search-row:first-child {
-  border-start-start-radius: var(--radius-large);
-  border-start-end-radius: var(--radius-large);
-}
-
-.search-row:has(+ :not(.search-row)),
-.search-row:last-child {
-  border-end-start-radius: var(--radius-large);
-  border-end-end-radius: var(--radius-large);
-}
-
 .search-row:not([hidden]) + .search-row::before {
   content: "";
   position: absolute;
