@@ -1,5 +1,5 @@
-import { Record } from 'effect';
-import { OCCASION_IDS } from './occasions';
+import { Array, Record } from 'effect';
+import { OCCASION_IDS, type Occasion } from './occasions';
 import { chromaOf, DEEP_LIGHTNESS, hexFromOklch, toneOf } from './tone';
 
 export const SITE = {
@@ -35,14 +35,18 @@ const GUIDE_SECTIONS = {
     title: 'سنن الجمعة',
     topics: 'في فضل يوم الجمعة والغسل والتبكير والخطبة والصلاة وسورة الكهف وساعة الإجابة',
     color: hexFromOklch(DEEP_LIGHTNESS, chromaOf(DEEP_LIGHTNESS), 115),
+    after: 'al-mawasim-wa-al-hajj',
   },
   'al-tibb-al-nabawi': {
     heading: 'الطب النبوي',
     title: 'الطب النبوي',
     topics: 'في التداوي والعسل والحبة السوداء وماء زمزم والحجامة والرقية وحفظ الصحة',
     color: toneOf(80, OCCASION_IDS.length),
+    after: 'al-marad-wa-al-ruqyah',
   },
-} as const;
+} as const satisfies Readonly<
+  Record<string, { readonly after: Occasion; readonly [key: string]: unknown }>
+>;
 
 export const GUIDES = Record.map(GUIDE_SECTIONS, (section, id) => ({
   ...section,
@@ -52,3 +56,12 @@ export const GUIDES = Record.map(GUIDE_SECTIONS, (section, id) => ({
 export type Guide = keyof typeof GUIDES;
 
 export const GUIDE_IDS: ReadonlyArray<Guide> = Record.keys(GUIDES);
+
+export const isGuide = (id: string): id is Guide => GUIDE_IDS.some((guide) => guide === id);
+
+export const SECTION_IDS: ReadonlyArray<Occasion | Guide> = OCCASION_IDS.flatMap((id) =>
+  Array.prepend(
+    GUIDE_IDS.filter((guide) => GUIDES[guide].after === id),
+    id
+  )
+);
