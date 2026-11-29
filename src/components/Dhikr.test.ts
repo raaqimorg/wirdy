@@ -242,6 +242,16 @@ describe('Dhikr', () => {
     expect(html).toContain('<span class="takhrij__text">صحّحه الألباني في صحيح أبي داود (١)</span>');
   });
 
+  it('lists the other names of the dhikr beside its virtue and takhrij', async () => {
+    const html = await render({ ...base, names: ['تاج الاستغفار', 'أفضل الاستغفار'] }, 'سبحان الله');
+    expect(html).toContain('<dt>يسمى</dt>');
+    expect(html).toContain('<dd class="entry__names">تاج الاستغفار، أفضل الاستغفار</dd>');
+  });
+
+  it('has no names row for a dhikr known only by its title', async () => {
+    expect(await render(base, 'سبحان الله')).not.toContain('يسمى');
+  });
+
   it('keeps an optional note off the card', async () => {
     const html = await render({ ...base, note: 'ملاحظة' }, 'سبحان الله');
     expect(html).not.toContain('ملاحظة');
