@@ -1,4 +1,5 @@
 ---
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
@@ -6,27 +7,38 @@ import SectionMenu from './SectionMenu.astro';
 import { SITE } from '../lib/site';
 
 interface Props {
-  menu?: boolean | undefined;
-  stage?: boolean | undefined;
-  home?: boolean | undefined;
+  where: 'home' | 'section';
 }
 
-const { menu = true, stage = false, home = false } = Astro.props;
+const { where } = Astro.props;
+const home = where === 'home';
+const section = where === 'section';
 const label = 'ابحث في الأذكار';
 ---
 
-<nav class:list={['bar', stage && 'bar--stage', home && 'bar--home']} aria-label="التنقل">
+<nav
+  class:list={[
+    'bar',
+    home && 'bar--home',
+    ...surfaceClassOf({ kind: section ? 'stage' : 'paper' }),
+  ]}
+  aria-label="التنقل"
+>
   <div class="bar__inner container">
-    <a class="bar__brand" href="/" aria-label={`${SITE.name}، الرئيسية`}>
+    <a
+      class:list={['bar__brand', ...textClassOf({ variant: 'title', ink: 'current' })]}
+      href="/"
+      aria-label={`${SITE.name}، الرئيسية`}
+    >
       <span class="bar__mark">
-        <Mark inks={stage ? 'stage' : 'own'} />
-        {home && <Mark inks="plain" class="bar__plain" />}
+        <Mark inks={section ? 'stage' : 'own'} />
+        {home && <Mark inks="plain" place="bar__plain" />}
       </span>
       <span class="bar__name">{SITE.name}</span>
     </a>
-    {menu && <SectionMenu />}
+    {section && <SectionMenu />}
     <slot />
-    <Button variant="icon" class="bar__search" aria-label={label} data-search-open>
+    <Button variant="icon" place="bar__search" aria-label={label} data-search-open>
       <Icon name="search" />
     </Button>
   </div>

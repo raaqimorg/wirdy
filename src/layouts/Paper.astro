@@ -558,6 +558,6 @@ const structuredData = {
   <body class={tone && 'tone'} style={tone && `--tone: ${tone}`}>
     <SkipLink />
     <slot />
-    <SearchSheet stage={Boolean(tone)} />
+    <SearchSheet ground={tone ? 'tone' : 'paper'} />
   </body>
 </html>

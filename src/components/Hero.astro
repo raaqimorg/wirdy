@@ -1,13 +1,16 @@
 ---
+import { textClassOf } from '../lib/primitives';
+
 interface Props {
   more: string;
 }
 
 const { more } = Astro.props;
+const faint = [...textClassOf({ variant: 'statement', ink: 'faint' })];
 ---
 
-<h1 class="hero">
+<h1 class:list={['hero', ...textClassOf({ variant: 'statement' })]}>
   <span class="hero__words">
-    <slot /> <span class="hero__more">{more}</span>
+    <slot /> <span class:list={faint}>{more}</span>
   </span>
 </h1>

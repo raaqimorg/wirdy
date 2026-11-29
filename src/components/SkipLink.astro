@@ -1,3 +1,14 @@
-<a class="skip-link" href="#main">
+---
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
+---
+
+<a
+  class:list={[
+    'skip-link',
+    ...textClassOf({ variant: 'row', ink: 'paper' }),
+    ...surfaceClassOf({ kind: 'inverse' }),
+  ]}
+  href="#main"
+>
   تخط إلى المحتوى
 </a>

@@ -6,17 +6,16 @@ import { widthsOf } from '../lib/grid';
 interface Props {
   tiles: ReadonlyArray<Tile>;
   variant: 'featured' | 'compact';
-  lead?: boolean | undefined;
 }
 
-const { tiles, variant, lead = true } = Astro.props;
+const { tiles, variant } = Astro.props;
 
 const widths = widthsOf(tiles.length);
 
-const motion = variant === 'featured' && lead ? 'live' : 'still';
+const motion = variant === 'featured' ? 'live' : 'still';
 const cardOf = (index: number) => {
   if (variant !== 'featured') return 'compact';
-  return lead && index === 0 ? 'lead' : 'row';
+  return index === 0 ? 'lead' : 'row';
 };
 const wide = (index: number) => variant === 'featured' && widths[index] === 'wide';
 ---

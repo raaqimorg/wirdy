@@ -1,42 +1,56 @@
 ---
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
 import Emblem from './Emblem.astro';
 import Icon from './Icon.astro';
 import type { EmblemName } from '../lib/emblems';
 
-interface Props {
-  title: string;
-  evening?: string | undefined;
-  lede?: string | undefined;
-  kicker?: string | undefined;
-  eveningKicker?: string | undefined;
-  up?: { href: string; label: string } | undefined;
-  emblem?: EmblemName | undefined;
-  turns?: boolean | undefined;
-}
+type Top =
+  | { where: 'section'; forms: 'one'; kicker: string }
+  | { where: 'section'; forms: 'two'; kicker: string; eveningKicker: string }
+  | {
+      where: 'entry';
+      forms: 'one';
+      up: { href: string; label: string };
+      lede?: string | undefined;
+    }
+  | {
+      where: 'entry';
+      forms: 'two';
+      up: { href: string; label: string };
+      lede?: string | undefined;
+      evening?: string | undefined;
+    };
 
-const { title, evening, lede, kicker, eveningKicker, up, emblem, turns = false } = Astro.props;
+type Props = Top & {
+  title: string;
+  emblem: EmblemName;
+};
+
+const props = Astro.props;
+const { title, emblem, forms } = props;
+const turns = forms === 'two';
+const up = props.where === 'entry' ? props.up : undefined;
+const lede = props.where === 'entry' ? props.lede : undefined;
+const evening = props.where === 'entry' && props.forms === 'two' ? props.evening : undefined;
+const kicker = props.where === 'section' ? props.kicker : undefined;
+const eveningKicker =
+  props.where === 'section' && props.forms === 'two' ? props.eveningKicker : undefined;
 const long = title.length > 24;
+const kickerClass = ['banner__kicker', ...textClassOf({ variant: 'control', ink: 'current' })];
 ---
 
-<header
-  class:list={[
-    'banner',
-    emblem && 'banner--stage',
-    long && 'banner--long',
-    turns && 'banner--turns',
-  ]}
->
+<header class:list={['banner', turns && 'banner--turns', ...surfaceClassOf({ kind: 'cover' })]}>
   <div class="banner__inner container">
     <div class="banner__words">
       {up ? (
-        <nav class="banner__kicker" aria-label="مسار الصفحة">
+        <nav class:list={kickerClass} aria-label="مسار الصفحة">
           <a class="banner__up" href={up.href} data-hover="line">
             <Icon name="back" />
             <span>{up.label}</span>
           </a>
         </nav>
       ) : (
-        <p class="banner__kicker">
+        <p class:list={kickerClass}>
           {eveningKicker ? (
             <Fragment>
               <span class="variant-text variant-text--sabah">{kicker}</span>
@@ -47,7 +61,12 @@ const long = title.length > 24;
           )}
         </p>
       )}
-      <h1 class="banner__title">
+      <h1
+        class:list={[
+          'banner__title',
+          ...textClassOf({ variant: long ? 'display-long' : 'display', ink: 'current' }),
+        ]}
+      >
         {evening ? (
           <Fragment>
             <span class="variant-text variant-text--sabah">{title}</span>
@@ -57,12 +76,14 @@ const long = title.length > 24;
           title
         )}
       </h1>
-      {lede !== undefined && <p class="banner__lede">{lede}</p>}
+      {lede !== undefined && (
+        <p class:list={['banner__lede', ...textClassOf({ variant: 'lede', ink: 'current' })]}>
+          {lede}
+        </p>
+      )}
     </div>
-    {emblem && (
-      <div class="banner__graphic">
-        <Emblem name={emblem} />
-      </div>
-    )}
+    <div class="banner__graphic">
+      <Emblem name={emblem} motion="live" />
+    </div>
   </div>
 </header>

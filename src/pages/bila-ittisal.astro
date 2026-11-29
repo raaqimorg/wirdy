@@ -11,7 +11,7 @@ const words = 'هذه الصفحة ليست على جهازك،';
 const more = 'هذه الأقسام محفوظة على جهازك، فاختر منها، أو ابحث عن الذكر';
 ---
 
-<Home title="لا اتصال" description={description} noindex faces={[]} menu={false}>
+<Home title="لا اتصال" description={description} noindex faces={[]}>
   <Hero more={more}>{words}</Hero>
   <CardGrid tiles={await Effect.runPromise(sectionTiles)} variant="featured" />
 </Home>

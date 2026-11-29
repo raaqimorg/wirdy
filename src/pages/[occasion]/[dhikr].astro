@@ -70,13 +70,20 @@ const links = [
     { name: occasion.title, path: `/${occasion.id}/` },
     { name: title, path },
   ]}
-  emblem={occasion.id}
   color={occasion.color}
-  heading={data.title}
-  evening={Option.getOrUndefined(evening)}
-  lede={lede}
-  up={up}
-  turns={card.evening !== null}
+  banner={
+    card.evening === null
+      ? { where: 'entry', forms: 'one', title: data.title, emblem: occasion.id, lede, up }
+      : {
+          where: 'entry',
+          forms: 'two',
+          title: data.title,
+          emblem: occasion.id,
+          evening: Option.getOrUndefined(evening),
+          lede,
+          up,
+        }
+  }
 >
   {card.evening !== null && (
     <PageTools>
@@ -84,7 +91,7 @@ const links = [
     </PageTools>
   )}
   <EntryList variant="single">
-    <Dhikr data={data} body={body} slug={slug} single />
+    <Dhikr data={data} body={body} slug={slug} where="page" />
   </EntryList>
   <DhikrActions
     href={path}

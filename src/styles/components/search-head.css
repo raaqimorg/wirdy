@@ -3,10 +3,6 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-8) var(--space-1) var(--space-3);
-  color: var(--color-ink-muted);
-  font-size: var(--text-note);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-snug);
 }
 
 .search-head__tile {
@@ -16,8 +12,6 @@
   width: var(--space-6);
   height: var(--space-6);
   overflow: hidden;
-  background: var(--tone-fill);
-  border-radius: var(--radius-medium);
 }
 
 .search-head__tile svg {
@@ -27,10 +21,6 @@
 
 .search-head__name {
   flex: 0 1 auto;
-}
-
-.search-head__count {
-  font-weight: var(--weight-medium);
 }
 
 .search-head__count::before {

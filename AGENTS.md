@@ -7,7 +7,8 @@
 - `src/content/adhkar/<occasion>/`: one Markdown file per dhikr. The frontmatter holds the count, the occasion, the takhrij, and optional fields; the body is the text. [`docs/content.md`](docs/content.md) is the standard.
 - `src/content/jumuah/` and `src/content/tibb/`: the guides, the hadiths of سنن الجمعة and of الطب النبوي, one file each, on one page and a page per hadith ([`docs/content.md`](docs/content.md#the-guides)). `GUIDES` in `src/lib/site.ts` holds their pages.
 - `src/lib/`: one topic per file, each with a test beside it (`content.test.ts` covers `schema.ts`, the build test covers `collection.ts`, `proofs.test.ts` covers `records.ts`). The proofs are `proof.ts`, `matching.ts`, `fingerprint.ts`, `verification.ts`, `baseline.ts`, and `records.ts`.
-- `src/components/`, `src/layouts/`, `src/styles/`: the design system ([`docs/design-system.md`](docs/design-system.md)).
+- `src/components/`, `src/layouts/`, `src/styles/`: the design system ([`docs/design-system.md`](docs/design-system.md)). Each component has a board beside it, `<Name>.states.ts`: its props as a `Schema` and its states.
+- `src/canvas/`: the dev-only design system canvas, `bun run canvas` at `localhost:4401/canvas/` ([`docs/design-system.md`](docs/design-system.md#the-canvas)).
 - `src/pages/`: the routes, the search index (`search/index.json.ts`), the offline page (`bila-ittisal.astro`), and the `robots.txt`, `sitemap.xml`, `llms.txt`, and `site.webmanifest` endpoints.
 - `src/scripts/search.ts`: the search module behind the search sheet.
 - `src/scripts/service-worker.js`: the service worker. `src/lib/offline.ts` writes it into `dist/` after the build, with the fingerprint of every page and of the search index ([`docs/exceptions.md`](docs/exceptions.md#a-service-worker-keeps-the-sections-on-the-device)).

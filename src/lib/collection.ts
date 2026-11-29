@@ -5,7 +5,7 @@ import type { EmblemName } from './emblems';
 import { foldOf, suwarOf } from './lead';
 import { listed, OCCASIONS, type Occasion } from './occasions';
 import { canonicalPathsOf, dhikrAnchor, dhikrPath, hadithAnchor, slugOf } from './permalink';
-import type { Dhikr } from './schema';
+import type { Dhikr, Hadith } from './schema';
 import { GUIDE_IDS, GUIDES, type Guide } from './site';
 import { NAMES_JOIN, type SearchRow } from './search';
 import { titleIn } from './title';
@@ -58,29 +58,40 @@ export const adhkarCanonicals: Effect.Effect<ReadonlyMap<string, string>> = Effe
     )
 );
 
+type Written<D> = {
+  readonly id: string;
+  readonly data: D;
+  readonly body?: string | undefined;
+};
+
+export const guideTileOf = (id: Guide, entries: ReadonlyArray<unknown>): Tile => ({
+  id,
+  heading: GUIDES[id].heading,
+  color: GUIDES[id].color,
+  note: hadithLabel(entries.length),
+  href: GUIDES[id].path,
+});
+
+export const occasionTileOf = (
+  { id, heading, color }: (typeof OCCASIONS)[number],
+  entries: ReadonlyArray<Written<Dhikr>>
+): Tile => ({
+  id,
+  heading,
+  color,
+  note: adhkarLabel(entries.filter(({ data }) => listed(data.mode)).length),
+  href: `/${id}/`,
+});
+
 export const guideTiles: Effect.Effect<ReadonlyArray<Tile>> = Effect.forEach(
   GUIDE_IDS,
-  (id) =>
-    Effect.map(hadithsOf(id), (entries) => ({
-      id,
-      heading: GUIDES[id].heading,
-      color: GUIDES[id].color,
-      note: hadithLabel(entries.length),
-      href: GUIDES[id].path,
-    })),
+  (id) => Effect.map(hadithsOf(id), (entries) => guideTileOf(id, entries)),
   { concurrency: 'unbounded' }
 );
 
 export const occasionTiles: Effect.Effect<ReadonlyArray<Tile>> = Effect.forEach(
   OCCASIONS,
-  ({ id, heading, color }) =>
-    Effect.map(adhkarOf(id), (entries) => ({
-      id,
-      heading,
-      color,
-      note: adhkarLabel(entries.filter(({ data }) => listed(data.mode)).length),
-      href: `/${id}/`,
-    })),
+  (occasion) => Effect.map(adhkarOf(occasion.id), (entries) => occasionTileOf(occasion, entries)),
   { concurrency: 'unbounded' }
 );
 
@@ -94,9 +105,9 @@ function shownAyat(data: Dhikr, text: string): string {
   return suwar.flatMap((ayat) => (data.ayat === 'fold' ? foldOf(ayat).shown : ayat)).join(' ');
 }
 
-const adhkarRow = (
+export const adhkarRow = (
   section: (typeof OCCASIONS)[number],
-  { id, data, body }: AdhkarEntry
+  { id, data, body }: Written<Dhikr>
 ): Effect.Effect<SearchRow, MalformedMarker> =>
   Effect.gen(function* () {
     const text = bodyOf({ body }).trim();
@@ -119,6 +130,18 @@ const adhkarRow = (
     };
   });
 
+export const hadithRow = (guide: Guide, { id, data, body }: Written<Hadith>): SearchRow => ({
+  title: data.title,
+  words: bodyOf({ body }).trim(),
+  about: data.rawi,
+  source: data.takhrij.source,
+  heading: GUIDES[guide].heading,
+  color: GUIDES[guide].color,
+  emblem: guide,
+  group: data.group,
+  href: hadithAnchor(guide, slugOf(id)),
+});
+
 export const searchRows: Effect.Effect<ReadonlyArray<SearchRow>, MalformedMarker> = Effect.gen(
   function* () {
     const adhkar = yield* Effect.forEach(OCCASIONS, (occasion) =>
@@ -128,17 +151,7 @@ export const searchRows: Effect.Effect<ReadonlyArray<SearchRow>, MalformedMarker
     );
     const hadiths = yield* Effect.forEach(GUIDE_IDS, (guide) =>
       Effect.map(hadithsOf(guide), (entries) =>
-        Array.map(entries, ({ id, data, body }): SearchRow => ({
-          title: data.title,
-          words: bodyOf({ body }).trim(),
-          about: data.rawi,
-          source: data.takhrij.source,
-          heading: GUIDES[guide].heading,
-          color: GUIDES[guide].color,
-          emblem: guide,
-          group: data.group,
-          href: hadithAnchor(guide, slugOf(id)),
-        }))
+        Array.map(entries, (entry) => hadithRow(guide, entry))
       )
     );
     return [...adhkar.flat(), ...hadiths.flat()];

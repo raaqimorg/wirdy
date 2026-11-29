@@ -1,4 +1,5 @@
 ---
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
 interface Props {
   heading: string;
   color: string;
@@ -7,10 +8,17 @@ interface Props {
 const { heading, color } = Astro.props;
 ---
 
-<li class="search-head tone" style={`--tone: ${color}`} data-search-head>
-  <span class="search-head__tile">
+<li
+  class:list={['search-head', 'tone', ...textClassOf({ variant: 'label' })]}
+  style={`--tone: ${color}`}
+  data-search-head
+>
+  <span class:list={['search-head__tile', ...surfaceClassOf({ kind: 'tile' })]}>
     <slot />
   </span>
   <span class="search-head__name">{heading}</span>
-  <span class="search-head__count" data-search-count></span>
+  <span
+    class:list={['search-head__count', ...textClassOf({ variant: 'control', ink: 'muted' })]}
+    data-search-count
+  ></span>
 </li>

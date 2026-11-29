@@ -15,16 +15,17 @@ import type { Dhikr } from '../lib/schema';
 import { fullTitle, isOpening } from '../lib/title';
 import { formOf } from '../lib/variants';
 
-interface Props {
+type Where = { where: 'page' } | { where: 'list' | 'choice'; heading: 'h2' | 'h3' | 'h4' };
+
+type Props = Where & {
   data: Dhikr;
   body: string;
   slug: string;
-  heading?: 'h2' | 'h3' | 'h4' | undefined;
-  single?: boolean | undefined;
-  nested?: boolean | undefined;
-}
+};
 
-const { data, body, slug, heading, single = false, nested = false } = Astro.props;
+const props = Astro.props;
+const { data, body, slug } = props;
+const single = props.where === 'page';
 
 const text = body.trim();
 const suwar = suwarOf(data, text);
@@ -44,22 +45,28 @@ const phrases = data.counts === undefined ? [] : Effect.runSync(phrasesOf(text, 
 const plain = Option.isNone(suwar) && data.counts === undefined;
 const title = fullTitle(data);
 const opening = isOpening(data.title, Effect.runSync(formOf(text, 'sabah')));
+const shape =
+  props.where === 'page'
+    ? { where: props.where }
+    : {
+        where: props.where,
+        heading: props.heading,
+        name: opening ? undefined : data.title,
+      };
+const prose = phrases.length > 0 ? 'phrases' : 'plain';
+const kind = data.quran ? 'quran' : prose;
 ---
 
 <Entry
+  {...shape}
   takhrij={data.takhrij}
   id={slug}
   title={title}
-  name={opening ? undefined : data.title}
-  heading={heading}
   count={count}
   moment={moment}
   how={how}
   fadl={data.fadl}
-  single={single}
-  nested={nested}
-  kind={data.quran ? 'quran' : undefined}
-  phrases={phrases.length > 0}
+  text={kind}
   time={time}
 >
   <Fragment>
@@ -68,7 +75,7 @@ const opening = isOpening(data.title, Effect.runSync(formOf(text, 'sabah')));
         ayat={shown}
         rest={rest}
         from={data.from?.[i] ?? 1}
-        place={folds.length > 1 ? surahLabel(i + 1) : undefined}
+        label={folds.length > 1 ? surahLabel(i + 1) : undefined}
       />
     ))}
     {phrases.map((phrase) => (
@@ -81,17 +88,24 @@ const opening = isOpening(data.title, Effect.runSync(formOf(text, 'sabah')));
       <span class="visually-hidden" role="status" data-status />
       <Button
         variant="text"
-        class="entry__act"
+        text={{ variant: 'label', ink: 'tone' }}
+        place="entry__act"
         aria-label={`نسخ: ${title}`}
         data-copy={copy.sabah}
         data-copy-masaa={Option.getOrUndefined(copy.masaa)}
       >
-        <Icon name="copy" class="icon--idle" />
-        <Icon name="check" class="icon--done" />
-        <Icon name="alert" class="icon--fail" />
+        <Icon name="copy" place="icon--idle" />
+        <Icon name="check" place="icon--done" />
+        <Icon name="alert" place="icon--fail" />
         <span data-label>نسخ</span>
       </Button>
-      <Button variant="text" class="entry__act" href={path} aria-label={`صفحة الذكر: ${title}`}>
+      <Button
+        variant="text"
+        text={{ variant: 'label', ink: 'tone' }}
+        place="entry__act"
+        href={path}
+        aria-label={`صفحة الذكر: ${title}`}
+      >
         <span>صفحة الذكر</span>
         <Icon name="open" />
       </Button>

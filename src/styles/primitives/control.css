@@ -1,0 +1,20 @@
+.control {
+  border-radius: var(--radius-large);
+}
+
+.control--lift {
+  --fill-hover: var(--shadow-hover-lift);
+
+  background: var(--color-panel);
+}
+
+.control--tone {
+  --fill-hover: var(--shadow-hover-tone);
+  --fill-pressed: var(--shadow-pressed-tone);
+
+  background: var(--tone-fill);
+}
+
+.control--inside {
+  --ring-offset: var(--ring-inset);
+}

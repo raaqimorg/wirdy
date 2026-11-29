@@ -121,6 +121,8 @@ function paint(
     if (a >= b) continue;
     while (b > a && text.charAt(b - 1) === ' ') b -= 1;
     const mark = document.createElement('mark');
+    if (target.dataset['searchWords'] === undefined) mark.classList.add('surface--mark');
+    else mark.classList.add('surface--mark-line');
     mark.textContent = text.slice(a, b);
     parts.push(text.slice(at, a), mark);
     at = b;
