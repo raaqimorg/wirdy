@@ -34,9 +34,9 @@ A size that only one component needs (a card's stage, the hero's measure, the se
 
 Four line heights: `tight` for headings, `snug` for the interface, `reading` for the adhkar, and `quran` for قرآن.
 
-IBM Plex Sans Arabic sits low in its line, so `src/styles/fonts.css` corrects its vertical metrics once, with `ascent-override` and `descent-override`: the middle of a label's ink meets the middle of its box and of the icon beside it, as iOS sets an Arabic label. No component nudges its text. «وِردي» hangs lower, with its kasra and the dots of its ي, so the bar raises it alone by `0.13em` and leaves the mark.
+IBM Plex Sans Arabic sits low in its line, so `src/styles/fonts.css` corrects its vertical metrics once, with `ascent-override` and `descent-override`: the middle of a label's ink meets the middle of its box and of the icon beside it, as iOS sets an Arabic label. No component nudges its text. «وِردي» hangs lower, with its kasra and the dots of its ي, so the bar raises it alone by `0.13em` and leaves the mark. Its kasra still falls below its line box in Safari, which then left a dot of it on screen after the name hid on scroll, so the name carries `--space-1` of padding above and below, taken back by an equal negative margin: its box holds all its ink, and nothing moves.
 
-Icons are drawn on one 24-unit grid. They take the size of the text beside them, `1em`, and their stroke follows the weight of that text: `--stroke-icon` beside regular text and `--stroke-icon-bold` beside bold.
+Icons are drawn on one 24-unit grid. They take the size of the text beside them, `1em`, and their stroke follows the weight of that text: `--stroke-icon` beside regular text and `--stroke-icon-bold` beside bold. A tool icon (search, sections, share, save, copy, link, erase) keeps its ink inside the 16 units in the middle of the grid, from 4 to 20, and a square one fills them, so icons side by side, in the bar or under a dhikr, read as one size. `icons.test.ts` holds it.
 
 ## Color of an occasion
 
