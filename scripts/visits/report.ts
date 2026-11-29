@@ -43,6 +43,7 @@ export type Details = {
   readonly countries: ReadonlyArray<Tally>;
   readonly pages: ReadonlyArray<Tally>;
   readonly sources: ReadonlyArray<SourceTally>;
+  readonly fromQafiyah: number;
   readonly posters: number;
   readonly missing: ReadonlyArray<Tally>;
   readonly failures: number;
@@ -210,8 +211,15 @@ export function sourceLine(visits: number, fromX: number): Option.Option<string>
 
 export const COUNTRY_LIMIT = 100;
 
-const sourcesOf = (details: Details): ReadonlyArray<Tally> =>
-  details.sources.map((source): Tally => ({ key: SOURCE_NAMES[source.id], count: source.count }));
+export const QAFIYAH_PATH = '/qafiyah';
+
+const sourcesOf = (details: Details): ReadonlyArray<Tally> => [
+  ...details.sources.map((source): Tally => ({
+    key: SOURCE_NAMES[source.id],
+    count: source.count,
+  })),
+  { key: 'قافية', count: details.fromQafiyah },
+];
 
 const summaryLines = (details: Details, day: number) =>
   Array.getSomes([
@@ -219,7 +227,7 @@ const summaryLines = (details: Details, day: number) =>
     listLine('🚪', topOf(details.pages, pageLabel, PAGE_NAMES.size + 1)),
     listLine(
       '🔗',
-      withRest(topOf(sourcesOf(details), Option.some, SOURCE_IDS.length), day, 'متصفح')
+      withRest(topOf(sourcesOf(details), Option.some, SOURCE_IDS.length + 1), day, 'متصفح')
     ),
     details.posters > 0
       ? Option.some(`🖼 فتح الملصق ${timesAccusativeLabel(details.posters)}`)
