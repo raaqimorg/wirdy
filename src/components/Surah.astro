@@ -2,6 +2,7 @@
 import { surfaceClassOf, textClassOf } from '../lib/primitives';
 import Icon from './Icon.astro';
 import { ayatLabel, toArabicDigits } from '../lib/arabic';
+import { classes as css } from '../styles/components/surah.classes';
 
 interface Props {
   ayat: ReadonlyArray<string>;
@@ -14,39 +15,39 @@ const { ayat, rest = [], from, label } = Astro.props;
 const folded = rest.length > 0;
 ---
 
-<div class:list={['surah', folded && 'surah--fold']}>
+<div class:list={[css.surah, folded && css['surah--fold']]}>
   {ayat.map((ayah, i) => (
     <Fragment>
       {ayah}
-      <span class="surah__ayah-end" data-ayah={`۝${toArabicDigits(from + i)}`} />
+      <span class={css['surah__ayah-end']} data-ayah={`۝${toArabicDigits(from + i)}`} />
       {i < ayat.length - 1 && ' '}
     </Fragment>
   ))}
   {folded && (
-    <details class="surah__rest">
+    <details class={css.surah__rest}>
       <summary
         class:list={[
-          'surah__more',
+          css.surah__more,
           ...surfaceClassOf({ kind: 'wash' }),
           ...textClassOf({ variant: 'label', ink: 'tone' }),
         ]}
         data-hover="fill"
       >
-        <span class="surah__closed">
+        <span class={css.surah__closed}>
           أكمل القراءة{label && <span class="visually-hidden">{`، ${label}`}</span>}
           {`، ${ayatLabel(rest.length)}`}
         </span>
-        <span class="surah__opened">
+        <span class={css.surah__opened}>
           إخفاء{label && <span class="visually-hidden">{`، ${label}`}</span>}
         </span>
-        <Icon name="chevron" place="surah__chevron" />
+        <Icon name="chevron" place={css.surah__chevron} />
       </summary>
-      <span class="surah__ayat">
+      <span class={css.surah__ayat}>
         {rest.map((ayah, i) => (
           <Fragment>
             {ayah}
             <span
-              class="surah__ayah-end"
+              class={css['surah__ayah-end']}
               data-ayah={`۝${toArabicDigits(from + ayat.length + i)}`}
             />
             {i < rest.length - 1 && ' '}

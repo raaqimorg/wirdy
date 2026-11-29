@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { classes as css } from '../styles/components/takhrij.classes';
 
 interface Props {
   href: string;
@@ -9,7 +10,7 @@ interface Props {
 const { href, text } = Astro.props;
 ---
 
-<a class="takhrij" href={href} rel="noopener" data-hover="line">
-  <span class="takhrij__text">{text}</span>
+<a class={css.takhrij} href={href} rel="noopener" data-hover="line">
+  <span class={css.takhrij__text}>{text}</span>
   <Icon name="out" />
 </a>

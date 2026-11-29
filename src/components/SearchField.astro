@@ -2,13 +2,20 @@
 import { surfaceClassOf, textClassOf } from '../lib/primitives';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
+import { classes as css } from '../styles/components/search-field.classes';
 ---
 
-<div class:list={['search-field', 'search-field--bar', ...surfaceClassOf({ kind: 'masthead' })]}>
-  <label class:list={['search-field__box', ...surfaceClassOf({ kind: 'field' })]}>
+<div
+  class:list={[
+    css['search-field'],
+    css['search-field--bar'],
+    ...surfaceClassOf({ kind: 'masthead' }),
+  ]}
+>
+  <label class:list={[css['search-field__box'], ...surfaceClassOf({ kind: 'field' })]}>
     <Icon name="search" />
     <input
-      class:list={['search-field__input', ...textClassOf({ variant: 'input' })]}
+      class:list={[css['search-field__input'], ...textClassOf({ variant: 'input' })]}
       type="search"
       placeholder="ابحث في الأذكار"
       aria-label="ابحث في الأذكار"
@@ -18,11 +25,17 @@ import Icon from './Icon.astro';
       enterkeyhint="search"
       data-search-input
     />
-    <Button variant="icon" place="search-field__clear" aria-label="مسح" hidden data-search-clear>
+    <Button
+      variant="icon"
+      place={css['search-field__clear']}
+      aria-label="مسح"
+      hidden
+      data-search-clear
+    >
       <Icon name="erase" />
     </Button>
     <kbd
-      class:list={['search-field__key', ...textClassOf({ variant: 'fine', ink: 'faint' })]}
+      class:list={[css['search-field__key'], ...textClassOf({ variant: 'fine', ink: 'faint' })]}
       aria-hidden="true"
     >
       Esc
@@ -31,7 +44,7 @@ import Icon from './Icon.astro';
   <Button
     variant="text"
     text={{ variant: 'body', ink: 'current' }}
-    place="search-field__close"
+    place={css['search-field__close']}
     data-search-close
   >
     إلغاء

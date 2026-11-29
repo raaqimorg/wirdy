@@ -1,6 +1,7 @@
 ---
 import { Effect } from 'effect';
 import { parseVariants } from '../lib/variants';
+import { classes as css } from '../styles/components/variant-text.classes';
 
 interface Props {
   text: string;
@@ -15,8 +16,8 @@ const segments = Effect.runSync(parseVariants(text));
     segment.value
   ) : (
     <Fragment>
-      <span class="variant-text variant-text--sabah">{segment.sabah}</span>
-      <span class="variant-text variant-text--masaa">{segment.masaa}</span>
+      <span class:list={['variant-text', css['variant-text--sabah']]}>{segment.sabah}</span>
+      <span class:list={['variant-text', css['variant-text--masaa']]}>{segment.masaa}</span>
     </Fragment>
   )
 )}

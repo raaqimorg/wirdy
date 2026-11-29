@@ -1,5 +1,6 @@
 ---
 import { textClassOf } from '../lib/primitives';
+import { classes as css } from '../styles/components/neighbours.classes';
 interface Props {
   links: { label: string; title: string; context?: string | undefined; href: string }[];
 }
@@ -7,14 +8,14 @@ interface Props {
 const { links } = Astro.props;
 ---
 
-<nav class="neighbours" aria-label="السابق والتالي">
+<nav class={css.neighbours} aria-label="السابق والتالي">
   {links.map(({ label, title, context, href }) => (
     <a
-      class:list={['neighbours__link', ...textClassOf({ variant: 'row' })]}
+      class:list={[css.neighbours__link, ...textClassOf({ variant: 'row' })]}
       href={href}
       data-hover="line"
     >
-      <span class:list={['neighbours__label', ...textClassOf({ variant: 'caption' })]}>
+      <span class:list={[css.neighbours__label, ...textClassOf({ variant: 'caption' })]}>
         {label}
       </span>
       <span>

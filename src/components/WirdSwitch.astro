@@ -1,15 +1,16 @@
 ---
 import { surfaceClassOf, textClassOf } from '../lib/primitives';
+import { classes as css } from '../styles/components/wird-switch.classes';
 
 const option = [
-  'wird-switch__option',
+  css['wird-switch__option'],
   ...surfaceClassOf({ kind: 'segment' }),
   ...textClassOf({ variant: 'control' }),
 ];
 ---
 
 <div
-  class:list={['wird-switch', ...surfaceClassOf({ kind: 'track' })]}
+  class:list={[css['wird-switch'], ...surfaceClassOf({ kind: 'track' })]}
   role="group"
   aria-label="صيغة الصباح أو المساء"
   data-wird-switch
