@@ -73,6 +73,7 @@ export const surfaceProps = Schema.Struct({
     'segment',
     'paper',
     'stage',
+    'cover',
     'tile',
     'wash',
     'overlay',

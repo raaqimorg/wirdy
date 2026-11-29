@@ -125,6 +125,21 @@ describe('built site', () => {
     for (const page of [html, ...Object.values(pages)]) expect(page).not.toContain('/canvas');
   });
 
+  it('points every aria reference at an id on the same page', () => {
+    const files = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((file) =>
+      file.endsWith('.html')
+    );
+    const missing = files.flatMap((file) => {
+      const page = readFileSync(join(DIST, file), 'utf8');
+      const ids = new Set([...page.matchAll(/\sid="([^"]+)"/gu)].map(([, id]) => id));
+      return [...page.matchAll(/\saria-(?:labelledby|describedby|controls)="([^"]+)"/gu)]
+        .flatMap(([, refs]) => (refs ?? '').split(/\s+/u))
+        .filter((ref) => !ids.has(ref))
+        .map((ref) => `${file}: ${ref}`);
+    });
+    expect(missing).toEqual([]);
+  });
+
   it('is right-to-left Arabic on every page', () => {
     for (const page of [html, ...Object.values(pages)]) {
       expect(page).toContain('lang="ar"');

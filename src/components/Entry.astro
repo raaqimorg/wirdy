@@ -6,7 +6,7 @@ import { timeOf } from '../lib/lead';
 import type { Dhikr } from '../lib/schema';
 import { takhrijLine } from '../lib/takhrij';
 
-type Place =
+type Where =
   | { where: 'page' }
   | {
       where: 'list' | 'choice';
@@ -14,7 +14,7 @@ type Place =
       name?: string | undefined;
     };
 
-type Props = Place & {
+type Props = Where & {
   takhrij: Dhikr['takhrij'];
   id: string;
   title: string;

@@ -43,9 +43,9 @@ const note = ['search__note', ...textClassOf({ variant: 'note', ink: 'muted' })]
     </section>
     <div data-search-browse>
       <h2 class:list={subtitle}>اقتراحات</h2>
-      <ul class:list={['search__tries', ...surfaceClassOf({ kind: 'panel' })]}>
+      <ul class="search__tries">
         {tries.map((word) => (
-          <li>
+          <li class:list={surfaceClassOf({ kind: 'band' })}>
             <button
               class:list={['search__try', ...textClassOf({ variant: 'body' })]}
               type="button"
