@@ -8,7 +8,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
 </p>
 
-The adhkar of the morning, the evening, sleep, prayer, and the rest of the day, each with its takhrij linked to [dorar.net](https://dorar.net/hadith). Read it at [wirdy.site](https://wirdy.site).
+The adhkar of the morning, the evening, sleep, prayer, and the rest of the day, each with its takhrij linked to [dorar.net](https://dorar.net/hadith), and two guides of hadiths, سنن الجمعة and الطب النبوي. Search opens on any page, and the sections stay on the phone to read offline. Read it at [wirdy.site](https://wirdy.site).
 
 <p align="center">
   <picture>
@@ -30,6 +30,13 @@ The adhkar of the morning, the evening, sleep, prayer, and the rest of the day, 
 A dhikr is in Sahih al-Bukhari or Sahih Muslim, or al-Albani grades it صحيح or حسن. [`docs/content.md`](docs/content.md) has the full standard.
 
 Found a mistake? [Open a Dhikr correction](https://github.com/raaqimorg/wirdy/issues/new?template=dhikr-correction.yml).
+
+## Where things are
+
+- `content/adhkar/<section>/`: one Markdown file per dhikr, named `<order>-<slug>.md`. The folder is the section's link and the file name is the dhikr's: `content/adhkar/ind-al-nawm/04-ayat-al-kursi.md` is [wirdy.site/ind-al-nawm/ayat-al-kursi/](https://wirdy.site/ind-al-nawm/ayat-al-kursi/).
+- `content/sunan-al-jumuah/` and `content/al-tibb-al-nabawi/`: the two guides, one file per hadith.
+- `verification/`: the proof of each dhikr, in the same folders: every page read, with its text.
+- `src/`: the Astro site. `scripts/`: the image generators and the checks.
 
 ## Run it locally
 
