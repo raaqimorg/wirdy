@@ -292,11 +292,24 @@ describe.each(hadiths)('$guide/$path', ({ path, raw, body, data }) => {
 const pathOf = ({ path, data }: (typeof entries)[number]) =>
   dhikrPath(data.occasion, slugOf(path.replace(/\.md$/u, '')));
 
+const dynamic = (line: string) => /[*:]/u.test(line.split(/\s+/u)[0] ?? '');
+
 describe('the permalinks', () => {
   const current = [
+    ...OCCASIONS.map(({ path }) => path),
+    ...GUIDE_IDS.map((guide) => GUIDES[guide].path),
     ...entries.map((entry) => pathOf(entry)),
     ...hadiths.map(({ guide, path }) => hadithPath(guide, slugOf(path.replace(/\.md$/u, '')))),
   ];
+
+  it('spells each section and guide out in its link, as lowercase words', () => {
+    expect(
+      [
+        ...OCCASIONS.map(({ path }) => path),
+        ...GUIDE_IDS.map((guide) => GUIDES[guide].path),
+      ].filter((path) => !/^\/[a-z]+(?:-[a-z]+)*\/$/u.test(path))
+    ).toEqual([]);
+  });
 
   it('gives each dhikr and each hadith its own link', () => {
     expect(new Set(current).size).toBe(current.length);
@@ -311,6 +324,29 @@ describe('the permalinks', () => {
     const redirects = existsSync(file) ? readFileSync(file, 'utf8') : '';
     const gone = permalinks.filter((path) => !current.includes(path));
     expect(gone.filter((path) => !redirects.includes(`${path} `))).toEqual([]);
+  });
+
+  it('lists every plain redirect before the first with a splat, so Cloudflare keeps them all', () => {
+    const rules = readFileSync(join(process.cwd(), 'public/_redirects'), 'utf8')
+      .split('\n')
+      .filter((line) => line.trim() !== '');
+    const first = rules.findIndex((line) => dynamic(line));
+    expect(first === -1 ? [] : rules.slice(first).filter((line) => !dynamic(line))).toEqual([]);
+  });
+
+  it('sends every redirect of a page straight to a page that is there', () => {
+    const file = join(process.cwd(), 'public/_redirects');
+    const targets = readFileSync(file, 'utf8')
+      .split('\n')
+      .map((line) => line.split(/\s+/u))
+      .filter(([from, , status]) => status === '301' && from?.endsWith('/') === true)
+      .map(([from, to]) => `${from} -> ${to}`);
+    expect(
+      targets.filter((line) => {
+        const to = line.split(' -> ')[1] ?? '';
+        return to !== '/' && !current.includes(to);
+      })
+    ).toEqual([]);
   });
 
   it('gives each dhikr its own title, with its context', () => {

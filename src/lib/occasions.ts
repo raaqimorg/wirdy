@@ -3,40 +3,97 @@ import { hueAt, toneOf } from './tone';
 
 const SECTIONS = {
   'sabah-masaa': {
+    path: '/al-sabah-wa-al-masa/',
     heading: 'الصباح والمساء',
     title: 'أذكار الصباح والمساء',
   },
   masjid: {
+    path: '/al-adhan-wa-al-masjid/',
     heading: 'الأذان والمسجد',
     title: 'أذكار الأذان والمسجد',
   },
   'fi-al-salah': {
+    path: '/athna-al-salah/',
     heading: 'أثناء الصلاة',
     title: 'أذكار أثناء الصلاة',
   },
-  salah: { heading: 'بعد الصلاة', title: 'أذكار بعد الصلاة' },
-  nawm: { heading: 'عند النوم', title: 'أذكار النوم' },
+  salah: {
+    path: '/bad-al-salah/',
+    heading: 'بعد الصلاة',
+    title: 'أذكار بعد الصلاة',
+  },
+  nawm: {
+    path: '/ind-al-nawm/',
+    heading: 'عند النوم',
+    title: 'أذكار النوم',
+  },
   istiqaz: {
+    path: '/ind-al-istiqaz/',
     heading: 'عند الاستيقاظ',
     title: 'أذكار الاستيقاظ',
   },
-  mutlaq: { heading: 'كل وقت', title: 'أذكار كل وقت' },
-  'jawami-al-dua': { heading: 'جوامع الدعاء', title: 'جوامع الدعاء' },
-  mawasim: { heading: 'المواسم والحج', title: 'أذكار المواسم والحج' },
-  taam: { heading: 'الطعام والشراب', title: 'أذكار الطعام والشراب' },
-  bayt: { heading: 'البيت والأهل', title: 'أذكار البيت والأهل' },
-  safar: { heading: 'الخروج والسفر', title: 'أذكار الخروج والسفر' },
-  nas: { heading: 'الناس والمجالس', title: 'أذكار الناس والمجالس' },
-  hamm: { heading: 'الهم والغضب', title: 'أذكار الهم والغضب' },
-  marad: { heading: 'المرض والرقية', title: 'أذكار المرض والرقية' },
-  janaiz: { heading: 'الموت والجنائز', title: 'أذكار الجنائز' },
-  matar: { heading: 'المطر والريح', title: 'أذكار المطر والريح' },
+  mutlaq: {
+    path: '/kull-waqt/',
+    heading: 'كل وقت',
+    title: 'أذكار كل وقت',
+  },
+  'jawami-al-dua': {
+    path: '/jawami-al-dua/',
+    heading: 'جوامع الدعاء',
+    title: 'جوامع الدعاء',
+  },
+  mawasim: {
+    path: '/al-mawasim-wa-al-hajj/',
+    heading: 'المواسم والحج',
+    title: 'أذكار المواسم والحج',
+  },
+  taam: {
+    path: '/al-taam-wa-al-sharab/',
+    heading: 'الطعام والشراب',
+    title: 'أذكار الطعام والشراب',
+  },
+  bayt: {
+    path: '/al-bayt-wa-al-ahl/',
+    heading: 'البيت والأهل',
+    title: 'أذكار البيت والأهل',
+  },
+  safar: {
+    path: '/al-khuruj-wa-al-safar/',
+    heading: 'الخروج والسفر',
+    title: 'أذكار الخروج والسفر',
+  },
+  nas: {
+    path: '/al-nas-wa-al-majalis/',
+    heading: 'الناس والمجالس',
+    title: 'أذكار الناس والمجالس',
+  },
+  hamm: {
+    path: '/al-hamm-wa-al-ghadab/',
+    heading: 'الهم والغضب',
+    title: 'أذكار الهم والغضب',
+  },
+  marad: {
+    path: '/al-marad-wa-al-ruqyah/',
+    heading: 'المرض والرقية',
+    title: 'أذكار المرض والرقية',
+  },
+  janaiz: {
+    path: '/al-mawt-wa-al-janaiz/',
+    heading: 'الموت والجنائز',
+    title: 'أذكار الجنائز',
+  },
+  matar: {
+    path: '/al-matar-wa-al-rih/',
+    heading: 'المطر والريح',
+    title: 'أذكار المطر والريح',
+  },
 } as const;
 
 export type Occasion = keyof typeof SECTIONS;
 
 export type Section = {
   readonly id: Occasion;
+  readonly path: string;
   readonly heading: string;
   readonly title: string;
   readonly color: string;

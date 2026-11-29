@@ -16,7 +16,7 @@ const sitemap = (site: URL | undefined) =>
     ([adhkar, guides]) => {
       const paths = [
         '/',
-        ...OCCASIONS.map((occasion) => `/${occasion.id}/`),
+        ...OCCASIONS.map(({ path }) => path),
         ...[...adhkar].flatMap(([path, canonical]) => (path === canonical ? [path] : [])),
         ...guides.flatMap(({ guide, entries }) => [
           GUIDES[guide].path,

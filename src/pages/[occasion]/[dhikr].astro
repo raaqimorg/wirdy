@@ -20,7 +20,10 @@ export async function getStaticPaths() {
   const lists = await Effect.runPromise(Effect.forEach(OCCASIONS, ({ id }) => adhkarOf(id)));
   return lists.flatMap((list) =>
     list.map((entry, index) => ({
-      params: { occasion: entry.data.occasion, dhikr: slugOf(entry.id) },
+      params: {
+        occasion: sectionOf(entry.data.occasion).path.replaceAll('/', ''),
+        dhikr: slugOf(entry.id),
+      },
       props: { entry, previous: list[index - 1], next: list[index + 1] },
     }))
   );
@@ -67,7 +70,7 @@ const links = [
   image={image}
   faces={data.quran ? ['naskh', 'quran'] : ['naskh']}
   crumbs={[
-    { name: occasion.title, path: `/${occasion.id}/` },
+    { name: occasion.title, path: occasion.path },
     { name: title, path },
   ]}
   color={occasion.color}
