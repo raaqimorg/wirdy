@@ -9,13 +9,12 @@ import type { Guide } from '../lib/site';
 export const BOARD = board({
   name: 'Hadith',
   layer: 'composite',
-  legacy: true,
   props: Schema.Struct({
     guide: opaque<Guide>(),
     data: opaque<Hadith>(),
     body: Schema.String,
     slug: Schema.String,
-    single: Schema.optionalKey(Schema.Boolean),
+    place: Schema.Literals(['list', 'page']),
   }),
   interactions: ['rest', 'hover', 'focus', 'press'],
   runtime: [

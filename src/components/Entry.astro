@@ -6,42 +6,33 @@ import { timeOf } from '../lib/lead';
 import type { Dhikr } from '../lib/schema';
 import { takhrijLine } from '../lib/takhrij';
 
-interface Props {
+type Place =
+  | { place: 'page' }
+  | {
+      place: 'list' | 'choice';
+      heading: 'h2' | 'h3' | 'h4';
+      name?: string | undefined;
+    };
+
+type Props = Place & {
   takhrij: Dhikr['takhrij'];
-  id?: string | undefined;
-  title?: string | undefined;
-  name?: string | undefined;
-  heading?: 'h2' | 'h3' | 'h4' | undefined;
+  id: string;
+  title: string;
   count?: string | undefined;
   moment?: string | undefined;
   how?: string | undefined;
   rawi?: string | undefined;
   fadl?: string | undefined;
-  single?: boolean | undefined;
-  nested?: boolean | undefined;
-  kind?: 'quran' | undefined;
-  phrases?: boolean | undefined;
+  text: 'plain' | 'quran' | 'phrases';
   time?: 'sabah' | 'masaa' | undefined;
-}
+};
 
-const {
-  takhrij,
-  id,
-  title,
-  name,
-  heading: Heading,
-  count,
-  moment,
-  how,
-  rawi,
-  fadl,
-  single,
-  nested,
-  kind,
-  phrases,
-  time,
-} = Astro.props;
-const reading = `${kind === 'quran' ? 'quran' : 'reading'}${single ? '-page' : ''}` as const;
+const props = Astro.props;
+const { takhrij, id, title, count, moment, how, rawi, fadl, text, time } = props;
+const single = props.place === 'page';
+const Heading = props.place === 'page' ? undefined : props.heading;
+const name = props.place === 'page' ? undefined : props.name;
+const reading = `${text === 'quran' ? 'quran' : 'reading'}${single ? '-page' : ''}` as const;
 const quiet = textClassOf({ variant: 'note', ink: 'muted' });
 const field = textClassOf({ variant: 'caption', ink: 'faint' });
 const value = textClassOf({ variant: 'caption' });
@@ -54,9 +45,8 @@ const fold = single ? {} : { class: 'entry__more' };
   class:list={[
     'entry',
     single && 'entry--single',
-    nested && 'entry--nested',
-    kind && `entry--${kind}`,
-    phrases && 'entry--phrases',
+    props.place === 'choice' && 'entry--nested',
+    text !== 'plain' && `entry--${text}`,
     time && `entry--${time}`,
     ...surfaceClassOf({ kind: 'panel' }),
   ]}
@@ -67,7 +57,7 @@ const fold = single ? {} : { class: 'entry__more' };
     {Heading && name !== undefined && (
       <Heading class:list={['entry__name', ...textClassOf({ variant: 'kicker' })]}>
         {name}
-        {title !== undefined && title.startsWith(name) && title !== name && (
+        {title.startsWith(name) && title !== name && (
           <span class="visually-hidden">{title.slice(name.length)}</span>
         )}
       </Heading>
@@ -123,7 +113,7 @@ const fold = single ? {} : { class: 'entry__more' };
             <Takhrij href={takhrij.url} text={takhrijLine(takhrij)} />
           </dd>
         </div>
-        {kind === 'quran' && (
+        {text === 'quran' && (
           <div class="entry__row">
             <dt class:list={field}>النص</dt>
             <dd class:list={value}>

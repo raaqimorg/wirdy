@@ -43,12 +43,8 @@ describe('the boards', () => {
     );
   });
 
-  it('marks every board with problems as legacy', () => {
-    expect(
-      BOARDS.filter(({ board }) => board.legacy !== true && boardProblems(board).length > 0).map(
-        ({ board }) => board.name
-      )
-    ).toEqual([]);
+  it('finds no problem on any board', () => {
+    expect(BOARDS.flatMap(({ board }) => boardProblems(board))).toEqual([]);
   });
 
   it('finds a block inside a paragraph', () => {

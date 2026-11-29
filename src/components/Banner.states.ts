@@ -1,26 +1,48 @@
 import { Effect, Option, Schema } from 'effect';
 import { board, opaque } from '../lib/board';
 import type { Library } from '../canvas/library';
-import { OCCASION_IDS } from '../lib/occasions';
-import { GUIDE_IDS } from '../lib/site';
+import type { EmblemName } from '../lib/emblems';
 import { dhikrSamplesOf, groupRunOf } from '../canvas/samples';
 import { adhkarLabel } from '../lib/arabic';
 import { eveningTitle } from '../lib/title';
 
+const fields = { title: Schema.String, emblem: opaque<EmblemName>() };
+
+const up = opaque<{ readonly href: string; readonly label: string }>();
+
 export const BOARD = board({
   name: 'Banner',
   layer: 'composite',
-  legacy: true,
-  props: Schema.Struct({
-    title: Schema.String,
-    evening: Schema.optionalKey(Schema.String),
-    lede: Schema.optionalKey(Schema.String),
-    kicker: Schema.optionalKey(Schema.String),
-    eveningKicker: Schema.optionalKey(Schema.String),
-    up: Schema.optionalKey(opaque<{ readonly href: string; readonly label: string }>()),
-    emblem: Schema.optionalKey(Schema.Literals([...OCCASION_IDS, ...GUIDE_IDS])),
-    turns: Schema.optionalKey(Schema.Boolean),
-  }),
+  props: Schema.Union([
+    Schema.Struct({
+      ...fields,
+      place: Schema.Literal('section'),
+      forms: Schema.Literal('one'),
+      kicker: Schema.String,
+    }),
+    Schema.Struct({
+      ...fields,
+      place: Schema.Literal('section'),
+      forms: Schema.Literal('two'),
+      kicker: Schema.String,
+      eveningKicker: Schema.String,
+    }),
+    Schema.Struct({
+      ...fields,
+      place: Schema.Literal('entry'),
+      forms: Schema.Literal('one'),
+      up,
+      lede: Schema.optionalKey(Schema.String),
+    }),
+    Schema.Struct({
+      ...fields,
+      place: Schema.Literal('entry'),
+      forms: Schema.Literal('two'),
+      up,
+      lede: Schema.optionalKey(Schema.String),
+      evening: Schema.optionalKey(Schema.String),
+    }),
+  ]),
   runtime: [{ selector: ':scope', attribute: 'data-wird', values: ['s', 'm'] }],
   content: (library: Library) =>
     dhikrSamplesOf(library)
@@ -36,6 +58,7 @@ export const BOARD = board({
           name: 'dhikr with two forms',
           props: {
             title: data.title,
+            emblem: data.occasion,
             evening: Option.getOrElse(
               Effect.runSync(eveningTitle(data.title, body ?? '')),
               () => data.title

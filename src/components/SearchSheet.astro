@@ -4,10 +4,11 @@ import { surfaceClassOf } from '../lib/primitives';
 import { SEARCH_INDEX } from '../lib/search';
 
 interface Props {
-  stage?: boolean | undefined;
+  ground: 'tone' | 'paper';
 }
 
-const { stage = false } = Astro.props;
+const { ground } = Astro.props;
+const stage = ground === 'tone';
 ---
 
 <dialog

@@ -38,6 +38,7 @@ const id = title === undefined ? undefined : Effect.runSync(groupId(title));
           data={entry.data}
           body={entry.body ?? ''}
           slug={slugOf(entry.id)}
+          place="list"
           heading={title ? 'h3' : 'h2'}
         />
       ))}

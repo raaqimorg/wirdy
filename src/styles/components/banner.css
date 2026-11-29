@@ -2,15 +2,12 @@
   display: flex;
   gap: var(--space-3);
   min-height: var(--size-banner);
+  padding-block: var(--space-3) var(--space-6);
 }
 
-.banner--stage {
+.banner {
   border-end-start-radius: var(--radius-large);
   border-end-end-radius: var(--radius-large);
-}
-
-.banner--stage .banner__inner {
-  padding-block: var(--space-3) var(--space-6);
 }
 
 .banner__words {
@@ -70,14 +67,11 @@
   .banner__inner {
     gap: var(--space-10);
     min-height: var(--size-banner-wide);
+    padding-block: var(--space-6) var(--space-10);
   }
 
   .banner__graphic {
     width: 12.5rem;
-  }
-
-  .banner--stage .banner__inner {
-    padding-block: var(--space-6) var(--space-10);
   }
 
   .banner__lede {
@@ -100,7 +94,7 @@
 }
 
 @supports (animation-timeline: view()) {
-  .banner--stage {
+  .banner {
     animation: banner-flatten linear both;
     animation-duration: auto;
     animation-timeline: view(block calc(env(safe-area-inset-top) + var(--size-bar)) 0);

@@ -3,11 +3,11 @@ import { EMBLEMS, type EmblemName } from '../lib/emblems';
 
 interface Props {
   name: EmblemName;
-  motion?: 'live' | 'still' | undefined;
+  motion: 'live' | 'still';
   place?: string | undefined;
 }
 
-const { name, motion = 'live', place } = Astro.props;
+const { name, motion, place } = Astro.props;
 ---
 
 <svg

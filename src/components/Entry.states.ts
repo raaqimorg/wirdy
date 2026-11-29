@@ -5,27 +5,33 @@ import { dhikrSamplesOf, paragraphOf, textOf } from '../canvas/samples';
 import { timesLabel } from '../lib/arabic';
 import type { Dhikr } from '../lib/schema';
 
+const line = Schema.optionalKey(Schema.String).annotateKey({ content: true });
+
+const fields = {
+  takhrij: opaque<Dhikr['takhrij']>(),
+  id: Schema.String,
+  title: Schema.String,
+  count: line,
+  moment: line,
+  how: line,
+  rawi: line,
+  fadl: line,
+  text: Schema.Literals(['plain', 'quran', 'phrases']),
+  time: Schema.optionalKey(Schema.Literals(['sabah', 'masaa'])),
+};
+
 export const BOARD = board({
   name: 'Entry',
   layer: 'composite',
-  legacy: true,
-  props: Schema.Struct({
-    takhrij: opaque<Dhikr['takhrij']>(),
-    id: Schema.optionalKey(Schema.String),
-    title: Schema.optionalKey(Schema.String),
-    name: Schema.optionalKey(Schema.String),
-    heading: Schema.optionalKey(Schema.Literals(['h2', 'h3', 'h4'])),
-    count: Schema.optionalKey(Schema.String),
-    moment: Schema.optionalKey(Schema.String),
-    how: Schema.optionalKey(Schema.String),
-    rawi: Schema.optionalKey(Schema.String),
-    fadl: Schema.optionalKey(Schema.String),
-    single: Schema.optionalKey(Schema.Boolean),
-    nested: Schema.optionalKey(Schema.Boolean),
-    kind: Schema.optionalKey(Schema.Literal('quran')),
-    phrases: Schema.optionalKey(Schema.Boolean),
-    time: Schema.optionalKey(Schema.Literals(['sabah', 'masaa'])),
-  }),
+  props: Schema.Union([
+    Schema.Struct({ ...fields, place: Schema.Literal('page') }),
+    Schema.Struct({
+      ...fields,
+      place: Schema.Literals(['list', 'choice']),
+      heading: Schema.Literals(['h2', 'h3', 'h4']).annotateKey({ element: true }),
+      name: Schema.optionalKey(Schema.String),
+    }),
+  ]),
   interactions: ['rest', 'hover', 'focus', 'press'],
   runtime: [{ selector: 'details', attribute: 'open', values: [''] }],
   content: (library: Library) => {
@@ -39,6 +45,7 @@ export const BOARD = board({
           id,
           title: data.title,
           name: data.title,
+          heading: 'h3',
           count: timesLabel(Math.max(data.count, 3)),
           moment: data.when ?? data.title,
           how: data.how ?? data.title,

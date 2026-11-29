@@ -67,7 +67,7 @@ describe('cellsOf', () => {
     const flags = Object.fromEntries(
       ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((key) => [key, Schema.optionalKey(Schema.String)])
     );
-    const sample = named(Schema.Struct(flags), { legacy: true });
+    const sample = named(Schema.Struct(flags));
     expect(shapesOf(sample)).toBe(128);
     expect(cellsOf(sample, null)).toHaveLength(8);
   });
@@ -79,6 +79,18 @@ describe('cellsOf and the element', () => {
       Schema.Struct({
         variant: Schema.Literals(['a', 'b']),
         as: Schema.optionalKey(Schema.Literals(['p', 'span'])).annotateKey({ element: true }),
+      })
+    );
+    expect(namesOf(sample)).toEqual(['variant=a, short', 'variant=b, short']);
+  });
+});
+
+describe('cellsOf and the content', () => {
+  it('shows no cell for a field the content fills', () => {
+    const sample = named(
+      Schema.Struct({
+        variant: Schema.Literals(['a', 'b']),
+        note: Schema.optionalKey(Schema.String).annotateKey({ content: true }),
       })
     );
     expect(namesOf(sample)).toEqual(['variant=a, short', 'variant=b, short']);

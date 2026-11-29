@@ -4,7 +4,9 @@ import Dhikr from './Dhikr.astro';
 import { ayatLabel, toArabicDigits } from '../lib/arabic';
 import type { Dhikr as DhikrData } from '../lib/schema';
 
-type Extra = { heading?: 'h2' | 'h3' | 'h4'; single?: boolean };
+type Place = { place: 'page' } | { place: 'list' | 'choice'; heading: 'h2' | 'h3' | 'h4' };
+
+const LISTED: Place = { place: 'list', heading: 'h3' };
 
 const base: DhikrData = {
   title: 'سيد الاستغفار',
@@ -23,10 +25,10 @@ const base: DhikrData = {
   },
 };
 
-async function render(data: DhikrData, body: string, extra: Extra = {}) {
+async function render(data: DhikrData, body: string, place: Place = LISTED) {
   const container = await AstroContainer.create();
   return container.renderToString(Dhikr, {
-    props: { data, body, slug: 'sayyid-al-istighfar', ...extra },
+    props: { data, body, slug: 'sayyid-al-istighfar', ...place },
   });
 }
 
@@ -206,7 +208,7 @@ describe('Dhikr', () => {
   });
 
   it('names the time in plain words on the page of the dhikr', async () => {
-    const html = await render({ ...base, mode: 'sabah' }, 'سبحان الله', { single: true });
+    const html = await render({ ...base, mode: 'sabah' }, 'سبحان الله', { place: 'page' });
     expect(html).toContain('<p class="entry__lead text text--label">في الصباح</p>');
     expect(html).not.toContain('entry__time');
   });
@@ -289,33 +291,34 @@ describe('Dhikr', () => {
   });
 
   it('shows its name over the card in a list, and no heading on its own page', async () => {
-    const listed = await render(base, 'سبحان الله', { heading: 'h3' });
+    const listed = await render(base, 'سبحان الله', { place: 'list', heading: 'h3' });
     expect(listed).toMatch(/<h3 class="entry__name text text--kicker">\s*سيد الاستغفار\s*<\/h3>/u);
-    expect(await render(base, 'سبحان الله', { single: true })).not.toMatch(/<h\d/u);
+    expect(await render(base, 'سبحان الله', { place: 'page' })).not.toMatch(/<h\d/u);
   });
 
   it('hides its name when the text opens with it, so the words are not said twice', async () => {
     const listed = await render({ ...base, title: 'سبحان الله' }, 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', {
+      place: 'list',
       heading: 'h3',
     });
     expect(listed).toContain('<h3 class="visually-hidden">سبحان الله</h3>');
   });
 
   it('leaves the buttons to its own page when it stands alone', async () => {
-    const html = await render(base, 'سبحان الله', { single: true });
+    const html = await render(base, 'سبحان الله', { place: 'page' });
     expect(html).not.toContain('entry__acts');
     expect(html).not.toContain('data-copy');
   });
 
   it('folds its takhrij and its buttons under one line in a list, and keeps all open on its own page', async () => {
-    const listed = await render(base, 'سبحان الله', { heading: 'h3' });
+    const listed = await render(base, 'سبحان الله', { place: 'list', heading: 'h3' });
     expect(listed).toMatch(
       /<details class="entry__more">\s*<summary class="entry__toggle text text--kicker" data-hover="line">[\s\S]*?التخريج[\s\S]*?<\/summary>\s*<div class="entry__side">[\s\S]*?class="takhrij"[\s\S]*?<div class="entry__acts">[\s\S]*?data-copy=[\s\S]*?<\/details>/u
     );
     expect(listed.slice(listed.indexOf('</details>'))).not.toContain('entry__acts');
     expect(listed).not.toContain('التخريج والمزيد');
     expect(listed).not.toMatch(/<details class="entry__more" open/u);
-    const alone = await render(base, 'سبحان الله', { single: true });
+    const alone = await render(base, 'سبحان الله', { place: 'page' });
     expect(alone).not.toContain('entry__more');
     expect(alone).toContain('class="takhrij"');
   });

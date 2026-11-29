@@ -172,7 +172,9 @@ A stylesheet in `components/` sets no `font-*`, `line-height`, `letter-spacing`,
 
 `bun run canvas` serves every token, primitive, component, and template at `localhost:4401/canvas/` ([`exceptions.md`](exceptions.md#a-dev-only-canvas-shows-every-state-of-every-component)). It pans with a drag or the wheel, and zooms with Ctrl or Cmd and the wheel. A bar sets the mode, the width (390, 820, 1180, 1440, as `bun run drift`), and replays the emblems' entrance. Each frame is the component at that width, a row for each cell its props allow, and a column for each state: rest, then the hover, focus, and press its board lists (forced, so they show without a pointer), then each attribute its scripts set (`data-wird`, `data-copied`, `open`, `data-shown`, `aria-pressed`).
 
-A frame lists its board's problems in red: more shapes than 48, a boolean that changes the look, a `class` a parent can restyle it with. `src/canvas/boards.test.ts` holds every board: one for each component, named after it, each cell rendering and keeping valid HTML, and every board with problems marked `legacy` until its props are narrowed to the shapes the pages use.
+A board's props are the component's props as a Schema. Each literal union, boolean, and optional field is a choice, and the cells are every mix of the choices. A component whose shapes differ takes a union with a `place` that names each one (`Entry` on its own page takes no heading, in a list it takes one), and its board is a `Schema.Union` of those shapes, so a mix no page uses cannot be written. Two kinds of field are no choice: one annotated `element` only picks the element (a heading level, or the class a parent places it with), and one annotated `content` is a line of text the samples fill (a dhikr's count, its fadl).
+
+A frame lists its board's problems in red: more shapes than 48, a boolean that changes the look, a `class` a parent can restyle it with. `src/canvas/boards.test.ts` holds every board: one for each component, named after it, each cell rendering and keeping valid HTML, and no board with a problem.
 
 ## To add a component
 
