@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { OCCASIONS } from './occasions';
+import { OCCASION_IDS, OCCASIONS } from './occasions';
 import { PALETTE } from './palette';
-import { GUIDES } from './site';
+import { GUIDE_IDS, GUIDES, SECTION_IDS } from './site';
 import { contrast, hueOf } from './tone';
 
 const COLORS = OCCASIONS.map(({ id, color }) => [id, color]);
@@ -29,5 +29,15 @@ const HEADINGS = [...OCCASIONS, ...Object.values(GUIDES)].map(({ heading }) => [
 describe('the section headings', () => {
   it.each(HEADINGS)('names %s in exactly two words', (heading) => {
     expect(heading.split(/\s+/u)).toHaveLength(2);
+  });
+});
+
+describe('the order of the sections', () => {
+  it('lists every occasion and guide once', () => {
+    expect([...SECTION_IDS].toSorted()).toEqual([...OCCASION_IDS, ...GUIDE_IDS].toSorted());
+  });
+
+  it.each(GUIDE_IDS)('puts %s right after the occasion it names', (guide) => {
+    expect(SECTION_IDS[SECTION_IDS.indexOf(guide) - 1]).toBe(GUIDES[guide].after);
   });
 });

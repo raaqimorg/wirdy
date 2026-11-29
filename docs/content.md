@@ -27,33 +27,33 @@ When al-Albani changed his ruling (dorar.net shows «تراجع الشيخ»), t
 
 ## Occasions
 
-Each dhikr belongs to one occasion: its folder. The folder is the occasion's id and its link, spelled out from the heading: «بعد الصلاة» is `content/adhkar/bad-al-salah/` and `/bad-al-salah/`, «الصباح والمساء» `al-sabah-wa-al-masa`. The same id names the proofs, the emblem, and the images. `src/lib/occasions.ts` holds the order and the headings, and the build refuses a folder it does not list. The home page shows the sections in that order, as one list with no headings: worship first, then daily life, then what befalls a reader.
+Each dhikr belongs to one occasion: its folder. The folder is the occasion's id and its link, spelled out from the heading: «بعد الصلاة» is `content/adhkar/bad-al-salah/` and `/bad-al-salah/`, «الصباح والمساء» `al-sabah-wa-al-masa`. The same id names the proofs, the emblem, and the images. `src/lib/occasions.ts` holds the order and the headings, and the build refuses a folder it does not list. The home page shows the sections in that order, as one list with no headings: the daily adhkar and the duas of every time first, then the prayer, then the day from waking to sleep and its dealings, then what befalls a reader, then the times of the year. A section's color comes from its place on the list ([Color](branding/color.md#the-color-of-a-section)), so a new order recolors them.
 
 A section answers one question a reader has in the moment: where am I, what am I doing, or what do I feel. Its name says what the reader looks for, and no section is «متفرقة». A section has three to five groups where it can, and a group two to six adhkar. The sections of worship keep the order of the day and the prayer.
 
 | Folder                  | Heading        |
 | ----------------------- | -------------- |
 | `al-sabah-wa-al-masa`   | الصباح والمساء |
+| `jawami-al-dua`         | جوامع الدعاء   |
+| `kull-waqt`             | كل وقت         |
 | `al-adhan-wa-al-masjid` | الأذان والمسجد  |
 | `athna-al-salah`        | أثناء الصلاة    |
 | `bad-al-salah`          | بعد الصلاة      |
-| `ind-al-nawm`           | عند النوم      |
 | `ind-al-istiqaz`        | عند الاستيقاظ   |
-| `kull-waqt`             | كل وقت         |
-| `jawami-al-dua`         | جوامع الدعاء   |
-| `al-mawasim-wa-al-hajj` | المواسم والحج  |
+| `ind-al-nawm`           | عند النوم      |
 | `al-taam-wa-al-sharab`  | الطعام والشراب |
-| `al-bayt-wa-al-ahl`     | البيت والأهل    |
 | `al-khuruj-wa-al-safar` | الخروج والسفر  |
+| `al-bayt-wa-al-ahl`     | البيت والأهل    |
 | `al-nas-wa-al-majalis`  | الناس والمجالس |
 | `al-hamm-wa-al-ghadab`  | الهم والغضب    |
 | `al-marad-wa-al-ruqyah` | المرض والرقية  |
 | `al-mawt-wa-al-janaiz`  | الموت والجنائز |
 | `al-matar-wa-al-rih`    | المطر والريح   |
+| `al-mawasim-wa-al-hajj` | المواسم والحج  |
 
 «جوامع الدعاء» holds the comprehensive duas he ﷺ made at no set time: «كان يستحب الجوامع من الدعاء، ويدع ما سوى ذلك» (صحيح الجامع ٤٩٤٩, [dorar.net](https://dorar.net/h/bK8tO2Hd)). «كل وقت» keeps the dhikr: tasbih, tahlil, tahmid, istighfar, and the salawat. A dua that a sound narration ties to a time stays in that time's section, and one that only a weak narration ties to a time stays here, with a `note`.
 
-The guides, «سنن الجمعة» and «الطب النبوي», close the list ([The guides](#the-guides)).
+The guides take their place among the sections: «الطب النبوي» after «المرض والرقية», and «سنن الجمعة» last, after «المواسم والحج» ([The guides](#the-guides)). Each guide names the occasion it follows in `after` (`src/lib/site.ts`).
 
 A dhikr of two occasions, such as آية الكرسي, has one file in each, with the takhrij of that occasion's hadith.
 
@@ -64,7 +64,7 @@ The order is the number that starts the file name. It follows these rules, in th
 1. The order a hadith states. Examples: «تمام المائة» after the tasbih, and «اجعلهن آخر ما تتكلم به» last before sleep.
 2. The sequence of the moment: the adhan, then wudu, then going out, entering, and leaving the mosque.
 3. Adhkar of one kind stay together under a `group`. Every dhikr on a page has a `group`, so the page shows its index.
-4. Where no moment gives a sequence (the sections from جوامع الدعاء on, and الطب النبوي), the groups go from the most sacred down, or in the order of the need. جوامع الدعاء: the duas that are answered, the good of this world and the next, wellbeing and provision, guidance and steadfastness, knowledge and deeds, repentance and forgiveness, then الاستعاذة in three groups: from the trials and the punishment, from the evils, then from worry and poverty. المواسم والحج: the crescent and fasting, then الأضحية, then the rites of الحج. الطعام والشراب: before the meal, the blessing in it, after it, then the guest and the host. البيت والأهل: اللباس, the house at night, الخلاء, then marriage and children. الخروج والسفر: leaving the house and the market, riding, seeing a traveler off, then the journey and the return. الناس والمجالس: السلام, kindness and love, the gathering and the tongue, then sneezing. الهم والغضب: what pleases and what displeases, then worry, الكرب and debt, anger, fear and the enemy, the whispers of الشيطان and الطيرة, then الاستخارة. المرض والرقية: the sick person, then الرقية, then visiting the sick and seeing the afflicted. الموت والجنائز: from the deathbed to the grave. المطر والريح: the wind and the clouds, the rain, the prayer for rain, then the sounds of animals. الطب النبوي: الرقية, the reward of the sick, the principles of treatment, the remedies by their blessing (honey, then Zamzam, then the others, then cupping), then keeping healthy and contagion.
+4. Where no moment gives a sequence (جوامع الدعاء, the sections from الطعام والشراب on, and الطب النبوي), the groups go from the most sacred down, or in the order of the need. جوامع الدعاء: the duas that are answered, the good of this world and the next, wellbeing and provision, guidance and steadfastness, knowledge and deeds, repentance and forgiveness, then الاستعاذة in three groups: from the trials and the punishment, from the evils, then from worry and poverty. المواسم والحج: the crescent and fasting, then الأضحية, then the rites of الحج. الطعام والشراب: before the meal, the blessing in it, after it, then the guest and the host. البيت والأهل: اللباس, the house at night, الخلاء, then marriage and children. الخروج والسفر: leaving the house and the market, riding, seeing a traveler off, then the journey and the return. الناس والمجالس: السلام, kindness and love, the gathering and the tongue, then sneezing. الهم والغضب: what pleases and what displeases, then worry, الكرب and debt, anger, fear and the enemy, the whispers of الشيطان and الطيرة, then الاستخارة. المرض والرقية: the sick person, then الرقية, then visiting the sick and seeing the afflicted. الموت والجنائز: from the deathbed to the grave. المطر والريح: the wind and the clouds, the rain, the prayer for rain, then the sounds of animals. الطب النبوي: الرقية, the reward of the sick, the principles of treatment, the remedies by their blessing (honey, then Zamzam, then the others, then cupping), then keeping healthy and contagion.
 
 Each group has a Latin slug, such as `/al-sabah-wa-al-masa/#al-hifz`, in `GROUP_SLUGS` (`src/lib/groups.ts`). The schema takes only a group listed there, so a new group needs its slug first. A slug is lowercase words joined by hyphens, and never equals a dhikr's slug on the same page.
 
@@ -107,7 +107,7 @@ takhrij:
 - `how`: the manner the narration gives, such as «يضع يده اليمنى تحت خدّه». The card shows it on its own line, under the moment.
 - `group`: a short Arabic heading from `GROUP_SLUGS`, such as «الطعام والشراب». Adhkar in a row with one `group` show under it. Use it for one situation in an occasion, or for alternatives. A page where every dhikr has a group opens with links to its groups.
 - `form`: the number of an alternative, from 1. Adhkar of one group and one `form` are said together, and one form is enough. The page shows them in one card, under «الصيغة الأولى» and so on, with «تكفي واحدة منها». Each keeps its own file, link, and page.
-- `fadl`: the virtue in the words of the same hadith, short, such as «كفته من كل شيء». The card shows it under the text, muted. Leave it out when the hadith states none. It never brings in a second source.
+- `fadl`: the virtue in the words of the same hadith, such as «كفته من كل شيء». Give the whole virtue the hadith states, every reward in it, with no «…»: the card shows it in its own row under the text, muted, so a long one costs the reader nothing. Stop where the virtue ends, and leave out the story around it. A virtue of more than about 200 letters goes to the owner first. Leave it out when the hadith states none. It never brings in a second source.
 - `takhrij.grader`: `البخاري`, `مسلم`, or `الألباني`: the reason the dhikr is in. The schema refuses any other grader.
 - `takhrij.source`: the book and number as dorar.net shows them (الصفحة أو الرقم), in Arabic numerals.
 - `takhrij.ruling`: the ruling as dorar.net shows it (خلاصة حكم المحدث), with the scholar when the book is not al-Bukhari or Muslim. The schema refuses a ruling without صحيح or حسن, and one with ضعيف, موضوع, منكر, لا أصل, or شاذ.
@@ -144,7 +144,7 @@ A proof ends when what it proves changes. A change of order, title, names, group
 
 ## The guides
 
-A guide holds sound hadiths to read, not adhkar to say: no count, moment, or card of their own. `GUIDES` in `src/lib/site.ts` lists them, each with its folder in `content/`, which is also its page (`/sunan-al-jumuah/`), its color, and its emblem. A hadith's order is the number that starts its file name, as for a dhikr. They show after the occasions, «سنن الجمعة» then «الطب النبوي».
+A guide holds sound hadiths to read, not adhkar to say: no count, moment, or card of their own. `GUIDES` in `src/lib/site.ts` lists them, each with its folder in `content/`, which is also its page (`/sunan-al-jumuah/`), its color, and its emblem. A hadith's order is the number that starts its file name, as for a dhikr. «الطب النبوي» shows after «المرض والرقية», and «سنن الجمعة» last. On the section menu they stay in a group of their own, after the occasions.
 
 | Folder              | Heading     |
 | ------------------- | ----------- |

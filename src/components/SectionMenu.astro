@@ -5,12 +5,11 @@ import Emblem from './Emblem.astro';
 import Icon from './Icon.astro';
 import { Effect } from 'effect';
 import { sectionTiles } from '../lib/collection';
-import { GUIDE_IDS, type Guide } from '../lib/site';
+import { isGuide } from '../lib/site';
 import { classes as css } from '../styles/components/section-menu.classes';
 
 const tiles = await Effect.runPromise(sectionTiles);
 const here = Astro.url.pathname;
-const isGuide = (id: string): id is Guide => GUIDE_IDS.some((guide) => guide === id);
 const groups = [tiles.filter(({ id }) => !isGuide(id)), tiles.filter(({ id }) => isGuide(id))];
 const link = controlOf({ feedback: 'fill', ring: 'outside' });
 ---

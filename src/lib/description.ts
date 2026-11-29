@@ -69,16 +69,22 @@ const shortest = (write: (limit: number) => string) => {
   return tries.find((text) => text.length <= LENGTH) ?? tries.at(-1) ?? write(WORDS);
 };
 
+const virtueOf = (fadl: string, limit: number) => {
+  const excerpt = excerptClauses(fadl, limit);
+  return excerpt.cut ? `${excerpt.text}…` : excerpt.text;
+};
+
 export function descriptionOf(card: Card, fadl?: string): string {
-  return shortest((limit) =>
+  const write = (whole: boolean) => (limit: number) =>
     sentences([
       card.lead,
       Option.getOrUndefined(wordsOf(card, limit)),
       countOf(card, limit),
-      fadl,
+      fadl === undefined || whole ? fadl : virtueOf(fadl, limit),
       card.takhrij,
-    ])
-  );
+    ]);
+  const full = shortest(write(true));
+  return full.length <= LENGTH ? full : shortest(write(false));
 }
 
 export function hadithDescriptionOf(data: Hadith, body: string): string {
