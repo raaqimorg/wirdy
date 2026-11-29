@@ -1,8 +1,7 @@
 ---
-title: "أعوذ بالله من الشيطان الرجيم"
+title: "الاستعاذة"
 headline: "أعوذ بالله من الشيطان الرجيم"
 context: "عند الوسوسة في الصلاة"
-names: ["الاستعاذة"]
 occasion: "fi-al-salah"
 order: 33
 count: 1

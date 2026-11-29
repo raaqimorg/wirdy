@@ -1,7 +1,8 @@
 ---
-title: "تمام المئة"
+title: "تاج الذكر"
+context: "بعد الصلاة"
 headline: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد"
-names: ["تاج الذكر"]
+names: ["تمام المئة"]
 occasion: "salah"
 order: 6
 count: 1
