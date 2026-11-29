@@ -45,6 +45,8 @@
 }
 
 .bar__name {
+  margin-block: calc(var(--space-1) * -1);
+  padding-block: var(--space-1);
   translate: 0 -0.13em;
 }
 
