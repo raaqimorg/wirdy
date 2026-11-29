@@ -15,7 +15,7 @@ const { color, banner, ...paper } = Astro.props;
 
 <Paper {...paper} tone={color}>
   <div class="page">
-    <Bar place="section">
+    <Bar where="section">
       <slot name="bar" />
     </Bar>
     <Banner {...banner} />

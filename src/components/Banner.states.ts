@@ -16,27 +16,27 @@ export const BOARD = board({
   props: Schema.Union([
     Schema.Struct({
       ...fields,
-      place: Schema.Literal('section'),
+      where: Schema.Literal('section'),
       forms: Schema.Literal('one'),
       kicker: Schema.String,
     }),
     Schema.Struct({
       ...fields,
-      place: Schema.Literal('section'),
+      where: Schema.Literal('section'),
       forms: Schema.Literal('two'),
       kicker: Schema.String,
       eveningKicker: Schema.String,
     }),
     Schema.Struct({
       ...fields,
-      place: Schema.Literal('entry'),
+      where: Schema.Literal('entry'),
       forms: Schema.Literal('one'),
       up,
       lede: Schema.optionalKey(Schema.String),
     }),
     Schema.Struct({
       ...fields,
-      place: Schema.Literal('entry'),
+      where: Schema.Literal('entry'),
       forms: Schema.Literal('two'),
       up,
       lede: Schema.optionalKey(Schema.String),

@@ -14,7 +14,7 @@ export const BOARD = board({
     data: opaque<Hadith>(),
     body: Schema.String,
     slug: Schema.String,
-    place: Schema.Literals(['list', 'page']),
+    where: Schema.Literals(['list', 'page']),
   }),
   interactions: ['rest', 'hover', 'focus', 'press'],
   runtime: [

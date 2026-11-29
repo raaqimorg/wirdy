@@ -46,7 +46,7 @@ const links = [
   ]}
   color={color}
   banner={{
-    place: 'entry',
+    where: 'entry',
     forms: 'one',
     title: data.title,
     emblem: guide,
@@ -55,7 +55,7 @@ const links = [
   }}
 >
   <EntryList variant="single">
-    <Hadith guide={guide} data={data} body={body} slug={slug} place="page" />
+    <Hadith guide={guide} data={data} body={body} slug={slug} where="page" />
   </EntryList>
   <DhikrActions
     href={path}

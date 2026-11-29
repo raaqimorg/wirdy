@@ -73,9 +73,9 @@ const links = [
   color={occasion.color}
   banner={
     card.evening === null
-      ? { place: 'entry', forms: 'one', title: data.title, emblem: occasion.id, lede, up }
+      ? { where: 'entry', forms: 'one', title: data.title, emblem: occasion.id, lede, up }
       : {
-          place: 'entry',
+          where: 'entry',
           forms: 'two',
           title: data.title,
           emblem: occasion.id,
@@ -91,7 +91,7 @@ const links = [
     </PageTools>
   )}
   <EntryList variant="single">
-    <Dhikr data={data} body={body} slug={slug} place="page" />
+    <Dhikr data={data} body={body} slug={slug} where="page" />
   </EntryList>
   <DhikrActions
     href={path}

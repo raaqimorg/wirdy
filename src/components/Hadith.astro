@@ -13,16 +13,16 @@ interface Props {
   data: Hadith;
   body: string;
   slug: string;
-  place: 'list' | 'page';
+  where: 'list' | 'page';
 }
 
-const { guide, data, body, slug, place } = Astro.props;
-const single = place === 'page';
+const { guide, data, body, slug, where } = Astro.props;
+const single = where === 'page';
 const shape =
-  place === 'page'
-    ? { place }
+  where === 'page'
+    ? { where }
     : {
-        place,
+        where,
         heading: 'h3' as const,
         name: isOpening(data.title, body) ? undefined : data.title,
       };
