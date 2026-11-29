@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { Effect } from 'effect';
 import { decodeDetails, decodeTotals, detailsQueryOf, totalsQueryOf } from './cloudflare.ts';
-import { windowsOf } from './report.ts';
+import { QAFIYAH_PATH, windowsOf } from './report.ts';
 
 const failureOf = <A>(effect: Effect.Effect<A, Error>): Promise<string> =>
   Effect.runPromise(Effect.map(Effect.flip(effect), (error) => error.message));
@@ -78,6 +78,18 @@ describe('detailsQueryOf', () => {
     expect(query).toContain(' fromPinterest: httpRequestsAdaptiveGroups(limit: 1, filter: {');
   });
 
+  test('asks the readers sent through the link on قافية, by its redirect', () => {
+    expect(query).toContain(
+      `fromQafiyah: httpRequestsAdaptiveGroups(limit: 1, filter: { datetime_geq: "2026-11-25T21:00:00.000Z", datetime_lt: "2026-11-26T11:00:00.000Z", requestSource: "eyeball", verifiedBotCategory: "", edgeResponseStatus: 302, AND: [{ userAgent_like: "Mozilla/5.0 (%" }`
+    );
+    expect(query).toContain(`{ clientRequestPath: "${QAFIYAH_PATH}" }] }) { count }`);
+  });
+
+  test('counts the link on قافية by a redirect the site serves', async () => {
+    const redirects = await Bun.file(`${import.meta.dir}/../../public/_redirects`).text();
+    expect(redirects.split('\n')).toContain(`${QAFIYAH_PATH} / 302`);
+  });
+
   test('asks the missing pages of readers, and leaves out scans for files the site never had', () => {
     expect(query).toContain('edgeResponseStatus: 404');
     expect(query).toContain('{ clientRequestPath_notlike: "%.php%" }');
@@ -133,7 +145,7 @@ describe('decodeTotals', () => {
 });
 
 describe('decodeDetails', () => {
-  test('reads the countries, pages, sources, posters, and errors of the day', async () => {
+  test('reads the countries, pages, sources, the readers from قافية, posters, and errors of the day', async () => {
     expect(await Effect.runPromise(decodeDetails(await fixture('details')))).toEqual({
       countries: [
         { key: 'SA', count: 133 },
@@ -155,6 +167,7 @@ describe('decodeDetails', () => {
         { id: 'Telegram', count: 0 },
         { id: 'Pinterest', count: 0 },
       ],
+      fromQafiyah: 5,
       posters: 22,
       missing: [{ key: '/apple-touch-icon-precomposed.png', count: 24 }],
       failures: 0,
