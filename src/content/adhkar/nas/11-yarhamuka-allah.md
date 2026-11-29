@@ -1,7 +1,6 @@
 ---
-title: "يرحمك الله"
+title: "تشميت العاطس"
 headline: "يرحمك الله"
-names: ["تشميت العاطس"]
 occasion: "nas"
 order: 11
 count: 1
