@@ -1,0 +1,104 @@
+import { Console, Data, Effect, FileSystem, Path, Schedule, Schema } from 'effect';
+import { argumentsOf, run } from '../run.ts';
+import { namedIn, redirectsIn, type Redirect } from './collect.ts';
+
+const AGENT = 'wirdy-url-check';
+const READABLE = /\.(?:html|xml|txt|css|js|json|webmanifest)$/u;
+const TIMEOUT = 30_000;
+
+class Unreachable extends Data.TaggedError('Unreachable')<{ readonly message: string }> {}
+
+class FetchFailed extends Data.TaggedError('FetchFailed')<{ readonly message: string }> {}
+
+type Answer = { readonly status: number; readonly location: string | null; readonly body: string };
+
+const isPage = (path: string) => path.endsWith('/') || !/\.[a-z0-9]+$/u.test(path);
+
+const ask = (base: string, path: string, method: 'GET' | 'HEAD') =>
+  Effect.tryPromise({
+    try: async (): Promise<Answer> => {
+      const response = await fetch(new URL(path, base), {
+        method,
+        redirect: 'manual',
+        headers: { 'user-agent': AGENT },
+        signal: AbortSignal.timeout(TIMEOUT),
+      });
+      const body = method === 'GET' && isPage(path) ? await response.text() : '';
+      return { status: response.status, location: response.headers.get('location'), body };
+    },
+    catch: (cause) => new FetchFailed({ message: `${path}: ${String(cause)}` }),
+  }).pipe(Effect.retry({ times: 2, schedule: Schedule.spaced('2 seconds') }));
+
+const namedInBuild = (dist: string) =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const files = (yield* fs.readDirectory(dist, { recursive: true })).filter((file) =>
+      READABLE.test(file)
+    );
+    const named = yield* Effect.forEach(files, (file) =>
+      Effect.map(fs.readFileString(path.join(dist, file)), (text) => namedIn(file, text))
+    );
+    const rules = yield* fs.readFileString(path.join(dist, '_redirects'));
+    return { named: named.flat(), redirects: redirectsIn(rules) };
+  });
+
+const problemsOfRedirect = (
+  base: string,
+  rule: Redirect,
+  answer: Answer
+): ReadonlyArray<string> => {
+  if (answer.status !== rule.status)
+    return [`${rule.from} answers ${String(answer.status)}, not ${String(rule.status)}`];
+  const landed = answer.location === null ? '' : new URL(answer.location, base).pathname;
+  return landed === rule.to ? [] : [`${rule.from} goes to ${landed}, not ${rule.to}`];
+};
+
+const program = Effect.gen(function* () {
+  const [base] = yield* argumentsOf(Schema.Tuple([Schema.String]), 'bun run urls:check <base url>');
+  const { named, redirects } = yield* namedInBuild('dist');
+  const anchors = new Map<string, Set<string>>();
+  for (const url of named) {
+    const [page = '', anchor] = url.split('#');
+    if (!anchors.has(page)) anchors.set(page, new Set());
+    if (anchor !== undefined && anchor !== '') anchors.get(page)?.add(anchor);
+  }
+  for (const rule of redirects) if (!anchors.has(rule.to)) anchors.set(rule.to, new Set());
+  const addresses = [...anchors.keys()].toSorted();
+
+  const reached = yield* Effect.forEach(
+    addresses,
+    (address) =>
+      Effect.map(
+        ask(base, address, isPage(address) ? 'GET' : 'HEAD'),
+        (answer): ReadonlyArray<string> => {
+          if (answer.status !== 200) return [`${address} answers ${String(answer.status)}`];
+          return [...(anchors.get(address) ?? [])]
+            .filter((anchor) => !answer.body.includes(`id="${decodeURIComponent(anchor)}"`))
+            .map((anchor) => `${address}#${anchor} has no such place`);
+        }
+      ),
+    { concurrency: 8 }
+  );
+  const followed = yield* Effect.forEach(
+    redirects,
+    (rule) =>
+      Effect.map(ask(base, rule.from, 'GET'), (answer) => problemsOfRedirect(base, rule, answer)),
+    { concurrency: 8 }
+  );
+
+  const problems = [...reached.flat(), ...followed.flat()];
+  const places = [...anchors.values()].reduce((total, set) => total + set.size, 0);
+  yield* Console.log(
+    `[urls] ${String(addresses.length)} addresses, ${String(places)} places, ${String(redirects.length)} redirects on ${base}`
+  );
+  for (const problem of problems) yield* Console.error(`[urls] ${problem}`);
+  if (problems.length > 0) {
+    return yield* new Unreachable({
+      message: `${String(problems.length)} addresses do not answer as they should`,
+    });
+  }
+  yield* Console.log('[urls] every address answers');
+});
+
+run(program);
