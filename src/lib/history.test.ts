@@ -12,17 +12,17 @@ import {
 const stored = (value: unknown) => JSON.stringify(value);
 const parsed = (text: string) => Option.getOrNull(parseHistory(text));
 const many = (count: number) =>
-  Array.from({ length: count }, (_, index) => `/hamm/#dhikr-${String(index)}`);
+  Array.from({ length: count }, (_, index) => `/al-hamm-wa-al-ghadab/#dhikr-${String(index)}`);
 
 describe('parseHistory', () => {
   it('reads what encodeHistory wrote', () => {
-    const history = ['/nawm/#ayat-al-kursi', '/al-tibb-al-nabawi/#al-ayn-haqq'];
+    const history = ['/ind-al-nawm/#ayat-al-kursi', '/al-tibb-al-nabawi/#al-ayn-haqq'];
     expect(parsed(encodeHistory(history))).toEqual(history);
   });
 
   it('refuses a history of another version, so a new shape never reads an old one', () => {
-    expect(parsed(stored({ version: HISTORY_VERSION + 1, hrefs: ['/nawm/'] }))).toBeNull();
-    expect(parsed(stored({ hrefs: ['/nawm/'] }))).toBeNull();
+    expect(parsed(stored({ version: HISTORY_VERSION + 1, hrefs: ['/ind-al-nawm/'] }))).toBeNull();
+    expect(parsed(stored({ hrefs: ['/ind-al-nawm/'] }))).toBeNull();
   });
 
   it('refuses text that is not JSON', () => {
@@ -50,45 +50,51 @@ describe('parseHistory', () => {
   });
 
   it('keeps one copy of a link that was stored twice', () => {
-    const twice = stored({ version: HISTORY_VERSION, hrefs: ['/nawm/', '/nawm/'] });
-    expect(parsed(twice)).toEqual(['/nawm/']);
+    const twice = stored({ version: HISTORY_VERSION, hrefs: ['/ind-al-nawm/', '/ind-al-nawm/'] });
+    expect(parsed(twice)).toEqual(['/ind-al-nawm/']);
   });
 });
 
 describe('remember', () => {
   it('puts the newest link first', () => {
-    expect(remember(['/nawm/#a'], '/salah/#b')).toEqual(['/salah/#b', '/nawm/#a']);
+    expect(remember(['/ind-al-nawm/#a'], '/bad-al-salah/#b')).toEqual([
+      '/bad-al-salah/#b',
+      '/ind-al-nawm/#a',
+    ]);
   });
 
   it('moves a link that is there already to the front, once', () => {
-    expect(remember(['/nawm/#a', '/salah/#b'], '/salah/#b')).toEqual(['/salah/#b', '/nawm/#a']);
+    expect(remember(['/ind-al-nawm/#a', '/bad-al-salah/#b'], '/bad-al-salah/#b')).toEqual([
+      '/bad-al-salah/#b',
+      '/ind-al-nawm/#a',
+    ]);
   });
 
   it('keeps only the newest links', () => {
-    const history = remember(many(HISTORY_SIZE), '/nawm/#new');
+    const history = remember(many(HISTORY_SIZE), '/ind-al-nawm/#new');
     expect(history).toHaveLength(HISTORY_SIZE);
-    expect(history[0]).toBe('/nawm/#new');
-    expect(history).not.toContain(`/hamm/#dhikr-${String(HISTORY_SIZE - 1)}`);
+    expect(history[0]).toBe('/ind-al-nawm/#new');
+    expect(history).not.toContain(`/al-hamm-wa-al-ghadab/#dhikr-${String(HISTORY_SIZE - 1)}`);
   });
 
   it('ignores a link that is not a path on the site', () => {
-    expect(remember(['/nawm/#a'], 'https://evil.test/')).toEqual(['/nawm/#a']);
+    expect(remember(['/ind-al-nawm/#a'], 'https://evil.test/')).toEqual(['/ind-al-nawm/#a']);
   });
 });
 
 describe('known', () => {
   it('drops a link that no row of the index has, as a dhikr that was removed', () => {
-    expect(known(['/nawm/#gone', '/nawm/#here'], new Set(['/nawm/#here']))).toEqual([
-      '/nawm/#here',
-    ]);
+    expect(
+      known(['/ind-al-nawm/#gone', '/ind-al-nawm/#here'], new Set(['/ind-al-nawm/#here']))
+    ).toEqual(['/ind-al-nawm/#here']);
   });
 });
 
 describe('encodeHistory', () => {
   it('writes the version with the links', () => {
-    expect(JSON.parse(encodeHistory(['/nawm/']))).toEqual({
+    expect(JSON.parse(encodeHistory(['/ind-al-nawm/']))).toEqual({
       version: HISTORY_VERSION,
-      hrefs: ['/nawm/'],
+      hrefs: ['/ind-al-nawm/'],
     });
   });
 });

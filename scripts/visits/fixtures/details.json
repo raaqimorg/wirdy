@@ -9,7 +9,7 @@
           ],
           "pages": [
             { "sum": { "visits": 154 }, "dimensions": { "clientRequestPath": "/" } },
-            { "sum": { "visits": 7 }, "dimensions": { "clientRequestPath": "/al-jumuah/" } }
+            { "sum": { "visits": 7 }, "dimensions": { "clientRequestPath": "/sunan-al-jumuah/" } }
           ],
           "fromX": [{ "sum": { "visits": 87 } }],
           "fromInstagram": [{ "sum": { "visits": 9.4 } }],

@@ -79,4 +79,4 @@ Prefer these words to `get`, `fetch`, `build`, and `handle`.
 
 - Rename a symbol through the TypeScript language service, so every caller changes.
 - In the same commit, rename its test file, its `describe`, and every doc that names it.
-- Never rename a dhikr's slug without a redirect ([`content.md`](content.md#the-file)).
+- A dhikr's or a hadith's slug spells out its title, and a section's path its heading. Never rename one without a redirect ([`content.md`](content.md#the-file)).

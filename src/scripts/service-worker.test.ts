@@ -26,9 +26,9 @@ const none: Answer = () => null;
 const card = (href: string) => `<a class="occasion-card occasion-card--featured" href="${href}">`;
 const site = (ayat: string): Built => ({
   pages: [
-    ['index.html', bytes(card('/nawm/'))],
-    ['nawm/index.html', bytes('nawm')],
-    ['nawm/ayat-al-kursi/index.html', bytes(ayat)],
+    ['index.html', bytes(card('/ind-al-nawm/'))],
+    ['ind-al-nawm/index.html', bytes('nawm')],
+    ['ind-al-nawm/ayat-al-kursi/index.html', bytes(ayat)],
     ['bila-ittisal/index.html', bytes('offline')],
     ['search/index.json', bytes('[]')],
   ],
@@ -146,7 +146,7 @@ function worker(built: Built, answer: Answer) {
   };
 }
 
-const AYAT = '/nawm/ayat-al-kursi/';
+const AYAT = '/ind-al-nawm/ayat-al-kursi/';
 
 describe('the service worker', () => {
   it('shows an old page the browser cache gives, but keeps only the page of its fingerprint', async () => {
@@ -195,16 +195,16 @@ describe('the service worker', () => {
   it('keeps nothing for a path it has no fingerprint for', async () => {
     const sw = worker(site('new'), none);
     await sw.message({ keep: '/elsewhere/' });
-    await sw.message('/nawm/');
+    await sw.message('/ind-al-nawm/');
     expect(sw.requested).not.toContain('/elsewhere/');
-    expect(sw.requested).not.toContain('/nawm/');
+    expect(sw.requested).not.toContain('/ind-al-nawm/');
   });
 
   it('opens a kept page offline, and the offline page for any other', async () => {
     const sw = worker(site('new'), none);
     await sw.install();
     sw.offline();
-    expect(await sw.request('/nawm/')).toBe('nawm');
+    expect(await sw.request('/ind-al-nawm/')).toBe('nawm');
     expect(await sw.request(AYAT)).toBe('offline');
   });
 });
