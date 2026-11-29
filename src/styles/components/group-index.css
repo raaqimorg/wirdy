@@ -24,10 +24,6 @@
   align-items: center;
   min-height: var(--size-control);
   padding-inline: var(--space-4);
-  background: var(--color-panel);
-  border-radius: var(--radius-large);
-  font-size: var(--text-note);
-  font-weight: var(--weight-medium);
   text-decoration: none;
 }
 

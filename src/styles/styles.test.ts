@@ -23,7 +23,8 @@ const pascal = (name: string) =>
   name.replaceAll(/(^|-)([a-z])/gu, (_, __, c: string) => c.toUpperCase());
 
 const blocks = readdirSync(join(STYLES, 'components')).map((file) => file.replace('.css', ''));
-const sheets = ['tokens.css', 'base.css', 'utilities.css', 'fonts.css'];
+const primitives = readdirSync(join(STYLES, 'primitives')).map((file) => `primitives/${file}`);
+const sheets = ['tokens.css', 'base.css', 'utilities.css', 'fonts.css', ...primitives];
 const everything = [...sheets, ...blocks.map((block) => `components/${block}.css`)].map((file) =>
   read(file)
 );
@@ -209,11 +210,11 @@ describe('the states on the page', () => {
   });
 
   it('give the controls on the page the lift', () => {
-    for (const [block, opening] of [
-      ['group-index', '.group-index__link {'],
-      ['button', '.button {'],
+    for (const [file, opening] of [
+      ['components/group-index.css', '.group-index__link {'],
+      ['primitives/control.css', '.control--lift {'],
     ] as const) {
-      const sheet = read(`components/${block}.css`);
+      const sheet = read(file);
       const rule = sheet.slice(sheet.indexOf(opening), sheet.indexOf('}', sheet.indexOf(opening)));
       expect(rule).toContain('--fill-hover: var(--shadow-hover-lift);');
     }
@@ -260,12 +261,15 @@ describe('the states on a tone', () => {
 
   it('give every control filled with the tone the dark layers', () => {
     const filled = [
-      ['button', '.button--primary {'],
-      ['poster-menu', '.poster-menu__save {'],
-      ['wird-switch', ':root[data-wird="m"] .wird-switch__option[data-wird-form="m"] {'],
+      ['primitives/control.css', '.control--tone {'],
+      ['components/poster-menu.css', '.poster-menu__save {'],
+      [
+        'components/wird-switch.css',
+        ':root[data-wird="m"] .wird-switch__option[data-wird-form="m"] {',
+      ],
     ] as const;
-    for (const [block, opening] of filled) {
-      const sheet = read(`components/${block}.css`);
+    for (const [file, opening] of filled) {
+      const sheet = read(file);
       const rule = sheet.slice(sheet.indexOf(opening), sheet.indexOf('}', sheet.indexOf(opening)));
       expect(rule).toContain('--fill-hover: var(--shadow-hover-tone);');
       expect(rule).toContain('--fill-pressed: var(--shadow-pressed-tone);');
@@ -382,5 +386,114 @@ describe('the style lint', () => {
       '',
     ].join('\n');
     expect(await lintErrorsOf(code)).toEqual([]);
+  });
+});
+
+const OWNED = new Set([
+  'font-family',
+  'font-size',
+  'font-weight',
+  'line-height',
+  'letter-spacing',
+  'color',
+  'background',
+  'background-color',
+  'border-radius',
+  'box-shadow',
+]);
+
+const RESETS = new Set(['inherit', '0', 'none', 'transparent']);
+
+const SYSTEM = /^(?:canvas|canvastext|selecteditem|selecteditemtext|highlight|highlighttext)$/u;
+
+const STATE =
+  /:(?:target|has|checked|disabled|hover|active|focus|focus-visible)\b|\[(?:data-|aria-|open|hidden)/u;
+
+const CONTENT_FACE = /^var\(--font-(?:naskh|quran|ayah-end)\)$/u;
+
+const ownedIn = (css: string): ReadonlyArray<string> =>
+  [...css.replaceAll(/\/\*[\s\S]*?\*\//gu, '').matchAll(/([^{}]+)\{([^{}]*)\}/gu)]
+    .filter(
+      ([, selector]) =>
+        !STATE.test(selector ?? '') &&
+        !(selector ?? '').includes('::') &&
+        !/^\s*(?:from|to|\d+%)\s*$/u.test(selector ?? '')
+    )
+    .flatMap(([, , body]) =>
+      [...(body ?? '').matchAll(/([a-z-]+)\s*:\s*([^;]+);/gu)]
+        .filter(([, property, value]) => {
+          const look = (value ?? '').trim();
+          return (
+            OWNED.has(property ?? '') &&
+            !RESETS.has(look) &&
+            !SYSTEM.test(look) &&
+            !CONTENT_FACE.test(look)
+          );
+        })
+        .map(([, property]) => property ?? '')
+    );
+
+describe('the primitives', () => {
+  it('find a type size set in a stylesheet', () => {
+    expect(ownedIn('.badge { margin: 0; font-size: var(--text-small); }')).toEqual(['font-size']);
+  });
+
+  it('count no reset as a look', () => {
+    expect(
+      ownedIn('.badge { color: inherit; background: none; border-radius: 0; box-shadow: none; }')
+    ).toEqual([]);
+  });
+
+  it('leave a look that follows a state to its component', () => {
+    expect(
+      ownedIn(
+        [
+          '.badge[aria-current="page"] { color: var(--color-ink); }',
+          ':root[data-wird="m"] .badge[data-wird-form="m"] { background: var(--tone-select); }',
+          '.badge:has(:target) { background: var(--tone-wash); }',
+          '.badge[open] .badge__icon { color: var(--tone-text); }',
+        ].join('\n')
+      )
+    ).toEqual([]);
+  });
+
+  it('count the colors the system forces as no look', () => {
+    expect(
+      ownedIn('@media (forced-colors: active) { .badge { color: selecteditemtext; } }')
+    ).toEqual([]);
+  });
+
+  it('still find a look at rest inside a media query', () => {
+    expect(
+      ownedIn('@media (min-width: 40rem) { .badge { font-size: var(--text-note); } }')
+    ).toEqual(['font-size']);
+  });
+
+  it('leave a drawing of a component, on a pseudo-element, to its component', () => {
+    expect(
+      ownedIn('.badge::after { color: var(--tone-text); background: var(--tone-text); }')
+    ).toEqual([]);
+  });
+
+  it('leave a content face to the rule that keeps it on the words', () => {
+    expect(ownedIn('.badge__ayah { font-family: var(--font-ayah-end); }')).toEqual([]);
+  });
+
+  it('leave a frame of an animation to its component', () => {
+    expect(
+      ownedIn('@keyframes found { from { background: var(--tone-flash); } 50% { color: red; } }')
+    ).toEqual([]);
+  });
+
+  it('leave the gaps to the layout', () => {
+    expect(ownedIn('.badge { gap: var(--space-2); column-gap: var(--space-4); }')).toEqual([]);
+  });
+
+  it('own type, color, and surfaces in every stylesheet of a component', () => {
+    expect(
+      blocks.flatMap((block) =>
+        ownedIn(read(`components/${block}.css`)).map((property) => `${block}: ${property}`)
+      )
+    ).toEqual([]);
   });
 });

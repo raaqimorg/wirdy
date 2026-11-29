@@ -1,0 +1,417 @@
+---
+import { NodeServices } from '@effect/platform-node';
+import { Effect } from 'effect';
+import '../../styles/index.css';
+import { boardProblems, cellsOf, MAX_CELLS, shapesOf, type Layer } from '../../lib/board';
+import { BOARDS } from '../boards';
+import { readLibrary } from '../library';
+
+const library = await Effect.runPromise(Effect.provide(readLibrary, NodeServices.layer));
+
+type Frame = {
+  readonly name: string;
+  readonly layer: Layer | 'token';
+  readonly src: string;
+  readonly shapes: number;
+  readonly cells: number;
+  readonly problems: ReadonlyArray<string>;
+  readonly page: boolean;
+};
+
+const frames: ReadonlyArray<Frame> = [
+  {
+    name: 'Tokens',
+    layer: 'token',
+    src: '/canvas/frame/tokens/',
+    shapes: 0,
+    cells: 0,
+    problems: [],
+    page: false,
+  },
+  ...BOARDS.flatMap(({ board, pages }) =>
+    pages === undefined
+      ? [
+          {
+            name: board.name,
+            layer: board.layer,
+            src: `/canvas/frame/${board.name}/`,
+            shapes: shapesOf(board),
+            cells: cellsOf(board, library).length,
+            problems: boardProblems(board),
+            page: false,
+          },
+        ]
+      : pages(library).map((page) => ({
+          name: `${board.name} · ${page.name}`,
+          layer: board.layer,
+          src: page.path,
+          shapes: shapesOf(board),
+          cells: 1,
+          problems: boardProblems(board),
+          page: true,
+        }))
+  ),
+];
+
+const LAYERS: ReadonlyArray<{ readonly layer: Frame['layer']; readonly title: string }> = [
+  { layer: 'token', title: 'Tokens' },
+  { layer: 'primitive', title: 'Primitives' },
+  { layer: 'composite', title: 'Composites' },
+  { layer: 'template', title: 'Templates' },
+];
+
+const sections = LAYERS.map(({ layer, title }) => ({
+  layer,
+  title,
+  frames: frames
+    .filter((frame) => frame.layer === layer)
+    .toSorted((one, other) => one.name.localeCompare(other.name)),
+}));
+const withProblems = frames.filter(({ problems }) => problems.length > 0).length;
+const boardCount = frames.filter(({ layer }) => layer !== 'token').length;
+---
+
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wirdy canvas</title>
+  </head>
+  <body class="canvas">
+    <header class="canvas__bar">
+      <strong class="canvas__brand">Wirdy canvas</strong>
+      <span class="canvas__count">
+        {boardCount} boards, {withProblems} with problems, cap {MAX_CELLS} cells
+      </span>
+      <label class="canvas__control">
+        Mode
+        <select data-theme-choice>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="device">Device</option>
+        </select>
+      </label>
+      <label class="canvas__control">
+        Width
+        <select data-width>
+          <option value="390">390 phone</option>
+          <option value="820">820 tablet</option>
+          <option value="1180">1180 laptop</option>
+          <option value="1440">1440 desktop</option>
+        </select>
+      </label>
+      <label class="canvas__control">
+        <input type="checkbox" data-only-problems /> Only boards with problems
+      </label>
+      <button type="button" class="canvas__button" data-replay>
+        Replay motion
+      </button>
+      <button type="button" class="canvas__button" data-fit>
+        Fit
+      </button>
+      <span class="canvas__zoom" data-zoom-label>
+        50%
+      </span>
+      <a class="canvas__link" href="http://localhost:4400/">
+        Image gallery
+      </a>
+    </header>
+    <nav class="canvas__side" aria-label="Boards">
+      {sections.map((section) => (
+        <div class="canvas__side-group">
+          <p class="canvas__side-title">{section.title}</p>
+          {section.frames.map((frame) => (
+            <button
+              type="button"
+              class="canvas__side-item"
+              data-go={frame.name}
+              data-problems={frame.problems.length > 0 ? '' : undefined}
+            >
+              {frame.name}
+            </button>
+          ))}
+          {section.frames.length === 0 && <p class="canvas__side-empty">None yet</p>}
+        </div>
+      ))}
+    </nav>
+    <main class="canvas__viewport" data-viewport>
+      <div class="canvas__world" data-world>
+        {sections.map((section) => (
+          <section class="canvas__layer">
+            <h2 class="canvas__layer-title">
+              {section.title} <span>{section.frames.length}</span>
+            </h2>
+            {section.frames.length === 0 && (
+              <p class="canvas__layer-empty">No primitives yet. Phase B adds them here.</p>
+            )}
+            <div class="canvas__frames">
+              {section.frames.map((frame) => (
+                <article
+                  class="canvas__frame"
+                  data-frame={frame.name}
+                  data-problems={frame.problems.length > 0 ? '' : undefined}
+                >
+                  <header class="canvas__frame-head">
+                    <h3>{frame.name}</h3>
+                    {frame.layer !== 'token' && !frame.page && (
+                      <p>
+                        {frame.cells} cells of {frame.shapes} shapes
+                      </p>
+                    )}
+                    <a href={frame.src} target="_blank">
+                      open
+                    </a>
+                  </header>
+                  {frame.problems.length > 0 && (
+                    <ul class="canvas__problems">
+                      {frame.problems.map((problem) => (
+                        <li>{problem}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <iframe
+                    title={frame.name}
+                    data-src={frame.src}
+                    data-page={frame.page ? '' : undefined}
+                    src={`${frame.src}?theme=light`}
+                    width="390"
+                    height={frame.page ? '844' : '400'}
+                  />
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </main>
+    <script>
+      import '../surface';
+    </script>
+    <style is:global>
+      .canvas {
+        --canvas-bar: 3rem;
+        --canvas-side: 13rem;
+        margin: 0;
+        overflow: hidden;
+        background: color-mix(in oklab, var(--color-paper), var(--color-ink) 6%);
+        color: var(--color-ink);
+        font-family: var(--font-ui);
+        font-size: 0.8125rem;
+      }
+
+      .canvas__bar {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: 3;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+        min-block-size: var(--canvas-bar);
+        padding-inline: var(--space-4);
+        background: var(--color-panel);
+        border-block-end: var(--border-hairline) solid var(--color-line);
+      }
+
+      .canvas__brand {
+        font-weight: var(--weight-bold);
+      }
+
+      .canvas__count,
+      .canvas__zoom {
+        color: var(--color-ink-faint);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .canvas__control {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .canvas__control select,
+      .canvas__button {
+        padding: var(--space-1) var(--space-2);
+        border: var(--border-hairline) solid var(--color-line);
+        border-radius: var(--radius-small);
+        background: var(--color-paper);
+        color: var(--color-ink);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .canvas__link {
+        margin-inline-start: auto;
+        color: var(--color-ink-muted);
+      }
+
+      .canvas__side {
+        position: fixed;
+        inset-block: var(--canvas-bar) 0;
+        inset-inline-start: 0;
+        z-index: 2;
+        inline-size: var(--canvas-side);
+        overflow-y: auto;
+        padding: var(--space-3);
+        background: var(--color-panel);
+        border-inline-end: var(--border-hairline) solid var(--color-line);
+      }
+
+      .canvas__side-group {
+        display: grid;
+        margin-block-end: var(--space-4);
+      }
+
+      .canvas__side-title {
+        margin: 0 0 var(--space-1);
+        color: var(--color-ink-faint);
+        font-weight: var(--weight-bold);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.6875rem;
+      }
+
+      .canvas__side-empty {
+        margin: 0;
+        color: var(--color-ink-faint);
+      }
+
+      .canvas__side-item {
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        padding: var(--space-1) var(--space-2);
+        border-radius: var(--radius-small);
+        text-align: start;
+        cursor: pointer;
+      }
+
+      .canvas__side-item:hover {
+        background: var(--color-track);
+      }
+
+      .canvas__side-item[data-problems]::after {
+        content: ' ●';
+        color: #c0392b;
+      }
+
+      .canvas__viewport {
+        position: fixed;
+        inset-block: var(--canvas-bar) 0;
+        inset-inline: var(--canvas-side) 0;
+        overflow: hidden;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .canvas__viewport[data-dragging] {
+        cursor: grabbing;
+      }
+
+      .canvas__viewport[data-dragging] iframe {
+        pointer-events: none;
+      }
+
+      .canvas__world {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 6rem;
+        padding: 4rem;
+        transform-origin: 0 0;
+      }
+
+      .canvas__layer {
+        flex: none;
+      }
+
+      .canvas__layer-title {
+        margin: 0 0 var(--space-6);
+        font-size: 2rem;
+        font-weight: var(--weight-bold);
+      }
+
+      .canvas__layer-title span,
+      .canvas__layer-empty {
+        color: var(--color-ink-faint);
+        font-weight: var(--weight-regular);
+      }
+
+      .canvas__layer-empty {
+        max-inline-size: 20rem;
+        font-size: 1.25rem;
+      }
+
+      .canvas__frames {
+        display: grid;
+        grid-template-columns: repeat(var(--canvas-columns, 1), max-content);
+        gap: 3rem;
+        align-items: start;
+      }
+
+      .canvas__layer:nth-child(3) .canvas__frames {
+        --canvas-columns: 5;
+      }
+
+      .canvas__layer:nth-child(4) .canvas__frames {
+        --canvas-columns: 2;
+      }
+
+      .canvas__frame {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .canvas__frame[hidden] {
+        display: none;
+      }
+
+      .canvas__frame-head {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-3);
+      }
+
+      .canvas__frame-head h3 {
+        margin: 0;
+        font-size: 1.125rem;
+      }
+
+      .canvas__frame-head p {
+        margin: 0;
+        color: var(--color-ink-faint);
+      }
+
+      .canvas__frame-head a {
+        margin-inline-start: auto;
+        color: var(--color-ink-muted);
+      }
+
+      .canvas__problems {
+        max-inline-size: 390px;
+        margin: 0;
+        padding: var(--space-2) var(--space-3) var(--space-2) var(--space-6);
+        border-radius: var(--radius-small);
+        background: #fdecea;
+        color: #8e1b10;
+      }
+
+      .canvas__frame iframe {
+        display: block;
+        border: 0;
+        border-radius: var(--radius-medium);
+        background: var(--color-paper);
+        box-shadow: 0 0.25rem 1.5rem rgb(0 0 0 / 0.12);
+      }
+
+      .canvas__frame[data-active] iframe {
+        outline: 3px solid var(--color-ink);
+        outline-offset: 4px;
+      }
+    </style>
+  </body>
+</html>

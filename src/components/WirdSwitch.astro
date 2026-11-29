@@ -1,8 +1,23 @@
-<div class="wird-switch" role="group" aria-label="صيغة الصباح أو المساء" data-wird-switch>
-  <a class="wird-switch__option" href="?w=s" data-wird-form="s" data-hover="fill">
+---
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
+
+const option = [
+  'wird-switch__option',
+  ...surfaceClassOf({ kind: 'segment' }),
+  ...textClassOf({ variant: 'control' }),
+];
+---
+
+<div
+  class:list={['wird-switch', ...surfaceClassOf({ kind: 'track' })]}
+  role="group"
+  aria-label="صيغة الصباح أو المساء"
+  data-wird-switch
+>
+  <a class:list={option} href="?w=s" data-wird-form="s" data-hover="fill">
     الصباح
   </a>
-  <a class="wird-switch__option" href="?w=m" data-wird-form="m" data-hover="fill">
+  <a class:list={option} href="?w=m" data-wird-form="m" data-hover="fill">
     المساء
   </a>
 </div>

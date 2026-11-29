@@ -49,13 +49,6 @@
   gap: var(--space-2);
   min-height: var(--size-touch);
   margin-block: var(--space-2);
-  color: var(--tone-text);
-  background: var(--tone-wash);
-  border-radius: var(--radius-large);
-  font-family: var(--font-ui);
-  font-size: var(--text-note);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-snug);
   list-style: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;

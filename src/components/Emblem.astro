@@ -4,14 +4,14 @@ import { EMBLEMS, type EmblemName } from '../lib/emblems';
 interface Props {
   name: EmblemName;
   motion?: 'live' | 'still' | undefined;
-  class?: string | undefined;
+  place?: string | undefined;
 }
 
-const { name, motion = 'live', class: className } = Astro.props;
+const { name, motion = 'live', place } = Astro.props;
 ---
 
 <svg
-  class:list={['emblem', className]}
+  class:list={['emblem', place]}
   viewBox="0 0 240 240"
   aria-hidden="true"
   data-live={motion === 'live' ? '' : undefined}

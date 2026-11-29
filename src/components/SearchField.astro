@@ -1,13 +1,14 @@
 ---
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 ---
 
-<div class="search-field search-field--bar">
-  <label class="search-field__box">
+<div class:list={['search-field', 'search-field--bar', ...surfaceClassOf({ kind: 'masthead' })]}>
+  <label class:list={['search-field__box', ...surfaceClassOf({ kind: 'field' })]}>
     <Icon name="search" />
     <input
-      class="search-field__input"
+      class:list={['search-field__input', ...textClassOf({ variant: 'input' })]}
       type="search"
       placeholder="ابحث في الأذكار"
       aria-label="ابحث في الأذكار"
@@ -17,14 +18,22 @@ import Icon from './Icon.astro';
       enterkeyhint="search"
       data-search-input
     />
-    <Button variant="icon" class="search-field__clear" aria-label="مسح" hidden data-search-clear>
+    <Button variant="icon" place="search-field__clear" aria-label="مسح" hidden data-search-clear>
       <Icon name="erase" />
     </Button>
-    <kbd class="search-field__key" aria-hidden="true">
+    <kbd
+      class:list={['search-field__key', ...textClassOf({ variant: 'fine', ink: 'faint' })]}
+      aria-hidden="true"
+    >
       Esc
     </kbd>
   </label>
-  <Button variant="text" class="search-field__close" data-search-close>
+  <Button
+    variant="text"
+    text={{ variant: 'body', ink: 'current' }}
+    place="search-field__close"
+    data-search-close
+  >
     إلغاء
   </Button>
 </div>

@@ -1,0 +1,404 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Option } from 'effect';
+import { SITE } from '../lib/site';
+import type { Library } from './library';
+import { tokensOf, type Token, type TokenGroup } from './tokens';
+
+interface Props {
+  library: Library;
+}
+
+const { library } = Astro.props;
+const tokens = tokensOf(readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8'));
+const GROUPS: ReadonlyArray<TokenGroup> = [
+  'color',
+  'tone',
+  'font',
+  'weight',
+  'text',
+  'leading',
+  'space',
+  'size',
+  'radius',
+  'border',
+  'ring',
+  'stroke',
+  'underline',
+  'opacity',
+  'shadow',
+  'layer',
+  'motion',
+];
+const inGroup = (group: TokenGroup): ReadonlyArray<Token> =>
+  tokens.filter((token) => token.group === group);
+const PAIRS: ReadonlyArray<readonly [fg: string, bg: string]> = [
+  ['ink', 'paper'],
+  ['ink-muted', 'paper'],
+  ['ink-faint', 'paper'],
+  ['ink', 'panel'],
+  ['ink-muted', 'panel'],
+  ['ink-faint', 'panel'],
+];
+const MIXES = ['tone-fill', 'tone-select', 'tone-wash', 'tone-flash'];
+const sample = SITE.tagline;
+---
+
+<div class="canvas-tokens" dir="ltr">
+  <p class="canvas-tokens__lead">{tokens.length} tokens from src/styles/tokens.css</p>
+  {GROUPS.map((group) => (
+    <section class="canvas-tokens__group">
+      <h2 class="canvas-tokens__title">
+        {group} <span>{inGroup(group).length}</span>
+      </h2>
+      <div class:list={['canvas-tokens__list', `canvas-tokens__list--${group}`]}>
+        {inGroup(group).map((token) => (
+          <figure class="canvas-tokens__token">
+            {group === 'color' && (
+              <div class="canvas-tokens__swatch" style={`background: var(--${token.name})`} />
+            )}
+            {(group === 'font' || group === 'weight') && (
+              <p
+                class="canvas-tokens__type"
+                dir="rtl"
+                style={
+                  group === 'font'
+                    ? `font-family: var(--${token.name})`
+                    : `font-weight: var(--${token.name})`
+                }
+              >
+                {sample}
+              </p>
+            )}
+            {group === 'text' && (
+              <p class="canvas-tokens__type" dir="rtl" style={`font-size: var(--${token.name})`}>
+                {sample}
+              </p>
+            )}
+            {group === 'leading' && (
+              <p
+                class="canvas-tokens__type canvas-tokens__type--leading"
+                dir="rtl"
+                style={`line-height: var(--${token.name})`}
+              >
+                {sample} {sample} {sample}
+              </p>
+            )}
+            {(group === 'space' || group === 'size') && (
+              <div class="canvas-tokens__bar" style={`inline-size: var(--${token.name})`} />
+            )}
+            {group === 'radius' && (
+              <div class="canvas-tokens__box" style={`border-radius: var(--${token.name})`} />
+            )}
+            {group === 'shadow' && (
+              <div class="canvas-tokens__box" style={`box-shadow: var(--${token.name})`} />
+            )}
+            {group === 'opacity' && (
+              <div class="canvas-tokens__swatch" style={`opacity: var(--${token.name})`} />
+            )}
+            {(group === 'border' || group === 'stroke') && (
+              <div
+                class="canvas-tokens__line"
+                style={`border-block-end-width: var(--${token.name})`}
+              />
+            )}
+            {group === 'motion' && (
+              <button
+                type="button"
+                class="canvas-tokens__motion"
+                data-motion
+                style={
+                  token.name.startsWith('duration')
+                    ? `--motion-time: var(--${token.name}); --motion-ease: var(--ease-out)`
+                    : `--motion-time: var(--duration-enter); --motion-ease: var(--${token.name})`
+                }
+              >
+                <span />
+              </button>
+            )}
+            <figcaption>
+              <code>--{token.name}</code>
+              <span class="canvas-tokens__value">{token.light}</span>
+              {Option.isSome(token.dark) && (
+                <span class="canvas-tokens__value">dark: {token.dark.value}</span>
+              )}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      {group === 'color' && (
+        <div class="canvas-tokens__pairs">
+          {PAIRS.map(([fg, bg]) => (
+            <p
+              class="canvas-tokens__pair"
+              style={`color: var(--color-${fg}); background: var(--color-${bg})`}
+              data-contrast
+            >
+              <span dir="rtl">{sample}</span>
+              <code>
+                {fg} on {bg}
+              </code>
+              <b data-ratio />
+            </p>
+          ))}
+        </div>
+      )}
+      {group === 'tone' && (
+        <div class="canvas-tokens__tones">
+          {library.tiles.map((tile) => (
+            <div class="tone canvas-tokens__tone" style={`--tone: ${tile.color}`}>
+              <p
+                class="canvas-tokens__pair"
+                style="color: var(--color-eggshell); background: var(--tone-fill)"
+                data-contrast
+              >
+                <span dir="rtl">{tile.heading}</span>
+                <code>{tile.id}</code>
+                <b data-ratio />
+              </p>
+              <p
+                class="canvas-tokens__pair"
+                style="color: var(--tone-text); background: var(--color-panel)"
+                data-contrast
+              >
+                <span dir="rtl">{tile.note}</span>
+                <code>tone-text on panel</code>
+                <b data-ratio />
+              </p>
+              <div class="canvas-tokens__mixes">
+                {MIXES.map((mix) => (
+                  <div class="canvas-tokens__mix" style={`background: var(--${mix})`} title={mix}>
+                    <code>{mix.slice(5)}</code>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  ))}
+</div>
+
+<script>
+  const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+
+  const rgbOf = (color: string): readonly [number, number, number] => {
+    if (probe === null) return [0, 0, 0];
+    probe.clearRect(0, 0, 1, 1);
+    probe.fillStyle = color;
+    probe.fillRect(0, 0, 1, 1);
+    const [red = 0, green = 0, blue = 0] = probe.getImageData(0, 0, 1, 1).data;
+    return [red, green, blue];
+  };
+
+  const luminanceOf = (color: string): number => {
+    const [red, green, blue] = rgbOf(color).map((channel) => {
+      const value = channel / 255;
+      return value <= 0.039_28 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0);
+  };
+
+  for (const pair of document.querySelectorAll<HTMLElement>('[data-contrast]')) {
+    const style = getComputedStyle(pair);
+    const [light, dark] = [luminanceOf(style.color), luminanceOf(style.backgroundColor)].toSorted(
+      (one, other) => other - one
+    );
+    const ratio = ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+    const label = pair.querySelector('[data-ratio]');
+    if (label !== null) {
+      label.textContent = `${ratio.toFixed(2)}:1`;
+      label.toggleAttribute('data-low', ratio < 4.5);
+    }
+  }
+
+  for (const button of document.querySelectorAll<HTMLElement>('[data-motion]')) {
+    button.addEventListener('click', () => {
+      button.toggleAttribute('data-moved');
+    });
+  }
+</script>
+
+<style is:global>
+  .canvas-tokens {
+    font-family: var(--font-ui);
+    color: var(--color-ink);
+  }
+
+  .canvas-tokens__lead,
+  .canvas-tokens code,
+  .canvas-tokens__value {
+    font:
+      500 0.75rem/1.4 ui-monospace,
+      monospace;
+  }
+
+  .canvas-tokens__lead {
+    margin: 0;
+    color: var(--color-ink-faint);
+  }
+
+  .canvas-tokens__group {
+    padding-block: var(--space-6);
+    border-block-end: var(--border-hairline) dashed var(--color-line);
+  }
+
+  .canvas-tokens__title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
+    text-transform: capitalize;
+  }
+
+  .canvas-tokens__title span {
+    color: var(--color-ink-faint);
+    font-weight: var(--weight-regular);
+  }
+
+  .canvas-tokens__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .canvas-tokens__list--text,
+  .canvas-tokens__list--font,
+  .canvas-tokens__list--weight,
+  .canvas-tokens__list--leading,
+  .canvas-tokens__list--space,
+  .canvas-tokens__list--size {
+    grid-template-columns: 1fr;
+  }
+
+  .canvas-tokens__token {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .canvas-tokens figcaption {
+    display: grid;
+    gap: 0.125rem;
+    min-inline-size: 0;
+  }
+
+  .canvas-tokens__value {
+    color: var(--color-ink-faint);
+    overflow-wrap: anywhere;
+  }
+
+  .canvas-tokens__swatch,
+  .canvas-tokens__box {
+    block-size: 3.5rem;
+    border-radius: var(--radius-medium);
+    background: var(--color-ink);
+    outline: var(--border-hairline) solid var(--color-line);
+  }
+
+  .canvas-tokens__box {
+    inline-size: 3.5rem;
+    background: var(--color-panel);
+  }
+
+  .canvas-tokens__type {
+    margin: 0;
+    font-size: var(--text-body);
+  }
+
+  .canvas-tokens__type--leading {
+    max-inline-size: 18rem;
+    outline: var(--border-hairline) dotted var(--color-line);
+  }
+
+  .canvas-tokens__bar {
+    block-size: 0.75rem;
+    max-inline-size: 100%;
+    background: var(--tone-fill);
+    border-radius: var(--radius-small);
+  }
+
+  .canvas-tokens__line {
+    border-block-end: 0 solid var(--color-ink);
+  }
+
+  .canvas-tokens__motion {
+    position: relative;
+    inline-size: 100%;
+    block-size: 2rem;
+    border-radius: var(--radius-full);
+    background: var(--color-panel);
+    cursor: pointer;
+  }
+
+  .canvas-tokens__motion span {
+    position: absolute;
+    inset-block: 0.25rem;
+    inset-inline-start: 0.25rem;
+    inline-size: 1.5rem;
+    border-radius: var(--radius-full);
+    background: var(--tone-fill);
+    transition: inset-inline-start var(--motion-time) var(--motion-ease);
+  }
+
+  .canvas-tokens__motion[data-moved] span {
+    inset-inline-start: calc(100% - 1.75rem);
+  }
+
+  .canvas-tokens__pairs,
+  .canvas-tokens__tones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-3);
+    margin-block-start: var(--space-4);
+  }
+
+  .canvas-tokens__pair {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-medium);
+  }
+
+  .canvas-tokens__pair span {
+    grid-column: 1 / -1;
+    font-size: var(--text-body);
+  }
+
+  .canvas-tokens__pair b {
+    font:
+      700 0.75rem/1.4 ui-monospace,
+      monospace;
+  }
+
+  .canvas-tokens__pair b[data-low] {
+    color: #c0392b;
+    background: #fff;
+    padding-inline: 0.25rem;
+    border-radius: var(--radius-small);
+  }
+
+  .canvas-tokens__tone {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .canvas-tokens__mixes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-1);
+  }
+
+  .canvas-tokens__mix {
+    display: grid;
+    place-items: end start;
+    block-size: 2.5rem;
+    padding: var(--space-1);
+    border-radius: var(--radius-small);
+    color: var(--color-ink);
+  }
+</style>

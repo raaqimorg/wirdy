@@ -1,4 +1,5 @@
 ---
+import { controlOf, surfaceClassOf, textClassOf } from '../lib/primitives';
 import Button from './Button.astro';
 import Emblem from './Emblem.astro';
 import Icon from './Icon.astro';
@@ -15,14 +16,14 @@ const groups = [tiles.filter(({ id }) => !isGuide(id)), tiles.filter(({ id }) =>
 <div class="section-menu">
   <Button
     variant="icon"
-    class="section-menu__button"
+    place="section-menu__button"
     aria-label="الأقسام"
     data-sheet-open="sections"
   >
     <Icon name="sections" />
   </Button>
   <dialog
-    class="section-menu__panel"
+    class:list={['section-menu__panel', ...surfaceClassOf({ kind: 'menu' })]}
     id="sections"
     aria-label="الأقسام"
     data-sheet
@@ -30,9 +31,12 @@ const groups = [tiles.filter(({ id }) => !isGuide(id)), tiles.filter(({ id }) =>
     autofocus
   >
     <div class="section-menu__head" data-sheet-handle>
-      <span class="section-menu__grabber" aria-hidden="true" />
-      <p class="section-menu__title">الأقسام</p>
-      <Button variant="icon" class="section-menu__close" aria-label="إغلاق" data-sheet-close>
+      <span
+        class:list={['section-menu__grabber', ...surfaceClassOf({ kind: 'handle' })]}
+        aria-hidden="true"
+      />
+      <p class:list={textClassOf({ variant: 'strong' })}>الأقسام</p>
+      <Button variant="icon" place="section-menu__close" aria-label="إغلاق" data-sheet-close>
         <Icon name="close" />
       </Button>
     </div>
@@ -43,17 +47,22 @@ const groups = [tiles.filter(({ id }) => !isGuide(id)), tiles.filter(({ id }) =>
             {group.map(({ id, heading, color, href }) => (
               <li>
                 <a
-                  class="section-menu__link tone"
+                  class:list={[
+                    'section-menu__link',
+                    'tone',
+                    ...controlOf({ feedback: 'fill', ring: 'outside' }).class,
+                    ...textClassOf({ variant: 'row' }),
+                  ]}
                   href={href}
                   style={`--tone: ${color}`}
                   aria-current={href === here ? 'page' : undefined}
                   data-hover="fill"
                 >
-                  <span class="section-menu__tile">
+                  <span class:list={['section-menu__tile', ...surfaceClassOf({ kind: 'tile' })]}>
                     <Emblem name={id} motion="still" />
                   </span>
                   <span class="section-menu__label">{heading}</span>
-                  {href === here && <Icon name="check" class="section-menu__check" />}
+                  {href === here && <Icon name="check" place="section-menu__check" ink="tone" />}
                 </a>
               </li>
             ))}

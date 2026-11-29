@@ -4,15 +4,15 @@ import { PALETTE } from '../lib/palette';
 
 interface Props {
   inks?: 'own' | 'stage' | 'plain' | undefined;
-  class?: string | undefined;
+  place?: string | undefined;
 }
 
-const { inks = 'own', class: className } = Astro.props;
+const { inks = 'own', place } = Astro.props;
 const PETAL_INK = { own: PALETTE.petal, stage: PALETTE.eggshell, plain: 'currentColor' };
 const own = inks === 'own';
 ---
 
-<svg class:list={['mark', className]} viewBox="0 0 64 64" aria-hidden="true">
+<svg class:list={['mark', place]} viewBox="0 0 64 64" aria-hidden="true">
   {PETALS.map(({ cx, cy }) => (
     <circle cx={cx} cy={cy} r="6.4" fill={PETAL_INK[inks]} />
   ))}

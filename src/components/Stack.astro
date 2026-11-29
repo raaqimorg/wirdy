@@ -1,0 +1,11 @@
+---
+import { stackClassOf, type StackProps } from '../lib/primitives';
+
+type Props = StackProps;
+
+const { as: Tag = 'div', ...style } = Astro.props;
+---
+
+<Tag class:list={stackClassOf(style)}>
+  <slot />
+</Tag>

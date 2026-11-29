@@ -6,8 +6,6 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
-  color: var(--color-ink);
-  background: var(--color-paper);
   border: 0;
 }
 
@@ -37,18 +35,9 @@
     height: fit-content;
     max-height: 70dvh;
     margin-inline: auto;
-    border-radius: var(--radius-xlarge);
-    box-shadow: var(--shadow-menu);
   }
 
   .search-sheet--stage {
     --search-field-ink: var(--color-ink);
-  }
-}
-
-@media (forced-colors: active) {
-  .search-sheet {
-    outline: var(--border-hairline) solid canvastext;
-    outline-offset: calc(var(--border-hairline) * -1);
   }
 }

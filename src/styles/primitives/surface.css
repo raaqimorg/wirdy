@@ -1,0 +1,125 @@
+.surface--inverse {
+  background: var(--color-ink);
+  border-radius: var(--radius-medium);
+}
+
+.surface--panel {
+  background: var(--color-panel);
+  border-radius: var(--radius-large);
+}
+
+.surface--track {
+  background: var(--color-track);
+  border-radius: var(--radius-large);
+}
+
+.surface--segment {
+  border-radius: calc(var(--radius-large) - var(--space-track));
+}
+
+.surface--fill {
+  background: var(--tone-fill);
+}
+
+.surface--band {
+  background: var(--color-panel);
+}
+
+.surface--masthead {
+  color: var(--search-field-ink, var(--color-ink));
+  background: var(--search-field-bar, var(--color-paper));
+}
+
+.surface--field {
+  color: var(--color-ink-muted);
+  background: var(--color-panel);
+  border-radius: var(--radius-large);
+}
+
+.surface--mark {
+  color: inherit;
+  background: var(--color-mark);
+  border-radius: var(--radius-small);
+}
+
+.surface--mark-line {
+  color: inherit;
+  background: linear-gradient(var(--color-mark), var(--color-mark)) center / 100% 1.25em no-repeat;
+}
+
+.surface--menu {
+  color: var(--color-ink);
+  background: var(--color-panel);
+  border-start-start-radius: var(--radius-xlarge);
+  border-start-end-radius: var(--radius-xlarge);
+  box-shadow: var(--shadow-menu);
+}
+
+.surface--handle {
+  background: var(--color-line);
+  border-radius: var(--radius-full);
+}
+
+.surface--swatch {
+  border-radius: var(--radius-small);
+}
+
+.surface--swatch-day {
+  background: var(--color-panel-day);
+  border-radius: var(--radius-small);
+}
+
+.surface--swatch-night {
+  background: var(--color-panel-night);
+  border-radius: var(--radius-small);
+}
+
+@media (min-width: 40rem) {
+  .surface--menu {
+    border-radius: var(--radius-xlarge);
+  }
+}
+
+.surface--paper {
+  background: var(--color-paper);
+}
+
+.surface--stage {
+  color: var(--color-eggshell);
+  background: var(--tone-fill);
+}
+
+.surface--tile {
+  background: var(--tone-fill);
+  border-radius: var(--radius-medium);
+}
+
+.surface--wash {
+  color: var(--tone-text);
+  background: var(--tone-wash);
+  border-radius: var(--radius-large);
+}
+
+.surface--overlay {
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+@media (min-width: 64rem) {
+  .surface--masthead,
+  .surface--field {
+    background: none;
+  }
+
+  .surface--overlay {
+    border-radius: var(--radius-xlarge);
+    box-shadow: var(--shadow-menu);
+  }
+}
+
+@media (forced-colors: active) {
+  .surface--overlay {
+    outline: var(--border-hairline) solid canvastext;
+    outline-offset: calc(var(--border-hairline) * -1);
+  }
+}

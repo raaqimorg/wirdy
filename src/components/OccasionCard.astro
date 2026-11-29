@@ -1,4 +1,5 @@
 ---
+import { controlOf, surfaceClassOf, textClassOf } from '../lib/primitives';
 import Emblem from './Emblem.astro';
 import type { Tile } from '../lib/collection';
 
@@ -13,18 +14,29 @@ const { id, heading, color, note, href } = tile;
 ---
 
 <a
-  class={`occasion-card occasion-card--${variant} tone`}
+  class:list={[
+    'occasion-card',
+    `occasion-card--${variant}`,
+    'tone',
+    ...controlOf({ feedback: 'self', ring: 'outside' }).class,
+  ]}
   href={href}
   style={`--tone: ${color}`}
   data-hover="self"
 >
-  <span class="occasion-card__face">
-    <span class="occasion-card__stage">
-      <Emblem name={id} motion={motion} class="occasion-card__emblem" />
+  <span class:list={['occasion-card__face', ...surfaceClassOf({ kind: 'panel' })]}>
+    <span class:list={['occasion-card__stage', ...surfaceClassOf({ kind: 'fill' })]}>
+      <Emblem name={id} motion={motion} place="occasion-card__emblem" />
     </span>
     <span class="occasion-card__body">
-      <span class="occasion-card__title">{heading}</span>
-      <span class="occasion-card__note">{note}</span>
+      <span
+        class:list={[
+          ...textClassOf({ variant: variant === 'compact' ? 'title-compact' : 'title' }),
+        ]}
+      >
+        {heading}
+      </span>
+      <span class:list={textClassOf({ variant: 'caption' })}>{note}</span>
     </span>
   </span>
 </a>

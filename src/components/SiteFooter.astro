@@ -1,11 +1,14 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import { textClassOf } from '../lib/primitives';
 import { SITE } from '../lib/site';
 ---
 
 <footer class="site-footer">
-  <p class="site-footer__line">صدقة جارية عن شروق</p>
-  <p class="site-footer__tools">
+  <p class:list={['site-footer__line', ...textClassOf({ variant: 'note', ink: 'muted' })]}>
+    صدقة جارية عن شروق
+  </p>
+  <p class:list={['site-footer__tools', ...textClassOf({ variant: 'fine', ink: 'muted' })]}>
     <ThemeToggle />
     <span aria-hidden="true">·</span>
     <a class="site-footer__link" href={SITE.repo} rel="noopener" data-hover="line">

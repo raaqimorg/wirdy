@@ -1,5 +1,6 @@
 ---
 import Search from './Search.astro';
+import { surfaceClassOf } from '../lib/primitives';
 import { SEARCH_INDEX } from '../lib/search';
 
 interface Props {
@@ -10,7 +11,11 @@ const { stage = false } = Astro.props;
 ---
 
 <dialog
-  class:list={['search-sheet', stage && 'search-sheet--stage']}
+  class:list={[
+    'search-sheet',
+    stage && 'search-sheet--stage',
+    ...surfaceClassOf({ kind: 'overlay' }),
+  ]}
   aria-label="البحث"
   data-search-sheet
   data-search-index={SEARCH_INDEX}
