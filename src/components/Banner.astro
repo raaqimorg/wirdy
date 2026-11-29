@@ -4,30 +4,42 @@ import Emblem from './Emblem.astro';
 import Icon from './Icon.astro';
 import type { EmblemName } from '../lib/emblems';
 
-interface Props {
-  title: string;
-  evening?: string | undefined;
-  lede?: string | undefined;
-  kicker?: string | undefined;
-  eveningKicker?: string | undefined;
-  up?: { href: string; label: string } | undefined;
-  emblem?: EmblemName | undefined;
-  turns?: boolean | undefined;
-}
+type Top =
+  | { place: 'section'; forms: 'one'; kicker: string }
+  | { place: 'section'; forms: 'two'; kicker: string; eveningKicker: string }
+  | {
+      place: 'entry';
+      forms: 'one';
+      up: { href: string; label: string };
+      lede?: string | undefined;
+    }
+  | {
+      place: 'entry';
+      forms: 'two';
+      up: { href: string; label: string };
+      lede?: string | undefined;
+      evening?: string | undefined;
+    };
 
-const { title, evening, lede, kicker, eveningKicker, up, emblem, turns = false } = Astro.props;
+type Props = Top & {
+  title: string;
+  emblem: EmblemName;
+};
+
+const props = Astro.props;
+const { title, emblem, forms } = props;
+const turns = forms === 'two';
+const up = props.place === 'entry' ? props.up : undefined;
+const lede = props.place === 'entry' ? props.lede : undefined;
+const evening = props.place === 'entry' && props.forms === 'two' ? props.evening : undefined;
+const kicker = props.place === 'section' ? props.kicker : undefined;
+const eveningKicker =
+  props.place === 'section' && props.forms === 'two' ? props.eveningKicker : undefined;
 const long = title.length > 24;
 const kickerClass = ['banner__kicker', ...textClassOf({ variant: 'control', ink: 'current' })];
 ---
 
-<header
-  class:list={[
-    'banner',
-    emblem && 'banner--stage',
-    turns && 'banner--turns',
-    ...(emblem === undefined ? [] : surfaceClassOf({ kind: 'stage' })),
-  ]}
->
+<header class:list={['banner', turns && 'banner--turns', ...surfaceClassOf({ kind: 'stage' })]}>
   <div class="banner__inner container">
     <div class="banner__words">
       {up ? (
@@ -70,10 +82,8 @@ const kickerClass = ['banner__kicker', ...textClassOf({ variant: 'control', ink:
         </p>
       )}
     </div>
-    {emblem && (
-      <div class="banner__graphic">
-        <Emblem name={emblem} />
-      </div>
-    )}
+    <div class="banner__graphic">
+      <Emblem name={emblem} motion="live" />
+    </div>
   </div>
 </header>

@@ -13,22 +13,30 @@ interface Props {
   data: Hadith;
   body: string;
   slug: string;
-  single?: boolean | undefined;
+  place: 'list' | 'page';
 }
 
-const { guide, data, body, slug, single = false } = Astro.props;
+const { guide, data, body, slug, place } = Astro.props;
+const single = place === 'page';
+const shape =
+  place === 'page'
+    ? { place }
+    : {
+        place,
+        heading: 'h3' as const,
+        name: isOpening(data.title, body) ? undefined : data.title,
+      };
 const copy = hadithCopyOf(data, body);
 const path = hadithPath(guide, slug);
 ---
 
 <Entry
+  {...shape}
   takhrij={data.takhrij}
   id={slug}
   title={data.title}
-  name={isOpening(data.title, body) ? undefined : data.title}
-  heading={single ? undefined : 'h3'}
   rawi={`عن ${data.rawi}`}
-  single={single}
+  text="plain"
 >
   <p>{body.trim()}</p>
   {!single && (

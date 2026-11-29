@@ -27,7 +27,6 @@ export type Board<S extends Schema.Top, L> = {
   readonly content: (library: L) => ReadonlyArray<Content<S['Type']>>;
   readonly interactions?: ReadonlyArray<Interaction>;
   readonly runtime?: ReadonlyArray<RuntimeState>;
-  readonly legacy?: true;
 };
 
 export type Cell<P> = {
@@ -68,12 +67,16 @@ const without =
   (props: Props): Props =>
     Object.fromEntries(Object.entries(props).filter(([name]) => name !== key));
 
-const isElementField = (type: SchemaAST.AST): boolean =>
-  type.context?.annotations?.['element'] === true || type.annotations?.['element'] === true;
+const FIXED = ['element', 'content'];
+
+const isFixedField = (type: SchemaAST.AST): boolean =>
+  FIXED.some(
+    (key) => type.context?.annotations?.[key] === true || type.annotations?.[key] === true
+  );
 
 const axisOf = ({ name, type }: SchemaAST.PropertySignature): Option.Option<Axis> => {
   const key = String(name);
-  if (RESTYLING.has(key) || isElementField(type)) return Option.none();
+  if (RESTYLING.has(key) || isFixedField(type)) return Option.none();
   const absent: ReadonlyArray<Choice> = SchemaAST.isOptional(type)
     ? [{ label: `no ${key}`, apply: without(key) }]
     : [];
