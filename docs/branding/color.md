@@ -39,27 +39,27 @@ No section color is typed by hand. `src/lib/tone.ts` computes each in OKLCH from
 
 The rule gives these now. A new section changes them all.
 
-| Section         | Heading        | Color     | Hue  |
-| --------------- | -------------- | --------- | ---- |
-| `sabah-masaa`   | الصباح والمساء | `#91593c` | 47°  |
-| `masjid`        | الأذان والمسجد  | `#0f6371` | 213° |
-| `fi-al-salah`   | أثناء الصلاة    | `#6a4a73` | 319° |
-| `salah`         | بعد الصلاة      | `#754e26` | 65°  |
-| `nawm`          | عند النوم      | `#297291` | 231° |
-| `istiqaz`       | عند الاستيقاظ   | `#88557b` | 336° |
-| `mutlaq`        | كل وقت         | `#3e633b` | 142° |
-| `jawami-al-dua` | جوامع الدعاء   | `#335b81` | 248° |
-| `mawasim`       | المواسم والحج  | `#79455b` | 354° |
-| `taam`          | الطعام والشراب | `#367858` | 160° |
-| `bayt`          | البيت والأهل    | `#51679b` | 266° |
-| `safar`         | الخروج والسفر  | `#93535c` | 12°  |
-| `nas`           | الناس والمجالس | `#196658` | 178° |
-| `hamm`          | الهم والغضب    | `#525281` | 283° |
-| `marad`         | المرض والرقية  | `#7d473f` | 29°  |
-| `janaiz`        | الموت والجنائز | `#0d7878` | 195° |
-| `matar`         | المطر والريح   | `#715d93` | 301° |
-| `jumuah`        | سنن الجمعة     | `#575d28` | 115° |
-| `tibb`          | الطب النبوي    | `#836328` | 80°  |
+| Section                 | Heading        | Color     | Hue  |
+| ----------------------- | -------------- | --------- | ---- |
+| `al-sabah-wa-al-masa`   | الصباح والمساء | `#91593c` | 47°  |
+| `al-adhan-wa-al-masjid` | الأذان والمسجد  | `#0f6371` | 213° |
+| `athna-al-salah`        | أثناء الصلاة    | `#6a4a73` | 319° |
+| `bad-al-salah`          | بعد الصلاة      | `#754e26` | 65°  |
+| `ind-al-nawm`           | عند النوم      | `#297291` | 231° |
+| `ind-al-istiqaz`        | عند الاستيقاظ   | `#88557b` | 336° |
+| `kull-waqt`             | كل وقت         | `#3e633b` | 142° |
+| `jawami-al-dua`         | جوامع الدعاء   | `#335b81` | 248° |
+| `al-mawasim-wa-al-hajj` | المواسم والحج  | `#79455b` | 354° |
+| `al-taam-wa-al-sharab`  | الطعام والشراب | `#367858` | 160° |
+| `al-bayt-wa-al-ahl`     | البيت والأهل    | `#51679b` | 266° |
+| `al-khuruj-wa-al-safar` | الخروج والسفر  | `#93535c` | 12°  |
+| `al-nas-wa-al-majalis`  | الناس والمجالس | `#196658` | 178° |
+| `al-hamm-wa-al-ghadab`  | الهم والغضب    | `#525281` | 283° |
+| `al-marad-wa-al-ruqyah` | المرض والرقية  | `#7d473f` | 29°  |
+| `al-mawt-wa-al-janaiz`  | الموت والجنائز | `#0d7878` | 195° |
+| `al-matar-wa-al-rih`    | المطر والريح   | `#715d93` | 301° |
+| `sunan-al-jumuah`       | سنن الجمعة     | `#575d28` | 115° |
+| `al-tibb-al-nabawi`     | الطب النبوي    | `#836328` | 80°  |
 
 The two guides sit in the band the arc skips, so they move no occasion. «الطب النبوي» takes the depth after the last hue on the arc, at the petals' hue (80°), so it sits beside the mark. «سنن الجمعة» takes the deep lightness at 115°, the moss green farthest from every other tone (0.063 in OKLab).
 

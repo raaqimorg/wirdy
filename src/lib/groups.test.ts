@@ -1,21 +1,15 @@
 import { Effect, Option } from 'effect';
 import { describe, expect, it } from 'vitest';
-import {
-  formsOf as formsEffect,
-  groupId as groupEffect,
-  runsByGroup as runsOption,
-} from './groups';
+import { formsOf as formsEffect, groupId, runsByGroup as runsOption, type Group } from './groups';
 
 const runsByGroup = (entries: Parameters<typeof runsOption<Entry>>[0]) =>
   runsOption(entries).map(({ group, items }) => ({ group: Option.getOrUndefined(group), items }));
 const formsOf = <T extends { readonly data: { readonly form?: 1 | 2 | 3 | 4 } }>(
   entries: ReadonlyArray<T>
 ) => Effect.runSync(formsEffect(entries));
-const groupId = (group: string) => Effect.runSync(groupEffect(group));
+type Entry = { readonly id: string; readonly data: { readonly group?: Group } };
 
-type Entry = { readonly id: string; readonly data: { readonly group?: string } };
-
-const entry = (id: string, group?: string): Entry => ({
+const entry = (id: string, group?: Group): Entry => ({
   id,
   data: group === undefined ? {} : { group },
 });
@@ -29,16 +23,16 @@ describe('runsByGroup', () => {
   it('starts a new run each time the group changes', () => {
     const runs = runsByGroup([
       entry('a'),
-      entry('b', 'التسبيح'),
-      entry('c', 'التسبيح'),
+      entry('b', 'التهليل والتسبيح'),
+      entry('c', 'التهليل والتسبيح'),
       entry('d'),
-      entry('e', 'الطعام'),
+      entry('e', 'الطعام والشراب'),
     ]);
     expect(runs.map((run) => [run.group, run.items.map((item) => item.id)])).toEqual([
       [undefined, ['a']],
-      ['التسبيح', ['b', 'c']],
+      ['التهليل والتسبيح', ['b', 'c']],
       [undefined, ['d']],
-      ['الطعام', ['e']],
+      ['الطعام والشراب', ['e']],
     ]);
   });
 
@@ -64,9 +58,5 @@ describe('formsOf', () => {
 describe('groupId', () => {
   it('gives a group its Latin slug', () => {
     expect(groupId('الحفظ')).toBe('al-hifz');
-  });
-
-  it('throws on a group that has no slug', () => {
-    expect(() => groupId('بقية الأقسام')).toThrow('بقية الأقسام');
   });
 });

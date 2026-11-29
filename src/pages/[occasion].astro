@@ -18,7 +18,7 @@ import { occasionPostersOf } from '../lib/poster';
 
 export function getStaticPaths() {
   return OCCASIONS.map((occasion) => ({
-    params: { occasion: occasion.path.replaceAll('/', '') },
+    params: { occasion: occasion.id },
     props: { occasion },
   }));
 }

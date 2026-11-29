@@ -2,7 +2,8 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { Result, Schema } from 'effect';
-import { dhikrSchema, hadithSchema, STRICT } from './lib/schema';
+import type { Guide } from './lib/site';
+import { dhikrFrontmatter, hadithFrontmatter, STRICT } from './lib/schema';
 
 const fromEffect = <A>(schema: Schema.Decoder<A>) => {
   const decode = Schema.decodeUnknownResult(schema, STRICT);
@@ -15,14 +16,18 @@ const fromEffect = <A>(schema: Schema.Decoder<A>) => {
 };
 
 const adhkar = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/adhkar' }),
-  schema: fromEffect(dhikrSchema),
+  loader: glob({ pattern: '**/*.md', base: './content/adhkar' }),
+  schema: fromEffect(dhikrFrontmatter),
 });
 
-const guide = (folder: string) =>
+const guide = (folder: Guide) =>
   defineCollection({
-    loader: glob({ pattern: '**/*.md', base: `./src/content/${folder}` }),
-    schema: fromEffect(hadithSchema),
+    loader: glob({ pattern: '**/*.md', base: `./content/${folder}` }),
+    schema: fromEffect(hadithFrontmatter),
   });
 
-export const collections = { adhkar, jumuah: guide('jumuah'), tibb: guide('tibb') };
+export const collections = {
+  adhkar,
+  'sunan-al-jumuah': guide('sunan-al-jumuah'),
+  'al-tibb-al-nabawi': guide('al-tibb-al-nabawi'),
+};

@@ -8,7 +8,7 @@ const BODY = 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
 const dhikr: Dhikr = {
   title: 'سبحان الله وبحمده',
   headline: 'سبحان الله وبحمده',
-  occasion: 'sabah-masaa',
+  occasion: 'al-sabah-wa-al-masa',
   order: 16,
   count: 100,
   mode: 'both',
@@ -51,7 +51,7 @@ describe('fingerprintOf', () => {
   it('expires the moment when when, mode, context, or occasion changes', () => {
     expect(changed({ ...dhikr, when: 'بعد الفجر' })).toEqual(['moment']);
     expect(changed({ ...dhikr, mode: 'sabah' })).toEqual(['moment']);
-    expect(changed({ ...dhikr, occasion: 'nawm' })).toEqual(['moment']);
+    expect(changed({ ...dhikr, occasion: 'ind-al-nawm' })).toEqual(['moment']);
     expect(changed(Object.assign({}, dhikr, { context: 'عند النوم' }))).toEqual(['moment']);
   });
 
@@ -68,7 +68,7 @@ describe('fingerprintOf', () => {
       ...dhikr,
       order: 2,
       title: 'اسم',
-      group: 'باب',
+      group: 'التهليل والتسبيح',
       form: 1,
       ayat: 'first',
       note: 'قول',
@@ -99,7 +99,7 @@ describe('wholeFingerprint', () => {
 });
 
 describe('claimsOf', () => {
-  const general: Dhikr = { ...dhikr, occasion: 'mutlaq', count: 1 };
+  const general: Dhikr = { ...dhikr, occasion: 'kull-waqt', count: 1 };
 
   it('is the text and the takhrij for a general dhikr said once', () => {
     expect(claimsOf(general)).toEqual(['text', 'takhrij']);
@@ -111,7 +111,7 @@ describe('claimsOf', () => {
   });
 
   it('adds the moment for an occasion, a cue, or a context', () => {
-    expect(claimsOf({ ...general, occasion: 'nawm' })).toContain('moment');
+    expect(claimsOf({ ...general, occasion: 'ind-al-nawm' })).toContain('moment');
     expect(claimsOf({ ...general, when: 'عند الغضب' })).toContain('moment');
     expect(claimsOf(Object.assign({}, general, { context: 'عند النوم' }))).toContain('moment');
   });

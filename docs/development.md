@@ -31,7 +31,6 @@ The icon, card, poster, drift, and promo scripts need a Chromium browser (Brave,
 | `bun run drift`            | Saves every page state as a baseline, and the census of drift.       |
 | `bun run drift:check`      | Captures the states again and lists what changed.                    |
 | `bun run gallery`          | Serves every image in `public/` on one page, at `localhost:4400`.    |
-| `bun run canvas`           | Serves the design system canvas at `localhost:4401/canvas/`.         |
 | `bun run promo:check <f>`  | Names what in a promo film breaks its rules.                         |
 | `bun run promo:sheet <f>`  | Draws a promo film's contact sheet into `out/sheet.png`.             |
 | `bun run promo:render <f>` | Renders a promo film to `out/<slug>.mp4` (`--draft`: half).          |
@@ -43,8 +42,6 @@ The icon, card, poster, drift, and promo scripts need a Chromium browser (Brave,
 The `verification:*` scripts write a dhikr's proof. The `verifying-a-dhikr` skill (`.claude/skills/verifying-a-dhikr/SKILL.md`) says when to run each.
 
 The `drift` scripts build the site, open every state in `scripts/drift/states.ts` in Chromium and WebKit, at 390, 820, 1180, and 1440 px, in light and dark, and save a screenshot of each into `.drift/` (ignored by git). `.drift/baseline/census.json` lists every computed font size, line height, color, border, spacing, and corner that resolves to no token, with the page, state, viewport, mode, and element. `drift:check` saves into `.drift/current/`, lists the screenshots that changed and the census values that came or went, and marks the changed pixels in `.drift/diff/`. Narrow a run with `--engine`, `--viewport`, `--mode`, or `--only <part of a state name>`, and skip the build with `--no-build`. WebKit is Playwright's build: install it once with `bunx playwright-core install webkit`.
-
-`bun run canvas` starts `astro dev` on port 4401 with `WIRDY_CANVAS=1`, which adds the routes under `/canvas/` ([`design-system.md`](design-system.md#the-canvas)). Astro runs it in the background: stop it with `bunx astro dev stop`. Its pages are the site's real components with the site's real CSS. The site's own pages work on the same port, so a template frame shows a real page.
 
 The `promo:*` scripts make a promo film from `promo/<slug>/` (`<f>` is that folder). The `making-a-promo` skill (`.claude/skills/making-a-promo/SKILL.md`) is the procedure, and its `template/` is the film to start from.
 

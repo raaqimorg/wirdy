@@ -7,7 +7,7 @@ description: Use when the owner asks for a promo, ad, or social video of وِر�
 
 A promo is a short vertical film: 1080 by 1920, 30 fps, H.264 with a silent AAC track, 15 to 30 seconds. Every screen in it is the real site, recorded on an iPhone simulator. The titles, colors, emblems, mark, fonts, and motion are the site's own. No music, no voice, no captions of speech: the titles carry the words.
 
-`docs/proposals/2026-11-27-promo-video/design.md` is the design, and this skill is the procedure. Read `docs/branding/identity.md` before you write a word.
+[`design.md`](design.md) is the design, and this skill is the procedure. Read `docs/branding/identity.md` before you write a word.
 
 ## 1. The one thing
 
@@ -50,7 +50,7 @@ Write `promo/<slug>/film.html`. It holds only the scenes; the scripts add the si
 - An element moves with `data-motion` and `style="--at: 0.4"`, seconds after its scene starts: `enter` (from the right, the way Arabic reads), `grow` (from 60%), `fade`, or `push` (to `--push`, 1.6 to 2, around `--focus`, such as `50% 30%`).
 - `<video class="film__screen" data-clip src="clips/search.mp4" data-start="6.5" muted>` plays a clip from second 6.5 of the film. To push into part of a clip without the phone growing over the title, put `<video class="film__media" data-clip ... data-motion="push">` inside a `<div class="film__screen">`: the frame holds still and the picture grows inside it. `<img class="film__screen" data-still src="clips/home.png">` shows a still. `--screen` sets the width of the phone screen, and the frame draws a black phone body around it.
 - `<svg class="film__emblem" data-emblem="<id>">` draws a section's emblem, and its lit shapes enter as on the site. `<svg class="film__mark" data-mark>` draws the mark (`data-mark="stage"` in cream, on a color).
-- `data-quote` marks a dhikr copied from its file in `src/content/`, letter for letter. Only a quote may pass five words.
+- `data-quote` marks a dhikr copied from its file in `content/`, letter for letter. Only a quote may pass five words.
 - The end card is `film__end`: `film__brand` holding the mark and `<span class="film__name">وِردي</span>`, then `<span class="film__domain">wirdy.site</span>`. The mark and name row is moved 4 px right by `film__brand`, because the tail of «وِردي» reaches left of its box.
 - `<img class="film__card" src="clips/<file>.png" alt="" data-motion="grow">` lays an image the site makes (the file «الصورة» downloads, fetched from the live site) over the phone, centered on the frame.
 - Keep the phone in one place: every scene with a phone has the same title size and line box, so the stack centers the same way. A title set smaller keeps the 88 px line box (`line-height: calc(88px * var(--leading-tight))`). One 88 px title and a 520 px screen fill the safe zone from top to bottom.

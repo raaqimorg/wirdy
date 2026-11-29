@@ -28,7 +28,7 @@ Many readers read Arabic first and English second. The rules follow [ASD-STE100]
 
 - Write the subject as `type: what changed`, lowercase, with no period.
 - The types are `feat`, `fix`, `content`, `docs`, `test`, `refactor`, `chore`, and `ci`.
-- Use `content` for a change under `src/content/` or `verification/`, and name the dhikr and the dorar.net page in the body.
+- Use `content` for a change under `content/` or `verification/`, and name the dhikr and the dorar.net page in the body.
 - One concern per commit.
 - Commit with the address in `wirdy.allowedEmail` ([`CONTRIBUTING.md`](../.github/CONTRIBUTING.md#keeping-your-email-private)). Add no `Co-authored-by:` trailer.
 

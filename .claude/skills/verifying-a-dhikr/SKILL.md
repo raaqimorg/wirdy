@@ -1,6 +1,6 @@
 ---
 name: verifying-a-dhikr
-description: Use when adding, changing, or auditing a dhikr under src/content/adhkar/, or when a Dhikr correction issue arrives. Checks the text, count, time, and ruling against dorar.net in the user's browser.
+description: Use when adding, changing, or auditing a dhikr under content/adhkar/, or when a Dhikr correction issue arrives. Checks the text, count, time, and ruling against dorar.net in the user's browser.
 ---
 
 # Verifying a dhikr

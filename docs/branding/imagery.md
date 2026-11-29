@@ -10,27 +10,27 @@ Each section has one emblem in `src/lib/emblems.ts`. Every emblem is:
 - Dark shapes in black at a low opacity, and one lit shape in full eggshell.
 - Drawn on its section's color. Only the lit shape moves on entry ([`code-conventions.md`](../code-conventions.md#motion)).
 
-| Section         | Emblem                                                                            |
-| --------------- | --------------------------------------------------------------------------------- |
-| `sabah-masaa`   | Two half suns on one line: a dark one sets under it, a lit one rises over it      |
-| `masjid`        | Arches inside arches, with a lit door at the foot                                 |
-| `fi-al-salah`   | A prayer mat from above, with a lit niche at its head                             |
-| `salah`         | 100 beads in rows: 99 in three shades of 33, and the hundredth lit                |
-| `nawm`          | A crescent among stars over a dark hill                                           |
-| `istiqaz`       | A sun rising at the foot, with its rays                                           |
-| `mutlaq`        | One unbroken line that turns inward, with no end                                  |
-| `jawami-al-dua` | A treasury's arched door, a chest inside, and a lit jewel over it: «من الخير كله» |
-| `mawasim`       | Three rings around a lit square, as the طواف goes around the Kaaba                |
-| `taam`          | A bowl with a lit lid over it                                                     |
-| `bayt`          | A house with two windows, and a lit door at its foot                              |
-| `safar`         | A road that climbs and falls, lit at its highest pass                             |
-| `nas`           | Squares turned every way around one lit square that holds still                   |
-| `hamm`          | Darkness inside darkness inside darkness, with a lit point at the heart           |
-| `marad`         | A block with a round gap, and the lit piece that fits it                          |
-| `janaiz`        | Lives of different lengths from one edge, and one lit, ended at its term          |
-| `matar`         | Clouds rising over the horizon, the lit one nearest                               |
-| `jumuah`        | A faceted perfume bottle, its tall glass stopper lit                              |
-| `tibb`          | A honeycomb of hexagons, with the centre cell lit                                 |
+| Section                 | Emblem                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| `al-sabah-wa-al-masa`   | Two half suns on one line: a dark one sets under it, a lit one rises over it      |
+| `al-adhan-wa-al-masjid` | Arches inside arches, with a lit door at the foot                                 |
+| `athna-al-salah`        | A prayer mat from above, with a lit niche at its head                             |
+| `bad-al-salah`          | 100 beads in rows: 99 in three shades of 33, and the hundredth lit                |
+| `ind-al-nawm`           | A crescent among stars over a dark hill                                           |
+| `ind-al-istiqaz`        | A sun rising at the foot, with its rays                                           |
+| `kull-waqt`             | One unbroken line that turns inward, with no end                                  |
+| `jawami-al-dua`         | A treasury's arched door, a chest inside, and a lit jewel over it: «من الخير كله» |
+| `al-mawasim-wa-al-hajj` | Three rings around a lit square, as the طواف goes around the Kaaba                |
+| `al-taam-wa-al-sharab`  | A bowl with a lit lid over it                                                     |
+| `al-bayt-wa-al-ahl`     | A house with two windows, and a lit door at its foot                              |
+| `al-khuruj-wa-al-safar` | A road that climbs and falls, lit at its highest pass                             |
+| `al-nas-wa-al-majalis`  | Squares turned every way around one lit square that holds still                   |
+| `al-hamm-wa-al-ghadab`  | Darkness inside darkness inside darkness, with a lit point at the heart           |
+| `al-marad-wa-al-ruqyah` | A block with a round gap, and the lit piece that fits it                          |
+| `al-mawt-wa-al-janaiz`  | Lives of different lengths from one edge, and one lit, ended at its term          |
+| `al-matar-wa-al-rih`    | Clouds rising over the horizon, the lit one nearest                               |
+| `sunan-al-jumuah`       | A faceted perfume bottle, its tall glass stopper lit                              |
+| `al-tibb-al-nabawi`     | A honeycomb of hexagons, with the centre cell lit                                 |
 
 ## The sharing cards
 

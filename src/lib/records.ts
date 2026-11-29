@@ -8,7 +8,7 @@ import type { Guide } from './site';
 
 export const RECORDS = 'verification';
 export const PENDING = `${RECORDS}/pending.json`;
-const ADHKAR = 'src/content/adhkar';
+const ADHKAR = 'content/adhkar';
 
 const pendingSchema = Schema.Record(Schema.String, Schema.String);
 
@@ -44,7 +44,7 @@ export const readAdhkar = Effect.gen(function* () {
       const { data: frontmatter, content } = matter(
         yield* fs.readFileString(path.join(ADHKAR, file))
       );
-      const data = yield* decodeDhikr(frontmatter);
+      const data = yield* decodeDhikr(file, frontmatter);
       const entry: Entry = {
         id: `${data.occasion}/${slugOf(file.slice(0, -3))}`,
         data,
@@ -59,7 +59,7 @@ export const readHadiths = (guide: Guide) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const folder = `src/content/${guide}`;
+    const folder = `content/${guide}`;
     const files = yield* filesUnder(folder, '.md');
     return yield* Effect.forEach(files, (file) =>
       Effect.gen(function* () {
@@ -68,7 +68,7 @@ export const readHadiths = (guide: Guide) =>
         );
         return {
           slug: slugOf(file.slice(0, -3)),
-          data: yield* decodeHadith(frontmatter),
+          data: yield* decodeHadith(file, frontmatter),
           body: content,
         };
       })

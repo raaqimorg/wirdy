@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import {
   controlOf,
   controlProps,
-  stackClassOf,
   surfaceClassOf,
   surfaceProps,
   textClassOf,
@@ -23,20 +22,6 @@ describe('textClassOf', () => {
       'text--label',
       'text--tone',
     ]);
-  });
-});
-
-describe('stackClassOf', () => {
-  it('names the axis and the gap', () => {
-    expect(stackClassOf({ axis: 'block', gap: 'snug' })).toEqual([
-      'stack',
-      'stack--block',
-      'stack--snug',
-    ]);
-  });
-
-  it('wraps only an inline stack that asks', () => {
-    expect(stackClassOf({ axis: 'inline', gap: 'base', wrap: 'wrap' })).toContain('stack--wrap');
   });
 });
 
