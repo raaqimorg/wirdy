@@ -3,7 +3,7 @@ https://wirdy.site
 
 The code is under the MIT license (see LICENSE).
 
-The Quran text in src/content/adhkar/ (the files with `quran: true`) comes
+The Quran text in content/adhkar/ (the files with `quran: true`) comes
 from the Tanzil Project (https://tanzil.net), and is not under the MIT
 license. It is used under Tanzil's terms, and it must not be changed. Its
 notice follows, as Tanzil asks.

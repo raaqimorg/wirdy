@@ -37,12 +37,7 @@ const HEADINGS: Readonly<Record<string, string>> = {
   sabah: 'الصباح',
   masaa: 'المساء',
   ...Object.fromEntries(OCCASIONS.map(({ id, heading }) => [id, heading])),
-  ...Object.fromEntries(
-    GUIDE_IDS.flatMap((id) => [
-      [id, GUIDES[id].heading],
-      [GUIDES[id].path.replaceAll('/', ''), GUIDES[id].heading],
-    ])
-  ),
+  ...Object.fromEntries(GUIDE_IDS.map((id) => [id, GUIDES[id].heading])),
 };
 
 const isTheme = (word: string): word is ThemeName => word in THEME_TITLES;

@@ -22,7 +22,7 @@ body:
     id: dhikr
     attributes:
       label: Which dhikr
-      description: Its first words, or its file under src/content/adhkar/.
+      description: Its first words, or its file under content/adhkar/.
       placeholder: "اللَّهُمَّ بِكَ أَصْبَحْنَا"
     validations:
       required: true

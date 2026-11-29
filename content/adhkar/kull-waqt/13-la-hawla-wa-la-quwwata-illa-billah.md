@@ -1,0 +1,15 @@
+---
+title: "لا حول ولا قوة إلا بالله"
+headline: "لا حول ولا قوة إلا بالله"
+count: 1
+mode: "both"
+quran: false
+group: "التحميد والتكبير والحوقلة"
+fadl: "كنز من كنوز الجنة"
+takhrij:
+  grader: "البخاري"
+  source: "صحيح البخاري ٦٣٨٤"
+  ruling: "صحيح"
+  url: "https://dorar.net/h/vfqk0U79"
+---
+لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ

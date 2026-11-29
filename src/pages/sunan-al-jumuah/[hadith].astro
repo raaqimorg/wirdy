@@ -5,7 +5,7 @@ import { hadithsOf } from '../../lib/collection';
 import { slugOf } from '../../lib/permalink';
 
 export async function getStaticPaths() {
-  const list = await Effect.runPromise(hadithsOf('jumuah'));
+  const list = await Effect.runPromise(hadithsOf('sunan-al-jumuah'));
   return list.map((entry, index) => ({
     params: { hadith: slugOf(entry.id) },
     props: { entry, previous: list[index - 1], next: list[index + 1] },
@@ -13,4 +13,4 @@ export async function getStaticPaths() {
 }
 ---
 
-<GuideHadithPage guide="jumuah" {...Astro.props} />
+<GuideHadithPage guide="sunan-al-jumuah" {...Astro.props} />

@@ -11,7 +11,7 @@ const copy = (data: Dhikr, body: string) => {
 const base: Dhikr = {
   title: 'ذكر',
   headline: 'ذكر',
-  occasion: 'sabah-masaa',
+  occasion: 'al-sabah-wa-al-masa',
   order: 1,
   count: 1,
   mode: 'both',

@@ -63,20 +63,20 @@ describe('EMBLEMS', () => {
 
 describe('the emblem of the adhkar after the prayers', () => {
   it('draws 33, 33, and 33 dots in three shades, and lights only the hundredth', () => {
-    const shades = EMBLEMS.salah.map(({ attrs }) => attrs['fill-opacity']);
+    const shades = EMBLEMS['bad-al-salah'].map(({ attrs }) => attrs['fill-opacity']);
     expect(shades).toHaveLength(100);
     expect(new Set(shades.slice(0, 33)).size).toBe(1);
     expect(new Set(shades.slice(33, 66)).size).toBe(1);
     expect(new Set(shades.slice(66, 99)).size).toBe(1);
     expect(new Set(shades.slice(0, 99)).size).toBe(3);
-    expect(lit('salah')).toEqual([EMBLEMS.salah.at(-1)]);
+    expect(lit('bad-al-salah')).toEqual([EMBLEMS['bad-al-salah'].at(-1)]);
   });
 });
 
 describe('the emblem of the adhkar inside the prayer', () => {
   it('steps down from the standing to the prostration, and lights only the lowest', () => {
-    const heights = EMBLEMS['fi-al-salah'].map(({ attrs }) => Number(attrs['height']));
+    const heights = EMBLEMS['athna-al-salah'].map(({ attrs }) => Number(attrs['height']));
     expect(heights).toEqual(heights.toSorted((a, b) => b - a));
-    expect(lit('fi-al-salah')).toEqual([EMBLEMS['fi-al-salah'].at(-1)]);
+    expect(lit('athna-al-salah')).toEqual([EMBLEMS['athna-al-salah'].at(-1)]);
   });
 });

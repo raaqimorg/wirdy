@@ -11,7 +11,7 @@ const LISTED: Where = { where: 'list', heading: 'h3' };
 const base: DhikrData = {
   title: 'سيد الاستغفار',
   headline: 'سيد الاستغفار',
-  occasion: 'sabah-masaa',
+  occasion: 'al-sabah-wa-al-masa',
   order: 1,
   count: 1,
   mode: 'both',
