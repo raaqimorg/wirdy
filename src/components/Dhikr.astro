@@ -81,17 +81,24 @@ const opening = isOpening(data.title, Effect.runSync(formOf(text, 'sabah')));
       <span class="visually-hidden" role="status" data-status />
       <Button
         variant="text"
-        class="entry__act"
+        text={{ variant: 'label', ink: 'tone' }}
+        place="entry__act"
         aria-label={`نسخ: ${title}`}
         data-copy={copy.sabah}
         data-copy-masaa={Option.getOrUndefined(copy.masaa)}
       >
-        <Icon name="copy" class="icon--idle" />
-        <Icon name="check" class="icon--done" />
-        <Icon name="alert" class="icon--fail" />
+        <Icon name="copy" place="icon--idle" />
+        <Icon name="check" place="icon--done" />
+        <Icon name="alert" place="icon--fail" />
         <span data-label>نسخ</span>
       </Button>
-      <Button variant="text" class="entry__act" href={path} aria-label={`صفحة الذكر: ${title}`}>
+      <Button
+        variant="text"
+        text={{ variant: 'label', ink: 'tone' }}
+        place="entry__act"
+        href={path}
+        aria-label={`صفحة الذكر: ${title}`}
+      >
         <span>صفحة الذكر</span>
         <Icon name="open" />
       </Button>

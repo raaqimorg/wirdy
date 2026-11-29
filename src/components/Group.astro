@@ -1,4 +1,5 @@
 ---
+import { textClassOf } from '../lib/primitives';
 import Choices from './Choices.astro';
 import Dhikr from './Dhikr.astro';
 import EntryList from './EntryList.astro';
@@ -19,7 +20,7 @@ const id = title === undefined ? undefined : Effect.runSync(groupId(title));
 
 <section class:list={['group', title && 'group--titled']}>
   {title && (
-    <h2 class="group__title" id={id}>
+    <h2 class:list={textClassOf({ variant: 'heading' })} id={id}>
       {title}
     </h2>
   )}
@@ -27,7 +28,7 @@ const id = title === undefined ? undefined : Effect.runSync(groupId(title));
     <slot />
   ) : isChoice ? (
     <Fragment>
-      <p class="group__note">تكفي واحدة منها</p>
+      <p class:list={textClassOf({ variant: 'control', ink: 'muted' })}>تكفي واحدة منها</p>
       <Choices entries={entries} />
     </Fragment>
   ) : (

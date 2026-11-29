@@ -35,7 +35,8 @@ const textOf = (html: string) =>
     .replaceAll(/<[^>]+>/gu, '')
     .replaceAll(/\s+/gu, ' ')
     .trim();
-const leadOf = (html: string) => textOf(html.match(/<p class="entry__lead">([\s\S]*?)<\/p>/u)![1]!);
+const leadOf = (html: string) =>
+  textOf(html.match(/<p class="entry__lead text text--label">([\s\S]*?)<\/p>/u)![1]!);
 
 describe('Dhikr', () => {
   it('renders each form whole, and never the other form beside it', async () => {
@@ -123,7 +124,7 @@ describe('Dhikr', () => {
     expect(html).toContain('<div class="surah surah--fold">');
     expect(html.match(/<details class="surah__rest">/gu)).toHaveLength(1);
     expect(html).toContain(
-      `<summary class="surah__more" data-hover="fill"><span class="surah__closed">أكمل القراءة، ${ayatLabel(3)}</span><span class="surah__opened">إخفاء</span><svg class="icon icon--line surah__chevron"`
+      `<summary class="surah__more surface surface--wash text text--label text--tone" data-hover="fill"><span class="surah__closed">أكمل القراءة، ${ayatLabel(3)}</span><span class="surah__opened">إخفاء</span><svg class="icon icon--line surah__chevron"`
     );
     expect(html.split('<details')[0]!.match(new RegExp(ayah, 'gu'))).toHaveLength(2);
     expect(html.split('<details')[0]).toMatch(/data-ayah="۝٢"><\/span>$/u);
@@ -193,27 +194,27 @@ describe('Dhikr', () => {
     expect(html).toContain('entry--masaa');
     expect(html).not.toContain('entry--sabah');
     expect(html).toMatch(
-      /<p class="entry__lead" data-time-only>\s*<span class="entry__time">\s*في المساء\s*<\/span>\s*<\/p>/u
+      /<p class="entry__lead text text--label" data-time-only>\s*<span class="entry__time">\s*في المساء\s*<\/span>\s*<\/p>/u
     );
   });
 
   it('puts the time after the count on a list, so the switch can hide it alone', async () => {
     const html = await render({ ...base, mode: 'sabah', count: 3 }, 'سبحان الله');
     expect(html).toMatch(
-      /<span class="entry__count">٣ مرات<\/span>\s*<span class="entry__time">\s*،\s*في الصباح\s*<\/span>/u
+      /<span class="entry__count text text--label text--tone">٣ مرات<\/span>\s*<span class="entry__time">\s*،\s*في الصباح\s*<\/span>/u
     );
   });
 
   it('names the time in plain words on the page of the dhikr', async () => {
     const html = await render({ ...base, mode: 'sabah' }, 'سبحان الله', { single: true });
-    expect(html).toContain('<p class="entry__lead">في الصباح</p>');
+    expect(html).toContain('<p class="entry__lead text text--label">في الصباح</p>');
     expect(html).not.toContain('entry__time');
   });
 
   it('leads with the count in words, with nothing drawn that looks like a button', async () => {
     const html = await render({ ...base, count: 3 }, 'سبحان الله');
     expect(html).toMatch(
-      /<p class="entry__lead">\s*<span class="entry__count">٣ مرات<\/span>\s*<\/p>/u
+      /<p class="entry__lead text text--label">\s*<span class="entry__count text text--label text--tone">٣ مرات<\/span>\s*<\/p>/u
     );
     expect(html).not.toContain('bead-ring');
     expect(html).not.toContain('<svg class="bead');
@@ -259,16 +260,18 @@ describe('Dhikr', () => {
       'بِسْمِ اللَّهِ'
     );
     const order = [
-      '<p class="entry__lead">',
-      '<p class="entry__how">متوضئًا</p>',
-      '<div class="entry__text">',
-      '<dd class="entry__words">كفته</dd>',
+      '<p class="entry__lead text text--label">',
+      '<p class="entry__how text text--note text--muted">متوضئًا</p>',
+      '<div class="entry__text text text--reading">',
+      '<dd class="entry__words text text--note text--muted">كفته</dd>',
       '<a class="takhrij"',
       'data-copy=',
       'href="/sabah-masaa/sayyid-al-istighfar/"',
     ].map((part) => html.indexOf(part));
     expect(leadOf(html)).toBe('٣ مرات، إذا أخذ مضجعه');
-    expect(html).toMatch(/<span class="entry__count">٣ مرات<\/span>،\s*إذا أخذ مضجعه/u);
+    expect(html).toMatch(
+      /<span class="entry__count text text--label text--tone">٣ مرات<\/span>،\s*إذا أخذ مضجعه/u
+    );
     expect(order).not.toContain(-1);
     expect(order).toEqual(order.toSorted((a, b) => a - b));
   });
@@ -276,9 +279,9 @@ describe('Dhikr', () => {
   it('shows each phrase with its own count in words, in one column', async () => {
     const html = await render({ ...base, counts: [33, 10] }, 'سبحان الله، والله أكبر');
     expect(html.match(/class="phrase"/gu)).toHaveLength(2);
-    expect(html).toMatch(/<li class="entry entry--phrases"/u);
-    expect(html).toContain('<span class="badge badge--count">٣٣ مرة</span>');
-    expect(html).toContain('<span class="badge badge--count">١٠ مرات</span>');
+    expect(html).toMatch(/<li class="entry entry--phrases /u);
+    expect(html).toContain('<span class="badge text text--label text--tone">٣٣ مرة</span>');
+    expect(html).toContain('<span class="badge text text--label text--tone">١٠ مرات</span>');
   });
 
   it('refuses counts that do not match its phrases', async () => {
@@ -287,7 +290,7 @@ describe('Dhikr', () => {
 
   it('shows its name over the card in a list, and no heading on its own page', async () => {
     const listed = await render(base, 'سبحان الله', { heading: 'h3' });
-    expect(listed).toMatch(/<h3 class="entry__name">\s*سيد الاستغفار\s*<\/h3>/u);
+    expect(listed).toMatch(/<h3 class="entry__name text text--kicker">\s*سيد الاستغفار\s*<\/h3>/u);
     expect(await render(base, 'سبحان الله', { single: true })).not.toMatch(/<h\d/u);
   });
 
@@ -307,7 +310,7 @@ describe('Dhikr', () => {
   it('folds its takhrij and its buttons under one line in a list, and keeps all open on its own page', async () => {
     const listed = await render(base, 'سبحان الله', { heading: 'h3' });
     expect(listed).toMatch(
-      /<details class="entry__more">\s*<summary class="entry__toggle" data-hover="line">[\s\S]*?التخريج[\s\S]*?<\/summary>\s*<div class="entry__side">[\s\S]*?class="takhrij"[\s\S]*?<div class="entry__acts">[\s\S]*?data-copy=[\s\S]*?<\/details>/u
+      /<details class="entry__more">\s*<summary class="entry__toggle text text--kicker" data-hover="line">[\s\S]*?التخريج[\s\S]*?<\/summary>\s*<div class="entry__side">[\s\S]*?class="takhrij"[\s\S]*?<div class="entry__acts">[\s\S]*?data-copy=[\s\S]*?<\/details>/u
     );
     expect(listed.slice(listed.indexOf('</details>'))).not.toContain('entry__acts');
     expect(listed).not.toContain('التخريج والمزيد');
@@ -324,13 +327,17 @@ describe('Dhikr', () => {
 
   it('says to read each سورة to its end, on the line of how, when only its first آية shows', async () => {
     const html = await render({ ...base, quran: true, ayat: 'first' }, 'أ\nب\n\nج\nد');
-    expect(html).toContain('<p class="entry__how">تقرأ كل سورة إلى آخرها</p>');
+    expect(html).toContain(
+      '<p class="entry__how text text--note text--muted">تقرأ كل سورة إلى آخرها</p>'
+    );
     expect(html).not.toContain('entry__lead');
   });
 
   it('says to read to the end of the سورة when there is one', async () => {
     const html = await render({ ...base, quran: true, ayat: 'first' }, 'أ\nب\nج');
-    expect(html).toContain('<p class="entry__how">تقرأ إلى آخر السورة</p>');
+    expect(html).toContain(
+      '<p class="entry__how text text--note text--muted">تقرأ إلى آخر السورة</p>'
+    );
   });
 
   it('keeps the moment on its line and the read-to-the-end line with how', async () => {
@@ -338,8 +345,10 @@ describe('Dhikr', () => {
       { ...base, quran: true, ayat: 'first', when: 'إذا أوى إلى فراشه', how: 'ينفث' },
       'أ\nب'
     );
-    expect(html).toContain('<p class="entry__lead">إذا أوى إلى فراشه</p>');
-    expect(html).toContain('<p class="entry__how">ينفث. تقرأ إلى آخر السورة</p>');
+    expect(html).toContain('<p class="entry__lead text text--label">إذا أوى إلى فراشه</p>');
+    expect(html).toContain(
+      '<p class="entry__how text text--note text--muted">ينفث. تقرأ إلى آخر السورة</p>'
+    );
   });
 
   it('adds no read-to-the-end line when every آية shows', async () => {
@@ -349,12 +358,12 @@ describe('Dhikr', () => {
 
   it('carries its id, copies itself, and opens its own page', async () => {
     const html = await render(base, 'سبحان الله');
-    expect(html).toContain('<li class="entry" id="sayyid-al-istighfar">');
+    expect(html).toContain('<li class="entry surface surface--panel" id="sayyid-al-istighfar">');
     expect(html).toMatch(
-      /<button type="button" data-hover="line" aria-label="نسخ: سيد الاستغفار" data-copy="سبحان الله\n\nصحيح البخاري \(١\)" class="button button--text entry__act">[\s\S]*?<span data-label>نسخ<\/span>/u
+      /<button type="button" data-hover="line" aria-label="نسخ: سيد الاستغفار" data-copy="سبحان الله\n\nصحيح البخاري \(١\)" class="button button--text [^"]*entry__act">[\s\S]*?<span data-label>نسخ<\/span>/u
     );
     expect(html).toMatch(
-      /<a href="\/sabah-masaa\/sayyid-al-istighfar\/" data-hover="line" aria-label="صفحة الذكر: سيد الاستغفار" class="button button--text entry__act">\s*<span>صفحة الذكر<\/span>/u
+      /<a href="\/sabah-masaa\/sayyid-al-istighfar\/" data-hover="line" aria-label="صفحة الذكر: سيد الاستغفار" class="button button--text [^"]*entry__act">\s*<span>صفحة الذكر<\/span>/u
     );
     expect(html).not.toContain('data-share-title');
   });

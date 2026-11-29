@@ -2,12 +2,14 @@
 @import "./tokens.css";
 @import "./base.css";
 @import "./utilities.css";
+@import "./primitives/text.css";
+@import "./primitives/surface.css";
+@import "./primitives/control.css";
 @import "./components/icon.css";
 @import "./components/mark.css";
 @import "./components/emblem.css";
 @import "./components/badge.css";
 @import "./components/button.css";
-@import "./components/theme-toggle.css";
 @import "./components/takhrij.css";
 @import "./components/surah.css";
 @import "./components/variant-text.css";

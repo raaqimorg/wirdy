@@ -1,21 +1,54 @@
 ---
-interface Props {
-  variant?: 'plain' | 'primary' | 'text' | 'icon' | undefined;
-  href?: string | undefined;
-  class?: string | undefined;
-  [attribute: string]: unknown;
-}
+import type { HTMLAttributes } from 'astro/types';
+import { controlOf, textClassOf, type TextStyle } from '../lib/primitives';
 
-const { variant = 'plain', href, class: extra, ...rest } = Astro.props;
-const Tag = href ? 'a' : 'button';
-const hover = { plain: 'fill', primary: 'fill', text: 'line', icon: undefined }[variant];
+type Label = Extract<TextStyle, { variant: 'label' | 'control' | 'fine' | 'note' | 'body' }>;
+
+type Shape =
+  | { variant?: 'plain' | 'primary' | undefined }
+  | { variant: 'text'; text?: Label | undefined }
+  | { variant: 'icon'; 'aria-label': string };
+
+type Props = Shape & {
+  href?: string | undefined;
+  place?: string | undefined;
+} & Omit<HTMLAttributes<'button'>, 'class' | 'class:list' | 'style'> &
+  Omit<HTMLAttributes<'a'>, 'class' | 'class:list' | 'style'>;
+
+const {
+  variant = 'plain',
+  href,
+  place,
+  text,
+  ...rest
+} = Astro.props as Props & {
+  text?: Label | undefined;
+};
+const FEEDBACK = { plain: 'lift', primary: 'tone', text: 'line', icon: 'dim' } as const;
+const LABEL: Readonly<Record<typeof variant, Label>> = {
+  plain: { variant: 'label', ink: 'current' },
+  primary: { variant: 'label', ink: 'eggshell' },
+  text: { variant: 'control', ink: 'current' },
+  icon: { variant: 'control', ink: 'current' },
+};
+const control = controlOf({
+  feedback: FEEDBACK[variant],
+  ring: variant === 'text' || variant === 'icon' ? 'inside' : 'outside',
+});
+const Tag = href === undefined ? 'button' : 'a';
 ---
 
 <Tag
-  class:list={['button', variant !== 'plain' && `button--${variant}`, extra]}
+  class:list={[
+    'button',
+    (variant === 'text' || variant === 'icon') && `button--${variant}`,
+    ...control.class,
+    ...textClassOf(text ?? LABEL[variant]),
+    place,
+  ]}
   href={href}
-  type={href ? undefined : 'button'}
-  data-hover={hover}
+  type={href === undefined ? 'button' : undefined}
+  data-hover={control['data-hover']}
   {...rest}
 >
   <slot />

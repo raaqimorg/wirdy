@@ -1,5 +1,6 @@
 ---
 import Button from './Button.astro';
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
 import Emblem from './Emblem.astro';
 import Mark from './Mark.astro';
 import Icon from './Icon.astro';
@@ -24,6 +25,8 @@ const blank: Row = {
   emblem: 'tibb',
   href: '/',
 };
+const subtitle = ['search__subtitle', ...textClassOf({ variant: 'subhead' })];
+const note = ['search__note', ...textClassOf({ variant: 'note', ink: 'muted' })];
 ---
 
 <div class="search search--sheet" data-search>
@@ -31,20 +34,25 @@ const blank: Row = {
   <div class="search__body">
     <section class="search__recent" hidden data-search-recent>
       <div class="search__recent-head">
-        <h2 class="search__subtitle">آخر ما فتحت</h2>
-        <Button variant="text" class="search__forget" data-search-forget>
+        <h2 class:list={subtitle}>آخر ما فتحت</h2>
+        <Button variant="text" text={{ variant: 'note', ink: 'muted' }} data-search-forget>
           مسح السجل
         </Button>
       </div>
       <ul class="search__list" data-search-recent-list></ul>
     </section>
     <div data-search-browse>
-      <h2 class="search__subtitle">اقتراحات</h2>
-      <ul class="search__tries">
+      <h2 class:list={subtitle}>اقتراحات</h2>
+      <ul class:list={['search__tries', ...surfaceClassOf({ kind: 'panel' })]}>
         {tries.map((word) => (
           <li>
-            <button class="search__try" type="button" data-search-try data-hover="fill">
-              <Icon name="search" />
+            <button
+              class:list={['search__try', ...textClassOf({ variant: 'body' })]}
+              type="button"
+              data-search-try
+              data-hover="fill"
+            >
+              <Icon name="search" ink="faint" />
               <span>{word}</span>
             </button>
           </li>
@@ -52,17 +60,22 @@ const blank: Row = {
       </ul>
     </div>
     <p class="visually-hidden" role="status" data-search-status></p>
-    <div class="search__empty" role="status" hidden data-search-empty>
+    <div
+      class:list={['search__empty', ...textClassOf({ variant: 'note', ink: 'muted' })]}
+      role="status"
+      hidden
+      data-search-empty
+    >
       <Mark />
-      <p class="search__empty-title">
+      <p class:list={['search__empty-title', ...textClassOf({ variant: 'strong' })]}>
         لا نتائج لـ «<bdi data-search-query></bdi>»
       </p>
       <p>جرب كلمة من أول الذكر، أو كلمة أقصر</p>
     </div>
-    <p class="search__note" hidden data-search-note>
+    <p class:list={note} hidden data-search-note>
       لا نتائج لكل الكلمات معا، وهذه نتائج «<bdi data-search-note-word></bdi>»
     </p>
-    <p class="search__note" hidden data-search-failed>
+    <p class:list={note} hidden data-search-failed>
       تعذر تحميل البحث، فأعد تحميل الصفحة
     </p>
     <ul class="search__list" hidden data-search-list></ul>

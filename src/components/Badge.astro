@@ -1,11 +1,7 @@
 ---
-interface Props {
-  variant?: 'label' | 'count' | undefined;
-}
-
-const { variant = 'label' } = Astro.props;
+import { textClassOf } from '../lib/primitives';
 ---
 
-<span class:list={['badge', variant === 'count' && 'badge--count']}>
+<span class:list={['badge', ...textClassOf({ variant: 'label', ink: 'tone' })]}>
   <slot />
 </span>

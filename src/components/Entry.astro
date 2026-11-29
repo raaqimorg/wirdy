@@ -1,4 +1,5 @@
 ---
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
 import Icon from './Icon.astro';
 import Takhrij from './Takhrij.astro';
 import { timeOf } from '../lib/lead';
@@ -40,6 +41,10 @@ const {
   phrases,
   time,
 } = Astro.props;
+const reading = `${kind === 'quran' ? 'quran' : 'reading'}${single ? '-page' : ''}` as const;
+const quiet = textClassOf({ variant: 'note', ink: 'muted' });
+const field = textClassOf({ variant: 'caption', ink: 'faint' });
+const value = textClassOf({ variant: 'caption' });
 const daytime = time === undefined ? undefined : timeOf(time);
 const Fold = single ? Fragment : 'details';
 const fold = single ? {} : { class: 'entry__more' };
@@ -53,13 +58,14 @@ const fold = single ? {} : { class: 'entry__more' };
     kind && `entry--${kind}`,
     phrases && 'entry--phrases',
     time && `entry--${time}`,
+    ...surfaceClassOf({ kind: 'panel' }),
   ]}
   id={id}
 >
   <div class="entry__main">
     {Heading && name === undefined && <Heading class="visually-hidden">{title}</Heading>}
     {Heading && name !== undefined && (
-      <Heading class="entry__name">
+      <Heading class:list={['entry__name', ...textClassOf({ variant: 'kicker' })]}>
         {name}
         {title !== undefined && title.startsWith(name) && title !== name && (
           <span class="visually-hidden">{title.slice(name.length)}</span>
@@ -67,8 +73,15 @@ const fold = single ? {} : { class: 'entry__more' };
       </Heading>
     )}
     {(count || moment || daytime) && (
-      <p class="entry__lead" data-time-only={!count && !moment ? '' : undefined}>
-        {count && <span class="entry__count">{count}</span>}
+      <p
+        class:list={['entry__lead', ...textClassOf({ variant: 'label' })]}
+        data-time-only={!count && !moment ? '' : undefined}
+      >
+        {count && (
+          <span class:list={['entry__count', ...textClassOf({ variant: 'label', ink: 'tone' })]}>
+            {count}
+          </span>
+        )}
         {count && moment && '، '}
         {moment}
         {daytime && (
@@ -79,15 +92,18 @@ const fold = single ? {} : { class: 'entry__more' };
         )}
       </p>
     )}
-    {how && <p class="entry__how">{how}</p>}
-    {rawi && <p class="entry__rawi">{rawi}</p>}
-    <div class="entry__text">
+    {how && <p class:list={['entry__how', ...quiet]}>{how}</p>}
+    {rawi && <p class:list={['entry__rawi', ...quiet]}>{rawi}</p>}
+    <div class:list={['entry__text', ...textClassOf({ variant: reading })]}>
       <slot />
     </div>
   </div>
   <Fold {...fold}>
     {!single && (
-      <summary class="entry__toggle" data-hover="line">
+      <summary
+        class:list={['entry__toggle', ...textClassOf({ variant: 'kicker' })]}
+        data-hover="line"
+      >
         <span class="entry__toggle-closed">التخريج</span>
         <span class="entry__toggle-open">إخفاء</span>
         <Icon name="chevron" />
@@ -97,20 +113,20 @@ const fold = single ? {} : { class: 'entry__more' };
       <dl class="entry__info">
         {fadl && (
           <div class="entry__row">
-            <dt>الفضل</dt>
-            <dd class="entry__words">{fadl}</dd>
+            <dt class:list={field}>الفضل</dt>
+            <dd class:list={['entry__words', ...quiet]}>{fadl}</dd>
           </div>
         )}
         <div class="entry__row">
-          <dt>التخريج</dt>
-          <dd>
+          <dt class:list={field}>التخريج</dt>
+          <dd class:list={value}>
             <Takhrij href={takhrij.url} text={takhrijLine(takhrij)} />
           </dd>
         </div>
         {kind === 'quran' && (
           <div class="entry__row">
-            <dt>النص</dt>
-            <dd>
+            <dt class:list={field}>النص</dt>
+            <dd class:list={value}>
               <Takhrij href="https://tanzil.net/" text="موقع تنزيل" />
             </dd>
           </div>

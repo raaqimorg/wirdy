@@ -18,6 +18,8 @@ The names of folders, files, functions, types, constants, tests, and scripts. Re
 - `src/pages/`: the routes. Astro maps each file to a URL.
 - `src/styles/`: the tokens, the base styles, and `components/`, one stylesheet per component.
 - `src/scripts/`: the search module script and the service worker.
+- `src/canvas/`: the dev-only design system canvas: its routes, its content library, and its page scripts.
+- `src/styles/primitives/`: one stylesheet per primitive, imported by `index.css` before the components.
 - `scripts/<topic>/`: the Bun scripts (`check`, `drift`, `gallery`, `icons`, `opengraph`, `posters`, `promo`, `verification`, `visits`).
 - `src/lib/fixtures/`: the saved pages the tests read.
 
@@ -28,6 +30,7 @@ The names of folders, files, functions, types, constants, tests, and scripts. Re
 - Put a type beside its schema: `Dhikr` with `dhikrSchema` in `schema.ts`.
 - Name a component file in PascalCase: `OccasionCard.astro`.
 - Name its stylesheet in kebab-case: `src/styles/components/occasion-card.css`.
+- Name its board after it, with `.states.ts`: `src/components/OccasionCard.states.ts`, which exports `BOARD`, and for a primitive also the props Schema (`textProps`) and its type (`TextProps`).
 - Name a page for its URL, in transliterated Arabic: `al-tibb-al-nabawi.astro` serves `/al-tibb-al-nabawi/`. Name a route parameter for what it holds: `[occasion]`, `[dhikr]`.
 - Name an endpoint for the file it serves: `robots.txt.ts`, `sitemap.xml.ts`.
 - Name a script for its work: `scripts/verification/claim.ts` records a claim.

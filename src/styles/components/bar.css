@@ -3,12 +3,6 @@
   inset-block-start: 0;
   z-index: var(--layer-bar);
   padding-block-start: env(safe-area-inset-top);
-  background: var(--color-paper);
-}
-
-.bar--stage {
-  color: var(--color-eggshell);
-  background: var(--tone-fill);
 }
 
 .bar__inner {
@@ -27,8 +21,6 @@
   min-height: var(--size-touch);
   margin-inline: calc(var(--space-2) * -1) auto;
   padding-inline: var(--space-2);
-  font-size: var(--text-title-1);
-  font-weight: var(--weight-bold);
   text-decoration: none;
 }
 

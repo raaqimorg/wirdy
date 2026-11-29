@@ -3,15 +3,16 @@ import { ICON_GRID, ICONS, type IconName } from '../lib/icons';
 
 interface Props {
   name: IconName;
-  class?: string | undefined;
+  place?: string | undefined;
+  ink?: 'faint' | 'tone' | undefined;
 }
 
-const { name, class: className } = Astro.props;
+const { name, place, ink } = Astro.props;
 const { paths } = ICONS[name];
 ---
 
 <svg
-  class:list={['icon', 'icon--line', className]}
+  class:list={['icon', 'icon--line', ink !== undefined && `text--${ink}`, place]}
   viewBox={`0 0 ${ICON_GRID} ${ICON_GRID}`}
   aria-hidden="true"
 >

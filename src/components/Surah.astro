@@ -1,4 +1,5 @@
 ---
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
 import Icon from './Icon.astro';
 import { ayatLabel, toArabicDigits } from '../lib/arabic';
 
@@ -23,7 +24,14 @@ const folded = rest.length > 0;
   ))}
   {folded && (
     <details class="surah__rest">
-      <summary class="surah__more" data-hover="fill">
+      <summary
+        class:list={[
+          'surah__more',
+          ...surfaceClassOf({ kind: 'wash' }),
+          ...textClassOf({ variant: 'label', ink: 'tone' }),
+        ]}
+        data-hover="fill"
+      >
         <span class="surah__closed">
           أكمل القراءة{place && <span class="visually-hidden">{`، ${place}`}</span>}
           {`، ${ayatLabel(rest.length)}`}
@@ -31,7 +39,7 @@ const folded = rest.length > 0;
         <span class="surah__opened">
           إخفاء{place && <span class="visually-hidden">{`، ${place}`}</span>}
         </span>
-        <Icon name="chevron" class="surah__chevron" />
+        <Icon name="chevron" place="surah__chevron" />
       </summary>
       <span class="surah__ayat">
         {rest.map((ayah, i) => (

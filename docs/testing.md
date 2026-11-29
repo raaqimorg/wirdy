@@ -24,6 +24,7 @@ What to test, where a test goes, and which suite runs it. Read it before you wri
 - A shipped-page rule goes in `src/build.test.ts`: the HTML, the inline scripts, the links, and no third-party request.
 - A style rule goes in `src/styles/styles.test.ts`: the tokens, and one stylesheet per component.
 - Render a component with Astro's container API when its HTML is the behavior, as `src/components/Dhikr.test.ts` does.
+- A component's states go in its board, `src/components/<Name>.states.ts`. `src/canvas/boards.test.ts` renders every cell of every board.
 - Test a git guard in `scripts/check/`, in a temporary repository, as `pending-list.test.ts` does.
 - Mock nothing the repo owns. Read a saved page from `src/lib/fixtures/` instead of the network.
 

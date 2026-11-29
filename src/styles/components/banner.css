@@ -5,8 +5,6 @@
 }
 
 .banner--stage {
-  background: var(--tone-fill);
-  color: var(--color-eggshell);
   border-end-start-radius: var(--radius-large);
   border-end-end-radius: var(--radius-large);
 }
@@ -24,9 +22,6 @@
 
 .banner__kicker {
   margin-block-end: auto;
-  font-size: var(--text-note);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-snug);
 }
 
 .banner__up {
@@ -48,20 +43,11 @@
 }
 
 .banner__title {
-  font-size: var(--text-title-fluid);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-tight);
   text-wrap: balance;
-}
-
-.banner--long .banner__title {
-  font-size: var(--text-title-long);
 }
 
 .banner__lede {
   margin-block-start: var(--space-2);
-  font-size: var(--text-note);
-  line-height: var(--leading-snug);
   text-wrap: pretty;
 }
 
@@ -94,17 +80,8 @@
     padding-block: var(--space-6) var(--space-10);
   }
 
-  .banner__title {
-    font-size: var(--text-title-4);
-  }
-
-  .banner--long .banner__title {
-    font-size: var(--text-title-3);
-  }
-
   .banner__lede {
     margin-block-start: var(--space-2);
-    font-size: var(--text-title-1);
   }
 }
 
