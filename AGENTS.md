@@ -4,18 +4,17 @@
 
 ## Layout
 
-- `src/content/adhkar/<occasion>/`: one Markdown file per dhikr. The frontmatter holds the count, the occasion, the takhrij, and optional fields; the body is the text. [`docs/content.md`](docs/content.md) is the standard.
-- `src/content/jumuah/` and `src/content/tibb/`: the guides, the hadiths of سنن الجمعة and of الطب النبوي, one file each, on one page and a page per hadith ([`docs/content.md`](docs/content.md#the-guides)). `GUIDES` in `src/lib/site.ts` holds their pages.
+- `content/adhkar/<occasion>/`: one Markdown file per dhikr, `<order>-<slug>.md`. The folder is the occasion's id and its link (`bad-al-salah`, `/bad-al-salah/`), and the file name gives the order and the dhikr's link. The frontmatter holds the count, the takhrij, and optional fields, never the occasion or the order; the body is the text. `src/lib/schema.ts` decodes it strictly, and [`docs/content.md`](docs/content.md) is the standard.
+- `content/sunan-al-jumuah/` and `content/al-tibb-al-nabawi/`: the guides, the hadiths of سنن الجمعة and of الطب النبوي, one file each, on one page and a page per hadith ([`docs/content.md`](docs/content.md#the-guides)). `GUIDES` in `src/lib/site.ts` holds them, and each folder is its page.
 - `src/lib/`: one topic per file, each with a test beside it (`content.test.ts` covers `schema.ts`, the build test covers `collection.ts`, `proofs.test.ts` covers `records.ts`). The proofs are `proof.ts`, `matching.ts`, `fingerprint.ts`, `verification.ts`, `baseline.ts`, and `records.ts`.
-- `src/components/`, `src/layouts/`, `src/styles/`: the design system ([`docs/design-system.md`](docs/design-system.md)). Each component has a board beside it, `<Name>.states.ts`: its props as a `Schema` and its states.
-- `src/canvas/`: the dev-only design system canvas, `bun run canvas` at `localhost:4401/canvas/` ([`docs/design-system.md`](docs/design-system.md#the-canvas)).
+- `src/components/`, `src/layouts/`, `src/styles/`: the design system ([`docs/design-system.md`](docs/design-system.md)).
 - `src/pages/`: the routes, the search index (`search/index.json.ts`), the offline page (`bila-ittisal.astro`), and the `robots.txt`, `sitemap.xml`, `llms.txt`, and `site.webmanifest` endpoints.
 - `src/scripts/search.ts`: the search module behind the search sheet.
 - `src/scripts/service-worker.js`: the service worker. `src/lib/offline.ts` writes it into `dist/` after the build, with the fingerprint of every page and of the search index ([`docs/exceptions.md`](docs/exceptions.md#a-service-worker-keeps-the-sections-on-the-device)).
 - `public/`: the generated icons, cards, and posters, and `_headers`. Run `bun run icons`, `bun run opengraph`, `bun run opengraph:adhkar`, or `bun run posters`. Never edit them by hand.
 - `scripts/`: the icon, card, and poster generators (headless Chromium), the promo film scripts (`promo/`), the visit reports to Telegram (`visits/`, also the Cron Worker, with its own `wrangler.toml`), the image gallery (`gallery/`, `bun run gallery`, a local page of every image in `public/` to review them), the design drift census and screenshots (`drift/`, `bun run drift`), the git guards (`check/`), the class map of each stylesheet (`classes/`, `bun run classes`), the check that every address the build names answers (`urls/`, `bun run urls:check`, run by `bun run deploy`), and `run.ts`, which runs each script as an Effect program.
 - `promo/<slug>/`: a promo film for social apps: `STORY.md`, `film.html`, and `post.md`. Its `clips/` and `out/` are ignored. The `making-a-promo` skill makes one ([`docs/branding/imagery.md`](docs/branding/imagery.md#the-promo-films)).
-- `verification/`: one JSON proof per proven dhikr, and `pending.json`, the adhkar not proven yet. The site does not read it ([`docs/content.md`](docs/content.md#the-proof)).
+- `verification/<occasion>/<slug>.json`: one JSON proof per proven dhikr, beside its content, and `pending.json`, the adhkar not proven yet. The site does not read it ([`docs/content.md`](docs/content.md#the-proof)).
 - `docs/`: [`README.md`](docs/README.md) indexes every doc and says when to read it.
 
 ## Commands

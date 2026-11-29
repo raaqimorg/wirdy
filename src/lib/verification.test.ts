@@ -16,7 +16,7 @@ const URL_OF_DORAR = 'https://dorar.net/h/abc';
 const dhikr: Dhikr = {
   title: 'سبحان الله وبحمده',
   headline: 'سبحان الله وبحمده',
-  occasion: 'sabah-masaa',
+  occasion: 'al-sabah-wa-al-masa',
   order: 16,
   count: 100,
   mode: 'sabah',

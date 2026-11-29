@@ -140,14 +140,8 @@ const SOURCE_NAMES: Readonly<Record<SourceId, string>> = {
 };
 
 const PAGE_NAMES: ReadonlyMap<string, string> = new Map([
-  ...OCCASION_IDS.map((id): [string, string] => [
-    sectionOf(id).path.replaceAll('/', ''),
-    sectionOf(id).heading,
-  ]),
-  ...GUIDE_IDS.map((id): [string, string] => [
-    GUIDES[id].path.replaceAll('/', ''),
-    GUIDES[id].heading,
-  ]),
+  ...OCCASION_IDS.map((id): [string, string] => [id, sectionOf(id).heading]),
+  ...GUIDE_IDS.map((id): [string, string] => [id, GUIDES[id].heading]),
 ]);
 
 export function pageLabel(path: string): Option.Option<string> {

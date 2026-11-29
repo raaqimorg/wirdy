@@ -1,5 +1,6 @@
-import { Effect, Schema } from 'effect';
+import { Array, Data, Effect, Schema, String } from 'effect';
 import type { SchemaAST } from 'effect';
+import { GROUPS } from './groups';
 import { OCCASION_IDS } from './occasions';
 
 export const STRICT: SchemaAST.ParseOptions = { onExcessProperty: 'error', errors: 'all' };
@@ -13,19 +14,34 @@ const dorarUrl = Schema.String.check(
   Schema.isPattern(DORAR, { message: 'must be a dorar.net hadith page, not a search' })
 );
 
+const WEAK = /ضعيف|موضوع|منكر|لا أصل|شاذ/u;
+
+const ruling = text.check(
+  Schema.isPattern(/صحيح|حسن/u, { message: 'must be صحيح or حسن' }),
+  Schema.makeFilter((value: string) => !WEAK.test(value), {
+    message: 'must carry no ruling of weakness',
+  })
+);
+
+const group = Schema.Literals(GROUPS);
+
+const order = Schema.Int.check(
+  Schema.isGreaterThan(0, {
+    message: 'must come from a file name that starts with its order, as 01-',
+  })
+);
+
 const withDefault = <const L extends string | boolean>(literals: Schema.Codec<L>, value: L) =>
   literals.pipe(Schema.withDecodingDefaultKey(Effect.succeed(value)));
 
 export const MODES = ['both', 'sabah', 'masaa'] as const;
 export const FORMS = [1, 2, 3, 4] as const;
 
-export const dhikrSchema = Schema.Struct({
+export const dhikrFrontmatter = Schema.Struct({
   title: text,
   headline: text,
   context: Schema.optionalKey(text),
   names: Schema.optionalKey(Schema.Array(text).check(Schema.isMinLength(1))),
-  occasion: Schema.Literals(OCCASION_IDS),
-  order: positive,
   count: positive,
   counts: Schema.optionalKey(Schema.Array(positive).check(Schema.isMinLength(2))),
   mode: withDefault(Schema.Literals(MODES), 'both'),
@@ -34,17 +50,21 @@ export const dhikrSchema = Schema.Struct({
   from: Schema.optionalKey(Schema.Array(positive).check(Schema.isMinLength(1))),
   when: Schema.optionalKey(text),
   how: Schema.optionalKey(text),
-  group: Schema.optionalKey(text),
+  group: Schema.optionalKey(group),
   form: Schema.optionalKey(Schema.Literals(FORMS)),
   fadl: Schema.optionalKey(text),
   takhrij: Schema.Struct({
     grader: Schema.Literals(['البخاري', 'مسلم', 'الألباني']),
     source: text,
-    ruling: text,
+    ruling,
     url: dorarUrl,
   }),
   note: Schema.optionalKey(text),
 });
+
+const placeSchema = Schema.Struct({ occasion: Schema.Literals(OCCASION_IDS), order });
+
+export const dhikrSchema = Schema.Struct({ ...dhikrFrontmatter.fields, ...placeSchema.fields });
 
 export type Dhikr = typeof dhikrSchema.Type;
 export type Mode = Dhikr['mode'];
@@ -59,24 +79,53 @@ const sourceUrl = Schema.String.check(
   })
 );
 
-export const hadithSchema = Schema.Struct({
+export const hadithFrontmatter = Schema.Struct({
   title: text,
   headline: text,
-  order: positive,
-  group: text,
+  group,
   rawi: text,
   takhrij: Schema.Struct({
     grader: Schema.Literals(['البخاري', 'مسلم', 'الألباني']),
     source: text,
-    ruling: text,
+    ruling,
     url: sourceUrl,
     also: Schema.optionalKey(sourceUrl),
   }),
   note: Schema.optionalKey(text),
 });
 
+export const hadithSchema = Schema.Struct({ ...hadithFrontmatter.fields, order });
+
 export type Hadith = typeof hadithSchema.Type;
 
-export const decodeDhikr = Schema.decodeUnknownEffect(dhikrSchema, STRICT);
+const partsOf = (path: string) => {
+  const parts = String.split(path.replace(/\.md$/u, ''), '/');
+  const number = /^(\d+)-/u.exec(Array.lastNonEmpty(parts))?.[1];
+  return {
+    occasion: parts.at(-2) ?? '',
+    order: number === undefined ? 0 : Number(number),
+  };
+};
 
-export const decodeHadith = Schema.decodeUnknownEffect(hadithSchema, STRICT);
+export class Misplaced extends Data.TaggedError('Misplaced')<{ readonly message: string }> {}
+
+const misplaced = (path: string) => (error: Schema.SchemaError) =>
+  new Misplaced({ message: `${path}: ${error.message}` });
+
+export const placeOf = (path: string) =>
+  Effect.mapError(Schema.decodeUnknownEffect(placeSchema, STRICT)(partsOf(path)), misplaced(path));
+
+export const orderOf = (path: string) =>
+  Effect.mapError(Schema.decodeUnknownEffect(order)(partsOf(path).order), misplaced(path));
+
+export const decodeDhikr = (path: string, frontmatter: unknown) =>
+  Effect.gen(function* () {
+    const data = yield* Schema.decodeUnknownEffect(dhikrFrontmatter, STRICT)(frontmatter);
+    return { ...data, ...(yield* placeOf(path)) };
+  });
+
+export const decodeHadith = (path: string, frontmatter: unknown) =>
+  Effect.gen(function* () {
+    const data = yield* Schema.decodeUnknownEffect(hadithFrontmatter, STRICT)(frontmatter);
+    return { ...data, order: yield* orderOf(path) };
+  });

@@ -1,11 +1,11 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { Array, Effect, Option, Order } from 'effect';
 import { adhkarLabel, hadithLabel } from './arabic';
 import type { EmblemName } from './emblems';
 import { foldOf, suwarOf } from './lead';
 import { listed, OCCASIONS, type Occasion } from './occasions';
 import { canonicalPathsOf, dhikrAnchor, dhikrPath, hadithAnchor, slugOf } from './permalink';
-import type { Dhikr, Hadith } from './schema';
+import { orderOf, placeOf, type Dhikr, type Hadith } from './schema';
 import { GUIDE_IDS, GUIDES, type Guide } from './site';
 import { NAMES_JOIN, type SearchRow } from './search';
 import { titleIn } from './title';
@@ -13,8 +13,14 @@ import { formOf, hasVariants, type MalformedMarker } from './variants';
 
 export type { SearchRow } from './search';
 
-export type AdhkarEntry = CollectionEntry<'adhkar'>;
-export type HadithEntry = CollectionEntry<Guide>;
+type Placed<D> = {
+  readonly id: string;
+  readonly data: D;
+  readonly body: string;
+};
+
+export type AdhkarEntry = Placed<Dhikr>;
+export type HadithEntry = Placed<Hadith>;
 
 export type Tile = {
   readonly id: EmblemName;
@@ -31,20 +37,32 @@ const byOrder = Order.mapInput(
 
 export const bodyOf = (entry: { readonly body?: string | undefined }): string => entry.body ?? '';
 
+const allAdhkar: Effect.Effect<ReadonlyArray<AdhkarEntry>> = Effect.flatMap(
+  Effect.promise(() => getCollection('adhkar')),
+  (entries) =>
+    Effect.forEach(entries, ({ id, data, body }) =>
+      Effect.map(placeOf(id), (place) => ({ id, data: { ...data, ...place }, body: body ?? '' }))
+    ).pipe(Effect.orDie)
+);
+
 export const adhkarOf = (occasion: Occasion): Effect.Effect<ReadonlyArray<AdhkarEntry>> =>
-  Effect.map(
-    Effect.promise(() => getCollection('adhkar')),
-    (entries) =>
-      Array.sort(
-        entries.filter((entry) => entry.data.occasion === occasion),
-        byOrder
-      )
+  Effect.map(allAdhkar, (entries) =>
+    Array.sort(
+      entries.filter((entry) => entry.data.occasion === occasion),
+      byOrder
+    )
   );
 
 export const hadithsOf = (guide: Guide): Effect.Effect<ReadonlyArray<HadithEntry>> =>
-  Effect.map(
+  Effect.flatMap(
     Effect.promise(() => getCollection(guide)),
-    (entries) => Array.sort(entries, byOrder)
+    (entries) =>
+      Effect.map(
+        Effect.forEach(entries, ({ id, data, body }) =>
+          Effect.map(orderOf(id), (order) => ({ id, data: { ...data, order }, body: body ?? '' }))
+        ).pipe(Effect.orDie),
+        (placed) => Array.sort(placed, byOrder)
+      )
   );
 
 export const adhkarCanonicals: Effect.Effect<ReadonlyMap<string, string>> = Effect.map(

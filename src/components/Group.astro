@@ -3,20 +3,19 @@ import { textClassOf } from '../lib/primitives';
 import Choices from './Choices.astro';
 import Dhikr from './Dhikr.astro';
 import EntryList from './EntryList.astro';
-import { Effect } from 'effect';
 import type { AdhkarEntry } from '../lib/collection';
-import { groupId } from '../lib/groups';
+import { groupId, type Group } from '../lib/groups';
 import { slugOf } from '../lib/permalink';
 import { classes as css } from '../styles/components/group.classes';
 
 interface Props {
-  title?: string | undefined;
+  title?: Group | undefined;
   entries?: ReadonlyArray<AdhkarEntry> | undefined;
 }
 
 const { title, entries } = Astro.props;
 const isChoice = entries?.[0]?.data.form !== undefined;
-const id = title === undefined ? undefined : Effect.runSync(groupId(title));
+const id = title === undefined ? undefined : groupId(title);
 ---
 
 <section class:list={['group', title && css['group--titled']]}>

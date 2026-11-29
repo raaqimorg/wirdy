@@ -16,7 +16,7 @@ import { SITE } from './site';
 const base: Dhikr = {
   title: 'سيد الاستغفار',
   headline: 'سيد الاستغفار',
-  occasion: 'sabah-masaa',
+  occasion: 'al-sabah-wa-al-masa',
   order: 1,
   count: 1,
   mode: 'both',
@@ -34,7 +34,7 @@ const hadith: Hadith = {
   title: 'الحبة السوداء',
   headline: 'الحبة السوداء',
   order: 1,
-  group: 'الأدوية',
+  group: 'مبادئ التداوي',
   rawi: 'أبي هريرة',
   takhrij: {
     grader: 'البخاري',
@@ -49,7 +49,7 @@ const formatOf = (name: Format['name']) => FORMATS.find((format) => format.name 
 const posterOf = (
   entries: ReadonlyArray<{ data: Dhikr; body: string }>,
   form: 'sabah' | 'masaa' = 'sabah',
-  occasion: Dhikr['occasion'] = 'sabah-masaa'
+  occasion: Dhikr['occasion'] = 'al-sabah-wa-al-masa'
 ) => Effect.runSync(adhkarPosterEffect(occasion, entries, form));
 
 describe('adhkarPosterOf', () => {
@@ -90,13 +90,13 @@ describe('adhkarPosterOf', () => {
   });
 
   it('gives the Quran in full, and only the opening of a long folded سورة', () => {
-    const quran = { ...base, quran: true, occasion: 'nawm' as const };
-    const short = posterOf([{ data: quran, body: 'آية\nآية\n\nآية' }], 'sabah', 'nawm');
+    const quran = { ...base, quran: true, occasion: 'ind-al-nawm' as const };
+    const short = posterOf([{ data: quran, body: 'آية\nآية\n\nآية' }], 'sabah', 'ind-al-nawm');
     expect(short.items[0]).toMatchObject({ suwar: [['آية', 'آية'], ['آية']], rest: '' });
     const long = posterOf(
       [{ data: { ...quran, ayat: 'fold' }, body: 'آية طويلة '.repeat(400) }],
       'sabah',
-      'nawm'
+      'ind-al-nawm'
     );
     expect(long.items[0]?.rest).toBe('wirdy.site/ind-al-nawm/');
     expect(long.items[0]?.suwar[0]?.[0]?.length).toBeLessThan(400 * 'آية طويلة '.length);
@@ -123,7 +123,8 @@ describe('the promise at the foot of a poster', () => {
       `${SITE.promise.before} ﷺ${ending}`
     );
     expect(
-      hadithPosterOf('tibb', [{ data: hadith, body: 'في الحبة السوداء شفاء\n' }]).promise
+      hadithPosterOf('al-tibb-al-nabawi', [{ data: hadith, body: 'في الحبة السوداء شفاء\n' }])
+        .promise
     ).toMatch(new RegExp(`${ending}$`, 'u'));
   });
 });
@@ -131,21 +132,27 @@ describe('the promise at the foot of a poster', () => {
 describe('occasionPostersOf', () => {
   it('gives الصباح والمساء a poster for each time, and any other section one', () => {
     const entries = [{ data: base, body: 'سبحان الله' }];
-    const timed = Effect.runSync(occasionPostersOf('sabah-masaa', entries));
+    const timed = Effect.runSync(occasionPostersOf('al-sabah-wa-al-masa', entries));
     expect(timed.map(({ slug, form }) => [slug, form])).toEqual([
       ['sabah', 'sabah'],
       ['masaa', 'masaa'],
     ]);
     const single = Effect.runSync(
-      occasionPostersOf('taam', [{ data: { ...base, occasion: 'taam' }, body: 'بسم الله' }])
+      occasionPostersOf('al-taam-wa-al-sharab', [
+        { data: { ...base, occasion: 'al-taam-wa-al-sharab' }, body: 'بسم الله' },
+      ])
     );
-    expect(single.map(({ slug, form }) => [slug, form])).toEqual([['taam', undefined]]);
+    expect(single.map(({ slug, form }) => [slug, form])).toEqual([
+      ['al-taam-wa-al-sharab', undefined],
+    ]);
   });
 });
 
 describe('hadithPosterOf', () => {
   it('carries each hadith with its narrator and source, and no count', () => {
-    const poster = hadithPosterOf('tibb', [{ data: hadith, body: 'في الحبة السوداء شفاء\n' }]);
+    const poster = hadithPosterOf('al-tibb-al-nabawi', [
+      { data: hadith, body: 'في الحبة السوداء شفاء\n' },
+    ]);
     expect(poster.slug).toBe('al-tibb-al-nabawi');
     expect(poster.items[0]).toMatchObject({
       lead: 'عن أبي هريرة',

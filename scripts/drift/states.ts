@@ -36,7 +36,7 @@ export const VIEWPORTS: ReadonlyArray<Viewport> = [
 ];
 
 const DHIKR = '/al-sabah-wa-al-masa/ayat-al-kursi/?w=s';
-const HADITH = `${GUIDES.jumuah.path}al-hubwah/`;
+const HADITH = `${GUIDES['sunan-al-jumuah'].path}al-hubwah/`;
 const SECTION = '/al-sabah-wa-al-masa/?w=s';
 const HISTORY = JSON.stringify({
   version: 1,

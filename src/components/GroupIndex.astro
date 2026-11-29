@@ -1,11 +1,10 @@
 ---
 import { controlOf, textClassOf } from '../lib/primitives';
-import { Effect } from 'effect';
-import { groupId } from '../lib/groups';
+import { groupId, type Group } from '../lib/groups';
 import { classes as css } from '../styles/components/group-index.classes';
 
 interface Props {
-  groups: ReadonlyArray<string>;
+  groups: ReadonlyArray<Group>;
 }
 
 const { groups } = Astro.props;
@@ -22,7 +21,7 @@ const link = controlOf({ feedback: 'lift', ring: 'outside' });
             ...link.class,
             ...textClassOf({ variant: 'control' }),
           ]}
-          href={`#${Effect.runSync(groupId(group))}`}
+          href={`#${groupId(group)}`}
           data-hover={link['data-hover']}
         >
           {group}

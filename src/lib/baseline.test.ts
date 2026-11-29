@@ -13,7 +13,7 @@ const BODY = 'سُبْحَانَ اللَّهِ';
 const data: Dhikr = {
   title: 'سبحان الله',
   headline: 'سبحان الله',
-  occasion: 'mutlaq',
+  occasion: 'kull-waqt',
   order: 1,
   count: 1,
   mode: 'both',
@@ -27,7 +27,7 @@ const data: Dhikr = {
   },
 };
 
-const entry: Entry = { id: 'mutlaq/subhan-allah', data, body: BODY };
+const entry: Entry = { id: 'kull-waqt/subhan-allah', data, body: BODY };
 
 const page = {
   state: 'present',
@@ -80,37 +80,37 @@ describe('baselineProblems', () => {
 
   it('refuses a dhikr with no proof that is not pending', () => {
     expect(baselineProblems([entry], {}, {})).toEqual([
-      'mutlaq/subhan-allah is unproven and not pending',
+      'kull-waqt/subhan-allah is unproven and not pending',
     ]);
     expect(baselineProblems([entry], broken, {})).toEqual([
-      'mutlaq/subhan-allah is unproven and not pending',
+      'kull-waqt/subhan-allah is unproven and not pending',
     ]);
   });
 
   it('refuses a proven dhikr that changed', () => {
     const edited = { ...entry, body: 'سُبْحَانَ اللَّهُ' };
     expect(baselineProblems([edited], proofs, {})).toEqual([
-      'mutlaq/subhan-allah is changed and not pending',
+      'kull-waqt/subhan-allah is changed and not pending',
     ]);
   });
 
   it('refuses a proven dhikr that is still pending', () => {
     expect(baselineProblems([entry], proofs, pending)).toEqual([
-      'mutlaq/subhan-allah is proven and must leave the pending list',
+      'kull-waqt/subhan-allah is proven and must leave the pending list',
     ]);
   });
 
   it('refuses a pending dhikr that changed', () => {
     const edited = { ...entry, data: { ...data, count: 3 } };
     expect(baselineProblems([edited], {}, pending)).toEqual([
-      'mutlaq/subhan-allah changed while pending and must be proven',
+      'kull-waqt/subhan-allah changed while pending and must be proven',
     ]);
   });
 
   it('refuses a record and a pending entry of a dhikr that is gone', () => {
     expect(baselineProblems([], proofs, pending)).toEqual([
-      'mutlaq/subhan-allah has a record but no dhikr',
-      'mutlaq/subhan-allah is pending but no dhikr',
+      'kull-waqt/subhan-allah has a record but no dhikr',
+      'kull-waqt/subhan-allah is pending but no dhikr',
     ]);
   });
 

@@ -89,8 +89,8 @@ const program = Effect.gen(function* () {
   const publicDir = path.join(root, 'public');
   const postersDir = path.join(publicDir, 'posters');
   const posters = yield* postersOf(yield* readAdhkar, {
-    jumuah: yield* readHadiths('jumuah'),
-    tibb: yield* readHadiths('tibb'),
+    'sunan-al-jumuah': yield* readHadiths('sunan-al-jumuah'),
+    'al-tibb-al-nabawi': yield* readHadiths('al-tibb-al-nabawi'),
   });
   const entries = posters.flatMap((poster) =>
     FORMATS.flatMap((format) =>

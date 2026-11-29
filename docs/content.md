@@ -1,6 +1,6 @@
 # Content
 
-The standard every file in `src/content/adhkar/` meets. The content tests check what a test can check. A reviewer checks the rest against dorar.net.
+The standard every file in `content/adhkar/` meets. The schema (`src/lib/schema.ts`) refuses what a type can refuse, the content tests check what a test can check. A reviewer checks the rest against dorar.net.
 
 ## What goes in
 
@@ -27,29 +27,29 @@ When al-Albani changed his ruling (dorar.net shows «تراجع الشيخ»), t
 
 ## Occasions
 
-Each dhikr belongs to one occasion: its folder and its `occasion` field. `src/lib/occasions.ts` holds the order, the headings, and each page's `path`, which spells out the heading: «بعد الصلاة» is `/bad-al-salah/`, «الصباح والمساء» `/al-sabah-wa-al-masa/`. The folder and the `occasion` field keep the short id (`salah`, `sabah-masaa`), which also names the emblem, the proofs, and the images. The home page shows the sections in that order, as one list with no headings: worship first, then daily life, then what befalls a reader.
+Each dhikr belongs to one occasion: its folder. The folder is the occasion's id and its link, spelled out from the heading: «بعد الصلاة» is `content/adhkar/bad-al-salah/` and `/bad-al-salah/`, «الصباح والمساء» `al-sabah-wa-al-masa`. The same id names the proofs, the emblem, and the images. `src/lib/occasions.ts` holds the order and the headings, and the build refuses a folder it does not list. The home page shows the sections in that order, as one list with no headings: worship first, then daily life, then what befalls a reader.
 
 A section answers one question a reader has in the moment: where am I, what am I doing, or what do I feel. Its name says what the reader looks for, and no section is «متفرقة». A section has three to five groups where it can, and a group two to six adhkar. The sections of worship keep the order of the day and the prayer.
 
-| Folder          | Heading        |
-| --------------- | -------------- |
-| `sabah-masaa`   | الصباح والمساء |
-| `masjid`        | الأذان والمسجد  |
-| `fi-al-salah`   | أثناء الصلاة    |
-| `salah`         | بعد الصلاة      |
-| `nawm`          | عند النوم      |
-| `istiqaz`       | عند الاستيقاظ   |
-| `mutlaq`        | كل وقت         |
-| `jawami-al-dua` | جوامع الدعاء   |
-| `mawasim`       | المواسم والحج  |
-| `taam`          | الطعام والشراب |
-| `bayt`          | البيت والأهل    |
-| `safar`         | الخروج والسفر  |
-| `nas`           | الناس والمجالس |
-| `hamm`          | الهم والغضب    |
-| `marad`         | المرض والرقية  |
-| `janaiz`        | الموت والجنائز |
-| `matar`         | المطر والريح   |
+| Folder                  | Heading        |
+| ----------------------- | -------------- |
+| `al-sabah-wa-al-masa`   | الصباح والمساء |
+| `al-adhan-wa-al-masjid` | الأذان والمسجد  |
+| `athna-al-salah`        | أثناء الصلاة    |
+| `bad-al-salah`          | بعد الصلاة      |
+| `ind-al-nawm`           | عند النوم      |
+| `ind-al-istiqaz`        | عند الاستيقاظ   |
+| `kull-waqt`             | كل وقت         |
+| `jawami-al-dua`         | جوامع الدعاء   |
+| `al-mawasim-wa-al-hajj` | المواسم والحج  |
+| `al-taam-wa-al-sharab`  | الطعام والشراب |
+| `al-bayt-wa-al-ahl`     | البيت والأهل    |
+| `al-khuruj-wa-al-safar` | الخروج والسفر  |
+| `al-nas-wa-al-majalis`  | الناس والمجالس |
+| `al-hamm-wa-al-ghadab`  | الهم والغضب    |
+| `al-marad-wa-al-ruqyah` | المرض والرقية  |
+| `al-mawt-wa-al-janaiz`  | الموت والجنائز |
+| `al-matar-wa-al-rih`    | المطر والريح   |
 
 «جوامع الدعاء» holds the comprehensive duas he ﷺ made at no set time: «كان يستحب الجوامع من الدعاء، ويدع ما سوى ذلك» (صحيح الجامع ٤٩٤٩, [dorar.net](https://dorar.net/h/bK8tO2Hd)). «كل وقت» keeps the dhikr: tasbih, tahlil, tahmid, istighfar, and the salawat. A dua that a sound narration ties to a time stays in that time's section, and one that only a weak narration ties to a time stays here, with a `note`.
 
@@ -59,27 +59,25 @@ A dhikr of two occasions, such as آية الكرسي, has one file in each, wit
 
 ## The order of a page
 
-`order` follows these rules, in this order:
+The order is the number that starts the file name. It follows these rules, in this order:
 
 1. The order a hadith states. Examples: «تمام المائة» after the tasbih, and «اجعلهن آخر ما تتكلم به» last before sleep.
 2. The sequence of the moment: the adhan, then wudu, then going out, entering, and leaving the mosque.
 3. Adhkar of one kind stay together under a `group`. Every dhikr on a page has a `group`, so the page shows its index.
 4. Where no moment gives a sequence (the sections from جوامع الدعاء on, and الطب النبوي), the groups go from the most sacred down, or in the order of the need. جوامع الدعاء: the duas that are answered, the good of this world and the next, wellbeing and provision, guidance and steadfastness, knowledge and deeds, repentance and forgiveness, then الاستعاذة in three groups: from the trials and the punishment, from the evils, then from worry and poverty. المواسم والحج: the crescent and fasting, then الأضحية, then the rites of الحج. الطعام والشراب: before the meal, the blessing in it, after it, then the guest and the host. البيت والأهل: اللباس, the house at night, الخلاء, then marriage and children. الخروج والسفر: leaving the house and the market, riding, seeing a traveler off, then the journey and the return. الناس والمجالس: السلام, kindness and love, the gathering and the tongue, then sneezing. الهم والغضب: what pleases and what displeases, then worry, الكرب and debt, anger, fear and the enemy, the whispers of الشيطان and الطيرة, then الاستخارة. المرض والرقية: the sick person, then الرقية, then visiting the sick and seeing the afflicted. الموت والجنائز: from the deathbed to the grave. المطر والريح: the wind and the clouds, the rain, the prayer for rain, then the sounds of animals. الطب النبوي: الرقية, the reward of the sick, the principles of treatment, the remedies by their blessing (honey, then Zamzam, then the others, then cupping), then keeping healthy and contagion.
 
-Each group has a Latin slug, such as `/al-sabah-wa-al-masa/#al-hifz`, in `GROUP_SLUGS` (`src/lib/groups.ts`), or the build fails. A slug is lowercase words joined by hyphens, and never equals a dhikr's slug on the same page.
+Each group has a Latin slug, such as `/al-sabah-wa-al-masa/#al-hifz`, in `GROUP_SLUGS` (`src/lib/groups.ts`). The schema takes only a group listed there, so a new group needs its slug first. A slug is lowercase words joined by hyphens, and never equals a dhikr's slug on the same page.
 
 Where no hadith states an order, the order is for reading only. It is not a sunnah, and the site never says it is.
 
 ## The file
 
-The name is `<order>-<slug>.md`, such as `01-sayyid-al-istighfar.md`. The slug spells out the title, in the Latin of the other slugs: `al-` for the article, `wa-` for «و», `-ah` for a closing «ة» (`-at` before a noun it is joined to), no mark for «ء» or «ع», and the spellings already in use (`allahumma`, `bismillah`, `astaghfirullah`, `al-hamdu-lillah`, `subhan-allah`). When two titles on one page are the same, each adds what tells it apart: its `context`, or its count («تاج الذكر» is `taj-al-dhikr-miah-marrah` and `taj-al-dhikr-ashr-marrat`). `nawm/04-ayat-al-kursi.md` has the page `/ind-al-nawm/ayat-al-kursi/` and the place `/ind-al-nawm/#ayat-al-kursi`. A new order keeps the link. A new title may rename the slug, with a redirect from the old link in `public/_redirects`, straight to the new page; a test refuses a published link with no redirect, and a redirect to a page that is not there. `src/lib/permalinks.json` lists every published link, and the tests refuse a missing one. `src/lib/schema.ts` is the full schema.
+The name is `<order>-<slug>.md`, such as `01-sayyid-al-istighfar.md`: two digits, then the slug. The path gives the occasion and the order, and the frontmatter never repeats them. The slug spells out the title, in the Latin of the other slugs: `al-` for the article, `wa-` for «و», `-ah` for a closing «ة» (`-at` before a noun it is joined to), no mark for «ء» or «ع», and the spellings already in use (`allahumma`, `bismillah`, `astaghfirullah`, `al-hamdu-lillah`, `subhan-allah`). When two titles on one page are the same, each adds what tells it apart: its `context`, or its count («تاج الذكر» is `taj-al-dhikr-miah-marrah` and `taj-al-dhikr-ashr-marrat`). `ind-al-nawm/04-ayat-al-kursi.md` has the page `/ind-al-nawm/ayat-al-kursi/` and the place `/ind-al-nawm/#ayat-al-kursi`. A new order keeps the link. A new title may rename the slug, with a redirect from the old link in `public/_redirects`, straight to the new page; a test refuses a published link with no redirect, and a redirect to a page that is not there. `src/lib/permalinks.json` lists every published link, and the tests refuse a missing one. `src/lib/schema.ts` is the full schema.
 
 ```markdown
 ---
 title: 'سيد الاستغفار'
 headline: 'سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك'
-occasion: 'sabah-masaa'
-order: 1
 count: 1
 mode: 'both'
 quran: false
@@ -107,12 +105,12 @@ takhrij:
 - `from`: the number of the first آية of each سورة, in the order of the text, such as `[255]` or `[1, 1]`. Only قرآن files have it, and each needs it. The card ends each آية with its number. A test checks it, and each سورة's count of lines, against the Tanzil source of the proof.
 - `when`: a short Arabic cue for the moment, such as «عند الخروج من المنزل». Leave it out when the occasion heading or the `group` is enough, as «في السجود» under «السجود» (a test refuses one that is the `group`). It names the moment only, not the manner, source, or virtue. The card shows it first, with the count.
 - `how`: the manner the narration gives, such as «يضع يده اليمنى تحت خدّه». The card shows it on its own line, under the moment.
-- `group`: a short Arabic heading, such as «الطعام». Adhkar in a row with one `group` show under it. Use it for one situation in an occasion, or for alternatives. A page where every dhikr has a group opens with links to its groups.
+- `group`: a short Arabic heading from `GROUP_SLUGS`, such as «الطعام والشراب». Adhkar in a row with one `group` show under it. Use it for one situation in an occasion, or for alternatives. A page where every dhikr has a group opens with links to its groups.
 - `form`: the number of an alternative, from 1. Adhkar of one group and one `form` are said together, and one form is enough. The page shows them in one card, under «الصيغة الأولى» and so on, with «تكفي واحدة منها». Each keeps its own file, link, and page.
 - `fadl`: the virtue in the words of the same hadith, short, such as «كفته من كل شيء». The card shows it under the text, muted. Leave it out when the hadith states none. It never brings in a second source.
-- `takhrij.grader`: `البخاري`, `مسلم`, or `الألباني`: the reason the dhikr is in. The tests refuse any other grader, and an al-Albani ruling other than صحيح or حسن.
+- `takhrij.grader`: `البخاري`, `مسلم`, or `الألباني`: the reason the dhikr is in. The schema refuses any other grader.
 - `takhrij.source`: the book and number as dorar.net shows them (الصفحة أو الرقم), in Arabic numerals.
-- `takhrij.ruling`: the ruling as dorar.net shows it (خلاصة حكم المحدث), with the scholar when the book is not al-Bukhari or Muslim.
+- `takhrij.ruling`: the ruling as dorar.net shows it (خلاصة حكم المحدث), with the scholar when the book is not al-Bukhari or Muslim. The schema refuses a ruling without صحيح or حسن, and one with ضعيف, موضوع, منكر, لا أصل, or شاذ.
 - `takhrij.url`: the dorar.net page of that hadith and ruling (`/hadith/sharh/<id>` or `/h/<id>`), never a search page. The page states the occasion and the time, not only the text.
 - When the hadith commands a dhikr without its words, such as «ثم صلّوا عليّ» after the adhan, the takhrij is the command, and `note` names the source of the words.
 - `note`: a wording difference, a dispute, or a common weak addition. The card does not show it.
@@ -120,7 +118,7 @@ takhrij:
 ## The text
 
 - Write full tashkil, as the sound narration gives it.
-- Mark the words that change between morning and evening as `{{morning|evening}}`, such as `{{أَصْبَحْنَا|أَمْسَيْنَا}}`. Only `sabah-masaa` files with `mode: "both"` use markers.
+- Mark the words that change between morning and evening as `{{morning|evening}}`, such as `{{أَصْبَحْنَا|أَمْسَيْنَا}}`. Only `al-sabah-wa-al-masa` files with `mode: "both"` use markers.
 - Write قرآن in Tanzil's Uthmani text ([tanzil.net](https://tanzil.net)), one آية on each line, a blank line between سور. Leave out the بسملة: it is not a counted آية of these سور. Download with «rub el hizb» off, so there is no ۞, and change nothing else (see `NOTICE`). Use `ayat: "fold"` for a long سورة, such as السجدة and الملك.
 - When one hadith gives two texts for two moments, such as entering and leaving the mosque, write two files, each with its own `when`.
 
@@ -146,16 +144,16 @@ A proof ends when what it proves changes. A change of order, title, names, group
 
 ## The guides
 
-A guide holds sound hadiths to read, not adhkar to say: no count, moment, or card of their own. `GUIDES` in `src/lib/site.ts` lists them, each with its folder in `src/content/`, its page, its color, and its emblem. They show after the occasions, «سنن الجمعة» then «الطب النبوي».
+A guide holds sound hadiths to read, not adhkar to say: no count, moment, or card of their own. `GUIDES` in `src/lib/site.ts` lists them, each with its folder in `content/`, which is also its page (`/sunan-al-jumuah/`), its color, and its emblem. A hadith's order is the number that starts its file name, as for a dhikr. They show after the occasions, «سنن الجمعة» then «الطب النبوي».
 
-| Folder   | Heading     | Page                  |
-| -------- | ----------- | --------------------- |
-| `jumuah` | سنن الجمعة  | `/sunan-al-jumuah/`   |
-| `tibb`   | الطب النبوي | `/al-tibb-al-nabawi/` |
+| Folder              | Heading     |
+| ------------------- | ----------- |
+| `sunan-al-jumuah`   | سنن الجمعة  |
+| `al-tibb-al-nabawi` | الطب النبوي |
 
 A guide shows on one page, under a heading for each `group`. Each hadith also has a page of its own, `<page><slug>/`, with its place on the list (`<page>#<slug>`), and the previous and next hadith. Its link is permanent like a dhikr's, and is in `src/lib/permalinks.json`.
 
-- The same rule lets a hadith in. The tests refuse a ruling of weakness.
+- The same rule lets a hadith in. The schema refuses a ruling of weakness, as for a dhikr.
 - `title`: a short name of its topic, such as «الحبة السوداء», never words cut from the middle of a sentence («فكأنما قرب بدنة») unless the hadith opens with them. `rawi`: the narrating Companion, in the genitive, since the card reads «عن أبي هريرة». `group`: its heading, with a slug in `GROUP_SLUGS`.
 - `headline`: the name of its page on its own, as for a dhikr: the words of the hadith, cut to the sentence a reader searches for, such as «إذا صلى أحدكم الجمعة فليصل بعدها أربعًا». A narration takes the words around his ﷺ saying when the saying alone means nothing. Unique.
 - The body is the matn as the book gives it, cut from the page by script, from where the Companion's words start. Never shorten or join it by hand.
@@ -166,10 +164,10 @@ A guide shows on one page, under a heading for each `group`. Each hadith also ha
 
 ### الجمعة
 
-`src/content/jumuah/` holds the sunan of Friday. After its virtue and its ruling, the groups follow the day from its night to its sunset: the night and Fajr, الغسل and الطيب, the clothes, going early, the mosque, the khutbah, listening to it, the prayer, what follows it, what fills the rest of the day (سورة الكهف and the salawat), and last the hour of answer, whose latest time is the last hour after العصر. A phrase that only a weak narration gives stays out, such as «وليلة الجمعة» in «أكثروا الصلاة علي يوم الجمعة»: al-Albani holds the hadith sound without it (تمام المنة ٣٢٤). What is said on Friday is not copied into an occasion: the guide keeps the command, and the words of the salawat stay in `mutlaq`.
+`content/sunan-al-jumuah/` holds the sunan of Friday. After its virtue and its ruling, the groups follow the day from its night to its sunset: the night and Fajr, الغسل and الطيب, the clothes, going early, the mosque, the khutbah, listening to it, the prayer, what follows it, what fills the rest of the day (سورة الكهف and the salawat), and last the hour of answer, whose latest time is the last hour after العصر. A phrase that only a weak narration gives stays out, such as «وليلة الجمعة» in «أكثروا الصلاة علي يوم الجمعة»: al-Albani holds the hadith sound without it (تمام المنة ٣٢٤). What is said on Friday is not copied into an occasion: the guide keeps the command, and the words of the salawat stay in `kull-waqt`.
 
 ### الطب النبوي
 
-`src/content/tibb/` holds what the Prophet ﷺ said and did about treatment, healing, and keeping well (honey, black seed, Zamzam, ajwa dates, cupping, fever, ruqyah, contagion, eating and drinking). The groups follow rule 4 of "The order of a page": الرقية, the reward of the sick, the principles of treatment, the remedies, then keeping well (العافية, الطعام والشراب) and contagion.
+`content/al-tibb-al-nabawi/` holds what the Prophet ﷺ said and did about treatment, healing, and keeping well (honey, black seed, Zamzam, ajwa dates, cupping, fever, ruqyah, contagion, eating and drinking). The groups follow rule 4 of "The order of a page": الرقية, the reward of the sick, the principles of treatment, the remedies, then keeping well (العافية, الطعام والشراب) and contagion.
 
-What is said over the sick (a pain, a visit, and the words of الرقية) is a dhikr in `marad`, «المرض والرقية». Do not copy it here. الطب النبوي keeps the hadiths about الرقية: its permission, its virtue, and its ruling.
+What is said over the sick (a pain, a visit, and the words of الرقية) is a dhikr in `al-marad-wa-al-ruqyah`, «المرض والرقية». Do not copy it here. الطب النبوي keeps the hadiths about الرقية: its permission, its virtue, and its ruling.

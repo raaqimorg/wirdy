@@ -29,22 +29,25 @@ export const RAAQIM = {
   email: 'contact@raaqim.org',
 } as const;
 
-export const GUIDES = {
-  jumuah: {
-    path: '/sunan-al-jumuah/',
+const GUIDE_SECTIONS = {
+  'sunan-al-jumuah': {
     heading: 'سنن الجمعة',
     title: 'سنن الجمعة',
     topics: 'في فضل يوم الجمعة والغسل والتبكير والخطبة والصلاة وسورة الكهف وساعة الإجابة',
     color: hexFromOklch(DEEP_LIGHTNESS, chromaOf(DEEP_LIGHTNESS), 115),
   },
-  tibb: {
-    path: '/al-tibb-al-nabawi/',
+  'al-tibb-al-nabawi': {
     heading: 'الطب النبوي',
     title: 'الطب النبوي',
     topics: 'في التداوي والعسل والحبة السوداء وماء زمزم والحجامة والرقية وحفظ الصحة',
     color: toneOf(80, OCCASION_IDS.length),
   },
 } as const;
+
+export const GUIDES = Record.map(GUIDE_SECTIONS, (section, id) => ({
+  ...section,
+  path: `/${id}/`,
+}));
 
 export type Guide = keyof typeof GUIDES;
 

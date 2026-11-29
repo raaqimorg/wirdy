@@ -7,7 +7,7 @@ The names of folders, files, functions, types, constants, tests, and scripts. Re
 - A name says what the thing holds or does. Rename a vague or stale name.
 - One word for one idea, everywhere: a dhikr is `dhikr` in the schema, the page, the route, and the test.
 - Use the domain words of [`content.md`](content.md): dhikr (plural adhkar), occasion, takhrij, ruling, proof, source, claim, span.
-- Transliterate an Arabic word with no diacritics, joined by `-`: `sabah-masaa`, `al-tibb-al-nabawi`, `ayat-al-kursi`.
+- Transliterate an Arabic word with no diacritics, joined by `-`: `al-sabah-wa-al-masa`, `al-tibb-al-nabawi`, `ayat-al-kursi`.
 - If a function or a type is hard to name, do not add it.
 
 ## Folders
@@ -18,7 +18,6 @@ The names of folders, files, functions, types, constants, tests, and scripts. Re
 - `src/pages/`: the routes. Astro maps each file to a URL.
 - `src/styles/`: the tokens, the base styles, and `components/`, one stylesheet per component.
 - `src/scripts/`: the search module script and the service worker.
-- `src/canvas/`: the dev-only design system canvas: its routes, its content library, and its page scripts.
 - `src/styles/primitives/`: one stylesheet per primitive, imported by `index.css` before the components.
 - `scripts/<topic>/`: the Bun scripts (`check`, `classes`, `drift`, `gallery`, `icons`, `opengraph`, `posters`, `promo`, `urls`, `verification`, `visits`).
 - `src/lib/fixtures/`: the saved pages the tests read.
@@ -30,7 +29,6 @@ The names of folders, files, functions, types, constants, tests, and scripts. Re
 - Put a type beside its schema: `Dhikr` with `dhikrSchema` in `schema.ts`.
 - Name a component file in PascalCase: `OccasionCard.astro`.
 - Name its stylesheet in kebab-case: `src/styles/components/occasion-card.css`, and its class map after it: `occasion-card.classes.ts`.
-- Name its board after it, with `.states.ts`: `src/components/OccasionCard.states.ts`, which exports `BOARD`, and for a primitive also the props Schema (`textProps`) and its type (`TextProps`).
 - Name a page for its URL, in transliterated Arabic: `al-tibb-al-nabawi.astro` serves `/al-tibb-al-nabawi/`. Name a route parameter for what it holds: `[occasion]`, `[dhikr]`.
 - Name an endpoint for the file it serves: `robots.txt.ts`, `sitemap.xml.ts`.
 - Name a script for its work: `scripts/verification/claim.ts` records a claim.
