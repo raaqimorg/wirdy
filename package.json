@@ -46,7 +46,8 @@
     "promo:sheet": "bun scripts/promo/sheet.ts",
     "visits": "bun scripts/visits/send.ts",
     "visits:deploy": "env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ZONE_ID wrangler deploy --config scripts/visits/wrangler.toml --env-file=/dev/null",
-    "deploy": "bun run ci && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ZONE_ID wrangler pages deploy --env-file=/dev/null",
+    "deploy": "bun run ci && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ZONE_ID wrangler pages deploy --env-file=/dev/null && bun run urls:check https://wirdy.site",
+    "urls:check": "bun scripts/urls/check.ts",
     "gallery": "bun scripts/gallery/serve.ts",
     "canvas": "WIRDY_CANVAS=1 astro dev --port 4401"
   },
