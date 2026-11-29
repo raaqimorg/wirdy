@@ -1,4 +1,5 @@
 ---
+import { controlOf, textClassOf } from '../lib/primitives';
 import { Effect } from 'effect';
 import { groupId } from '../lib/groups';
 
@@ -7,13 +8,18 @@ interface Props {
 }
 
 const { groups } = Astro.props;
+const link = controlOf({ feedback: 'lift', ring: 'outside' });
 ---
 
 <nav class="group-index" aria-label="فهرس المجموعات">
   <ul class="group-index__list">
     {groups.map((group) => (
       <li>
-        <a class="group-index__link" href={`#${Effect.runSync(groupId(group))}`} data-hover="fill">
+        <a
+          class:list={['group-index__link', ...link.class, ...textClassOf({ variant: 'control' })]}
+          href={`#${Effect.runSync(groupId(group))}`}
+          data-hover={link['data-hover']}
+        >
           {group}
         </a>
       </li>

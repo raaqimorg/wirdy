@@ -4,15 +4,13 @@ import Bar from '../components/Bar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import type { ComponentProps } from 'astro/types';
 
-interface Props extends ComponentProps<typeof Paper> {
-  menu?: boolean | undefined;
-}
+type Props = ComponentProps<typeof Paper>;
 
-const { menu = true, ...paper } = Astro.props;
+const paper = Astro.props;
 ---
 
 <Paper {...paper}>
-  <Bar menu={menu} home />
+  <Bar where="home" />
   <slot name="top" />
   <main class="container" id="main">
     <slot />

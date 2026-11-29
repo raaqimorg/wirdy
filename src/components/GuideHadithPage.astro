@@ -44,14 +44,18 @@ const links = [
     { name: title, path: GUIDES[guide].path },
     { name: data.title, path },
   ]}
-  emblem={guide}
   color={color}
-  heading={data.title}
-  lede={data.group}
-  up={{ href: hadithAnchor(guide, slug), label: heading }}
+  banner={{
+    where: 'entry',
+    forms: 'one',
+    title: data.title,
+    emblem: guide,
+    lede: data.group,
+    up: { href: hadithAnchor(guide, slug), label: heading },
+  }}
 >
   <EntryList variant="single">
-    <Hadith guide={guide} data={data} body={body} slug={slug} single />
+    <Hadith guide={guide} data={data} body={body} slug={slug} where="page" />
   </EntryList>
   <DhikrActions
     href={path}

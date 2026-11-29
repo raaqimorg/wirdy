@@ -1,7 +1,6 @@
 .occasion-card {
   display: block;
   height: 100%;
-  border-radius: var(--radius-large);
   text-decoration: none;
 }
 
@@ -10,8 +9,6 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: var(--color-panel);
-  border-radius: var(--radius-large);
   transition: transform var(--duration-release) var(--spring);
 }
 
@@ -20,7 +17,6 @@
   display: block;
   height: 8.5rem;
   overflow: hidden;
-  background: var(--tone-fill);
 }
 
 .occasion-card__stage::before {
@@ -44,18 +40,6 @@
   min-width: 0;
   gap: var(--space-1);
   padding: var(--space-4);
-}
-
-.occasion-card__title {
-  font-size: var(--text-title-1);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-snug);
-}
-
-.occasion-card__note {
-  color: var(--color-ink-muted);
-  font-size: var(--text-small);
-  font-weight: var(--weight-medium);
 }
 
 @media (hover: hover) {
@@ -121,10 +105,6 @@
 
   .occasion-card--compact .occasion-card__stage {
     height: calc((100cqi - 3 * var(--space-6)) / 8);
-  }
-
-  .occasion-card--compact .occasion-card__title {
-    font-size: var(--text-body);
   }
 }
 

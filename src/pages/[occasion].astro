@@ -42,12 +42,19 @@ const description = `${title}: ${label} مما ثبت عن النبي ﷺ، با
   image={`/${sectionCardFile({ id, title, color, note: adhkarLabel(entries.filter(({ data }) => listed(data.mode)).length) })}`}
   crumbs={[{ name: title, path: `/${id}/` }]}
   faces={hasQuran ? ['naskh', 'quran'] : ['naskh']}
-  emblem={id}
   color={color}
-  heading={heading}
-  kicker={hasVariants ? labelAt('sabah') : label}
-  eveningKicker={hasVariants ? labelAt('masaa') : undefined}
-  turns={hasVariants}
+  banner={
+    hasVariants
+      ? {
+          where: 'section',
+          forms: 'two',
+          title: heading,
+          emblem: id,
+          kicker: labelAt('sabah'),
+          eveningKicker: labelAt('masaa'),
+        }
+      : { where: 'section', forms: 'one', title: heading, emblem: id, kicker: label }
+  }
 >
   <PosterMenu slot="bar" posters={posters} />
   <PageTools>

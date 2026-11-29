@@ -1,0 +1,18 @@
+---
+import { controlOf, type ControlProps } from '../lib/primitives';
+
+type Props = ControlProps;
+
+const { href, ...style } = Astro.props;
+const Tag = href === undefined ? 'button' : 'a';
+const control = controlOf(style);
+---
+
+<Tag
+  class:list={control.class}
+  href={href}
+  type={href === undefined ? 'button' : undefined}
+  data-hover={control['data-hover']}
+>
+  <slot />
+</Tag>

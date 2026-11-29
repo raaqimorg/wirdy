@@ -112,7 +112,7 @@ An iPhone bounce at the top uncovers the area above the page, painted in the col
 
 ## The banner's corners straighten as they reach the bar
 
-A colored banner has round bottom corners, and the sticky bar above it is square. As the reader scrolls, the banner slides under the bar, and in its last 12 pixels the round corners hung under the bar's square edge as two small steps. Now `.banner--stage` (`src/styles/components/banner.css`) straightens its bottom corners over the last `--radius-large` × 2 before its edge reaches the bar, so its radius is always half the banner still in view, and the banner meets the bar as one straight edge. The owner asked for it, smooth.
+A colored banner has round bottom corners, and the sticky bar above it is square. As the reader scrolls, the banner slides under the bar, and in its last 12 pixels the round corners hung under the bar's square edge as two small steps. Now `.banner` (`src/styles/components/banner.css`) straightens the bottom corners its `cover` surface gives it over the last `--radius-large` × 2 before its edge reaches the bar, so its radius is always half the banner still in view, and the banner meets the bar as one straight edge. The owner asked for it, smooth.
 
 - The ordinary way is to leave it, or to give the bar the banner's round bottom corners. Round corners on the bar would show the page through them as it scrolls under, and would part from the reading line drawn along the bar's bottom edge.
 - It animates `border-radius`, not only `transform` and `opacity` ([`code-conventions.md`](code-conventions.md#motion)): no transform turns a round corner square. It is a scroll-driven animation (`animation-timeline: view()`, its top inset the bar's height), so it moves only with the scroll and costs nothing at rest.
@@ -272,3 +272,14 @@ A Cloudflare Worker, `scripts/visits/worker.ts`, runs on a Cron Trigger every ho
 - The ordinary way is to write the colors twice, in the CSS and in TypeScript, and keep them equal with a test.
 - It runs only at build time, in Node. No page ships it.
 - Three values stay in it: the black of a shade, and the petal and the disc of the mark, which no stylesheet uses.
+
+## A dev-only canvas shows every state of every component
+
+`bun run canvas` serves a design system canvas at `localhost:4401/canvas/`: every token, every primitive, every component in each state its props allow, and the two guide templates as real pages ([`design-system.md`](design-system.md#the-canvas)). The owner asked for it, so the whole UI surface is reviewed in one place and an undefined state shows.
+
+- The ordinary way is Storybook or Histoire. Storybook needs a renderer for Astro components and its own dev tree. Astro's own dev server renders the real components with the real stylesheets for less.
+- `src/canvas/integration.ts` injects the routes only when `WIRDY_CANVAS=1`, and turns off Astro's dev toolbar there. The production build never sets it, and `src/build.test.ts` refuses any page under `/canvas/`.
+- Each component has a board in `src/components/<Name>.states.ts`: its props as an Effect `Schema`, the real content to fill them, its interaction states, and the attributes its scripts set. `src/lib/board.ts` walks the Schema and makes one cell for each choice: each literal, each boolean, each optional field absent and present. A board over 48 cells shows each choice once, and says how many shapes its props allow.
+- The content is real entries from `src/content/`, picked by shape (`src/canvas/samples.ts`): the shortest and the longest dhikr, a قرآن, one with phrases, one with an evening form, one with a فضل. The canvas never holds a text of its own.
+- A frame forces hover, focus, and press by copying each `:hover`, `:focus-visible`, and `:active` rule to a `[data-force]` selector, as Storybook's pseudo-states addon does. `src/canvas/frame.ts` and `src/canvas/surface.ts` are plain TypeScript without Effect: they wire the DOM of a dev page and have no failure to model.
+- The primitives' stylesheets sit in `src/styles/primitives/`, before the components in `index.css`. Their recipes are in `src/lib/primitives.ts`.

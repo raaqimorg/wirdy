@@ -1,5 +1,6 @@
 ---
 import VariantText from './VariantText.astro';
+import { textClassOf } from '../lib/primitives';
 
 interface Props {
   text: string;
@@ -8,6 +9,6 @@ interface Props {
 const { text } = Astro.props;
 ---
 
-<p class="closing">
+<p class:list={['closing', ...textClassOf({ variant: 'title', ink: 'muted' })]}>
   <VariantText text={text} />
 </p>

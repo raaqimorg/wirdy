@@ -1,4 +1,5 @@
 ---
+import { controlOf, surfaceClassOf, textClassOf } from '../lib/primitives';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import {
@@ -33,64 +34,109 @@ const files = Object.fromEntries(
 const [first] = posters;
 const [story] = FORMATS;
 const themes: ReadonlyArray<ThemeName> = ['light', 'dark'];
+const option = controlOf({ feedback: 'fill', ring: 'outside' });
+const save = controlOf({ feedback: 'tone', ring: 'outside' });
 ---
 
 {first && story && (
   <div class="poster-menu" data-poster-menu data-posters={JSON.stringify(files)}>
     <Button
       variant="icon"
-      class="poster-menu__button"
+      place="poster-menu__button"
       aria-label="صورة للمشاركة"
       data-sheet-open="posters"
     >
       <Icon name="share" />
     </Button>
-    <dialog class="poster-menu__panel" id="posters" aria-label="صورة للمشاركة" data-sheet autofocus>
+    <dialog
+      class:list={['poster-menu__panel', ...surfaceClassOf({ kind: 'menu' })]}
+      id="posters"
+      aria-label="صورة للمشاركة"
+      data-sheet
+      autofocus
+    >
       <div class="poster-menu__head" data-sheet-handle>
-        <span class="poster-menu__grabber" aria-hidden="true" />
-        <p class="poster-menu__title">صورة للمشاركة</p>
-        <Button variant="icon" class="poster-menu__close" aria-label="إغلاق" data-sheet-close>
+        <span
+          class:list={['poster-menu__grabber', ...surfaceClassOf({ kind: 'handle' })]}
+          aria-hidden="true"
+        />
+        <p class:list={textClassOf({ variant: 'strong' })}>صورة للمشاركة</p>
+        <Button variant="icon" place="poster-menu__close" aria-label="إغلاق" data-sheet-close>
           <Icon name="close" />
         </Button>
       </div>
       <div class="poster-menu__body">
-        <p class="poster-menu__heading" id="poster-format">
+        <p
+          class:list={['poster-menu__heading', ...textClassOf({ variant: 'caption' })]}
+          id="poster-format"
+        >
           الشكل
         </p>
         <div class="poster-menu__group" role="radiogroup" aria-labelledby="poster-format">
           {FORMATS.map((format) => (
             <button
-              class="poster-menu__option"
+              class:list={[
+                'poster-menu__option',
+                ...option.class,
+                ...textClassOf({ variant: 'row' }),
+              ]}
               type="button"
               aria-checked={format === story ? 'true' : 'false'}
               role="radio"
               data-poster-format={format.name}
-              data-hover="fill"
+              data-hover={option['data-hover']}
             >
-              <Icon name="check" class="poster-menu__check" />
-              <span class={`poster-menu__shape poster-menu__shape--${format.name}`} />
+              <Icon name="check" place="poster-menu__check" ink="tone" />
+              <span
+                class:list={[
+                  'poster-menu__shape',
+                  `poster-menu__shape--${format.name}`,
+                  ...surfaceClassOf({ kind: 'swatch' }),
+                ]}
+              />
               <span class="poster-menu__name">{format.title}</span>
             </button>
           ))}
         </div>
-        <p class="poster-menu__heading" id="poster-theme">
+        <p
+          class:list={['poster-menu__heading', ...textClassOf({ variant: 'caption' })]}
+          id="poster-theme"
+        >
           اللون
         </p>
         <div class="poster-menu__group" role="radiogroup" aria-labelledby="poster-theme">
           {themes.map((theme) => (
             <button
-              class="poster-menu__option"
+              class:list={[
+                'poster-menu__option',
+                ...option.class,
+                ...textClassOf({ variant: 'row' }),
+              ]}
               type="button"
               aria-checked={theme === 'light' ? 'true' : 'false'}
               role="radio"
               data-poster-theme={theme}
-              data-hover="fill"
+              data-hover={option['data-hover']}
             >
-              <Icon name="check" class="poster-menu__check" />
-              <span class={`poster-menu__swatch poster-menu__swatch--${theme}`} />
+              <Icon name="check" place="poster-menu__check" ink="tone" />
+              <span
+                class:list={[
+                  'poster-menu__swatch',
+                  ...surfaceClassOf({ kind: theme === 'light' ? 'swatch-day' : 'swatch-night' }),
+                ]}
+              />
               <span class="poster-menu__name">
                 {THEME_TITLES[theme]}
-                {theme === 'dark' && <span class="poster-menu__note">الطباعة فاتحة دائما</span>}
+                {theme === 'dark' && (
+                  <span
+                    class:list={[
+                      'poster-menu__note',
+                      ...textClassOf({ variant: 'fine', ink: 'muted' }),
+                    ]}
+                  >
+                    الطباعة فاتحة دائما
+                  </span>
+                )}
               </span>
             </button>
           ))}
@@ -99,14 +145,18 @@ const themes: ReadonlyArray<ThemeName> = ['light', 'dark'];
       <div class="poster-menu__foot">
         <span class="visually-hidden" role="status" data-status />
         <a
-          class="poster-menu__save"
+          class:list={[
+            'poster-menu__save',
+            ...save.class,
+            ...textClassOf({ variant: 'strong', ink: 'eggshell' }),
+          ]}
           href={`/${posterFile(first, story, 'light')}`}
           download={posterDownload(first, story, 'light')}
           data-poster-save
-          data-hover="fill"
+          data-hover={save['data-hover']}
         >
-          <Icon name="save" class="poster-menu__icon icon--idle" />
-          <Icon name="check" class="poster-menu__icon icon--done" />
+          <Icon name="save" place="poster-menu__icon icon--idle" />
+          <Icon name="check" place="poster-menu__icon icon--done" />
           <span data-label>حفظ الصورة</span>
         </a>
       </div>

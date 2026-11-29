@@ -1,20 +1,7 @@
 .search-row {
   position: relative;
-  background: var(--color-panel);
   content-visibility: auto;
   contain-intrinsic-size: auto 6rem;
-}
-
-:not(.search-row) + .search-row,
-.search-row:first-child {
-  border-start-start-radius: var(--radius-large);
-  border-start-end-radius: var(--radius-large);
-}
-
-.search-row:has(+ :not(.search-row)),
-.search-row:last-child {
-  border-end-start-radius: var(--radius-large);
-  border-end-end-radius: var(--radius-large);
 }
 
 .search-row:not([hidden]) + .search-row::before {
@@ -45,38 +32,14 @@
   text-decoration: none;
 }
 
-.search-row__title {
-  font-size: var(--text-body);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-snug);
-}
-
-.search-row__place {
-  color: var(--color-ink-faint);
-  font-size: var(--text-small);
-}
-
 .search-row__words {
   grid-column: 1 / -1;
   overflow: hidden;
-  color: var(--color-ink-muted);
   font-family: var(--font-naskh);
-  font-size: var(--text-body);
-  line-height: var(--leading-reading);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .search-row--quran .search-row__words {
   display: none;
-}
-
-.search-row mark {
-  color: inherit;
-  background: var(--color-mark);
-  border-radius: var(--radius-small);
-}
-
-.search-row__words mark {
-  background: linear-gradient(var(--color-mark), var(--color-mark)) center / 100% 1.25em no-repeat;
 }

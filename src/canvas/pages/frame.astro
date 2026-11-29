@@ -1,0 +1,161 @@
+---
+import { NodeServices } from '@effect/platform-node';
+import { Effect } from 'effect';
+import '../../styles/index.css';
+import '../../styles/primitives/stack.css';
+import { cellsOf, type Interaction, type RuntimeState } from '../../lib/board';
+import { BOARDS } from '../boards';
+import { readLibrary } from '../library';
+import Tokens from '../Tokens.astro';
+
+export const getStaticPaths = () => [
+  { params: { board: 'tokens' } },
+  ...BOARDS.filter(({ pages }) => pages === undefined).map(({ board }) => ({
+    params: { board: board.name },
+  })),
+];
+
+type Column = {
+  readonly label: string;
+  readonly force?: string;
+  readonly runtime?: {
+    readonly selector: string;
+    readonly attribute: string;
+    readonly value: string;
+  };
+};
+
+const FORCE: Readonly<Record<Interaction, string | undefined>> = {
+  rest: undefined,
+  hover: 'hover',
+  focus: 'focus',
+  press: 'press',
+  disabled: undefined,
+};
+
+const columnsOf = (
+  interactions: ReadonlyArray<Interaction>,
+  runtime: ReadonlyArray<RuntimeState>
+): ReadonlyArray<Column> => [
+  { label: 'rest' },
+  ...interactions.flatMap((interaction) => {
+    const force = FORCE[interaction];
+    return force === undefined ? [] : [{ label: interaction, force }];
+  }),
+  ...runtime.flatMap(({ selector, attribute, values }) =>
+    values.map((value) => ({
+      label: `${attribute}${value === '' ? '' : `=${value}`}`,
+      runtime: { selector, attribute, value },
+    }))
+  ),
+];
+
+const { board: name } = Astro.params;
+const shown = BOARDS.find(({ board }) => board.name === name);
+const library = await Effect.runPromise(Effect.provide(readLibrary, NodeServices.layer));
+const cells = shown === undefined ? [] : cellsOf(shown.board, library);
+const columns =
+  shown === undefined ? [] : columnsOf(shown.board.interactions ?? [], shown.board.runtime ?? []);
+const Component = shown?.component;
+const tone = library.tiles[0]?.color ?? '';
+---
+
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{name}</title>
+  </head>
+  <body class="tone canvas-frame" style={`--tone: ${tone}`} data-frame={name}>
+    {name === 'tokens' && <Tokens library={library} />}
+    {Component !== undefined &&
+      cells.map((cell) => (
+        <section class="canvas-frame__row">
+          <h2 class="canvas-frame__cell" dir="ltr">
+            {cell.name}
+          </h2>
+          <div class="canvas-frame__states">
+            {columns.map((column) => (
+              <div class="canvas-frame__state">
+                <p class="canvas-frame__state-name" dir="ltr">
+                  {column.label}
+                </p>
+                <div
+                  class="canvas-frame__stage"
+                  data-force={column.force}
+                  data-runtime={
+                    column.runtime === undefined ? undefined : JSON.stringify(column.runtime)
+                  }
+                >
+                  <Component {...(cell.props as Record<string, unknown>)}>
+                    {cell.slots?.['default'] !== undefined && (
+                      <Fragment set:html={cell.slots['default']} />
+                    )}
+                  </Component>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    <script>
+      import '../frame';
+    </script>
+    <style is:global>
+      .canvas-frame {
+        margin: 0;
+        padding: var(--space-4);
+      }
+
+      .canvas-frame__row {
+        padding-block: var(--space-4);
+        border-block-end: var(--border-hairline) dashed var(--color-line);
+      }
+
+      .canvas-frame__cell,
+      .canvas-frame__state-name {
+        margin: 0 0 var(--space-2);
+        font:
+          500 0.75rem/1.4 ui-monospace,
+          monospace;
+        color: var(--color-ink-faint);
+        text-align: start;
+      }
+
+      .canvas-frame__cell {
+        color: var(--color-ink-muted);
+      }
+
+      .canvas-frame__states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        align-items: flex-start;
+      }
+
+      .canvas-frame__state {
+        flex: 1 1 auto;
+        min-inline-size: min(100%, 12rem);
+      }
+
+      .canvas-frame__stage {
+        position: relative;
+        outline: 1px dotted color-mix(in oklab, var(--color-line), transparent 50%);
+      }
+
+      .canvas-sample {
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-small);
+        background: var(--color-track);
+        font-size: var(--text-note);
+      }
+
+      .canvas-frame__stage dialog[open] {
+        position: relative;
+        inset: auto;
+        transform: none;
+        margin: 0;
+      }
+    </style>
+  </body>
+</html>

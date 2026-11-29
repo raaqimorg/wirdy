@@ -13,22 +13,30 @@ interface Props {
   data: Hadith;
   body: string;
   slug: string;
-  single?: boolean | undefined;
+  where: 'list' | 'page';
 }
 
-const { guide, data, body, slug, single = false } = Astro.props;
+const { guide, data, body, slug, where } = Astro.props;
+const single = where === 'page';
+const shape =
+  where === 'page'
+    ? { where }
+    : {
+        where,
+        heading: 'h3' as const,
+        name: isOpening(data.title, body) ? undefined : data.title,
+      };
 const copy = hadithCopyOf(data, body);
 const path = hadithPath(guide, slug);
 ---
 
 <Entry
+  {...shape}
   takhrij={data.takhrij}
   id={slug}
   title={data.title}
-  name={isOpening(data.title, body) ? undefined : data.title}
-  heading={single ? undefined : 'h3'}
   rawi={`عن ${data.rawi}`}
-  single={single}
+  text="plain"
 >
   <p>{body.trim()}</p>
   {!single && (
@@ -36,18 +44,20 @@ const path = hadithPath(guide, slug);
       <span class="visually-hidden" role="status" data-status />
       <Button
         variant="text"
-        class="entry__act"
+        text={{ variant: 'label', ink: 'tone' }}
+        place="entry__act"
         aria-label={`نسخ: ${data.title}`}
         data-copy={copy.sabah}
       >
-        <Icon name="copy" class="icon--idle" />
-        <Icon name="check" class="icon--done" />
-        <Icon name="alert" class="icon--fail" />
+        <Icon name="copy" place="icon--idle" />
+        <Icon name="check" place="icon--done" />
+        <Icon name="alert" place="icon--fail" />
         <span data-label>نسخ</span>
       </Button>
       <Button
         variant="text"
-        class="entry__act"
+        text={{ variant: 'label', ink: 'tone' }}
+        place="entry__act"
         href={path}
         aria-label={`صفحة الحديث: ${data.title}`}
       >

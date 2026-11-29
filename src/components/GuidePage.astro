@@ -38,10 +38,8 @@ const description = `${title}: ${label} صحيحة عن النبي ﷺ ${topics}
   description={description}
   image={`/${sectionCardFile({ id: guide, title, color, note: label })}`}
   crumbs={[{ name: title, path }]}
-  emblem={guide}
   color={color}
-  heading={heading}
-  kicker={label}
+  banner={{ where: 'section', forms: 'one', title: heading, emblem: guide, kicker: label }}
 >
   <PosterMenu slot="bar" posters={[poster]} />
   <PageTools>
@@ -52,7 +50,7 @@ const description = `${title}: ${label} صحيحة عن النبي ﷺ ${topics}
       <Group title={Option.getOrUndefined(group)}>
         <EntryList variant="titled">
           {items.map(({ id, data, body = '' }) => (
-            <Hadith guide={guide} data={data} body={body} slug={slugOf(id)} />
+            <Hadith guide={guide} data={data} body={body} slug={slugOf(id)} where="list" />
           ))}
         </EntryList>
       </Group>

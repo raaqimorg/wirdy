@@ -1,0 +1,187 @@
+.text {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+  color: var(--color-ink);
+}
+
+.text--statement {
+  font-size: var(--text-title-1);
+}
+
+.text--title {
+  font-size: var(--text-title-1);
+  font-weight: var(--weight-bold);
+}
+
+.text--headline {
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.text--heading {
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  color: var(--color-ink-muted);
+}
+
+.text--row {
+  font-weight: var(--weight-medium);
+}
+
+.text--body {
+  font-weight: var(--weight-regular);
+}
+
+.text--note {
+  font-size: var(--text-note);
+}
+
+.text--caption {
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-muted);
+}
+
+.text--label {
+  font-size: var(--text-note);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink-muted);
+}
+
+.text--control {
+  font-size: var(--text-note);
+  font-weight: var(--weight-medium);
+}
+
+.text--fine {
+  font-size: var(--text-small);
+}
+
+.text--current {
+  color: inherit;
+}
+
+.text--eggshell {
+  color: var(--color-eggshell);
+}
+
+.text--muted {
+  color: var(--color-ink-muted);
+}
+
+.text--faint {
+  color: var(--color-ink-faint);
+}
+
+.text--tone {
+  color: var(--tone-text);
+}
+
+.text--paper {
+  color: var(--color-paper);
+}
+
+.text--display {
+  font-size: var(--text-title-fluid);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.text--display-long {
+  font-size: var(--text-title-long);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.text--lede {
+  font-size: var(--text-note);
+}
+
+.text--excerpt {
+  line-height: var(--leading-reading);
+  color: var(--color-ink-muted);
+}
+
+.text--input {
+  font-weight: var(--weight-regular);
+}
+
+.text--subhead {
+  font-size: var(--text-note);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  color: var(--color-ink-muted);
+}
+
+.text--kicker {
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink-muted);
+}
+
+.text--reading,
+.text--quran {
+  font-size: var(--text-reading-2);
+  line-height: var(--leading-reading);
+}
+
+.text--reading-page,
+.text--quran-page {
+  font-size: var(--text-title-2);
+  line-height: var(--leading-reading);
+}
+
+.text--quran,
+.text--quran-page {
+  line-height: var(--leading-quran);
+}
+
+.text--title-compact {
+  font-size: var(--text-title-1);
+  font-weight: var(--weight-bold);
+}
+
+.text--strong {
+  font-weight: var(--weight-bold);
+}
+
+@media (min-width: 64rem) {
+  .text--display {
+    font-size: var(--text-title-4);
+  }
+
+  .text--display-long {
+    font-size: var(--text-title-3);
+  }
+
+  .text--lede {
+    font-size: var(--text-title-1);
+  }
+
+  .text--input {
+    font-size: var(--text-title-1);
+  }
+
+  .text--title-compact {
+    font-size: var(--text-body);
+  }
+
+  .text--reading,
+  .text--quran {
+    font-size: var(--text-title-2);
+  }
+
+  .text--reading-page,
+  .text--quran-page {
+    font-size: var(--text-title-3);
+  }
+
+  .text--statement {
+    font-size: var(--text-title-3);
+    line-height: var(--leading-tight);
+  }
+}
