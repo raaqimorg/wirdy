@@ -79,19 +79,30 @@ function readingsOf(proof: Proof, site: Site): ReadonlyArray<ReadonlyArray<numbe
 
 const byLength = Order.mapInput(Order.Number, (phrases: ReadonlyArray<string>) => phrases.length);
 
+function textsOf(
+  spans: ReadonlyArray<Span>,
+  reading: ReadonlyArray<number>
+): ReadonlyArray<string> {
+  const [first, second] = reading.map((index) =>
+    spans.filter((span) => span.source === index).map((span) => span.text)
+  );
+  const across = Option.all([
+    Option.flatMap(Option.fromNullishOr(first), Array.last),
+    Option.flatMap(Option.fromNullishOr(second), Array.head),
+  ]);
+  return [
+    ...(first ?? []),
+    ...(second ?? []),
+    ...Option.match(across, { onNone: () => [], onSome: ([end, start]) => [`${end} ${start}`] }),
+  ];
+}
+
 function missingOn(proof: Proof, forms: Forms, site: Site): ReadonlyArray<string> {
   const spans = proof.claims.text?.spans ?? [];
   const readings = readingsOf(proof, site);
 
   const missing = forms.flatMap((form) => {
-    const ofEach = readings.map((reading) =>
-      missingPhrases(
-        form,
-        reading.flatMap((index) =>
-          spans.filter((span) => span.source === index).map((span) => span.text)
-        )
-      )
-    );
+    const ofEach = readings.map((reading) => missingPhrases(form, textsOf(spans, reading)));
     return Option.getOrElse(Array.head(Array.sort(ofEach, byLength)), () => phrasesIn(form));
   });
   return Array.dedupe(missing);
