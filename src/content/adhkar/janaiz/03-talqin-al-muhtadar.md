@@ -1,6 +1,7 @@
 ---
 title: "تلقين المحتضر"
 headline: "لا إله إلا الله"
+names: ["كلمة التوحيد"]
 occasion: "janaiz"
 order: 3
 count: 1

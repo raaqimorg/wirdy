@@ -1,6 +1,7 @@
 ---
 title: "ذهب الظمأ"
 headline: "دعاء الإفطار: ذهب الظمأ، وابتلت العروق، وثبت الأجر"
+names: ["دعاء الإفطار"]
 occasion: "mawasim"
 order: 2
 count: 1

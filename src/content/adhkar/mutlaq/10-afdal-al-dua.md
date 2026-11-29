@@ -1,6 +1,7 @@
 ---
 title: "أفضل الدعاء"
 headline: "الحمد لله"
+names: ["الحمدلة"]
 occasion: "mutlaq"
 order: 10
 count: 1

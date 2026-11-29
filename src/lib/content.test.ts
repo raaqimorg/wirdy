@@ -338,6 +338,35 @@ describe('the permalinks', () => {
   });
 });
 
+describe('the names', () => {
+  const named = entries.filter(({ data }) => data.names !== undefined);
+  const texts = (name: string) =>
+    new Set(
+      named
+        .filter(({ data }) => (data.names ?? []).includes(name))
+        .map(({ body }) => body.trim().replaceAll(/[ً-ْٰ]/gu, ''))
+    );
+
+  it('never repeat the title of their dhikr', () => {
+    expect(
+      named.filter(({ data }) => (data.names ?? []).includes(data.title)).map(({ path }) => path)
+    ).toEqual([]);
+  });
+
+  it('give a dhikr each name once', () => {
+    expect(
+      named
+        .filter(({ data }) => new Set(data.names).size !== data.names?.length)
+        .map(({ path }) => path)
+    ).toEqual([]);
+  });
+
+  it('are shared only by adhkar of the same text', () => {
+    const names = [...new Set(named.flatMap(({ data }) => data.names ?? []))];
+    expect(names.filter((name) => texts(name).size > 1)).toEqual([]);
+  });
+});
+
 describe('the headlines', () => {
   const headlines = [
     ...entries.map(({ data }) => data.headline),

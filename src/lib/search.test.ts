@@ -124,6 +124,27 @@ describe('match', () => {
     expect(match(said, 'البخاري')!.hits).toEqual([2, 0]);
   });
 
+  it('finds a dhikr by a name it is known by, as by its title', () => {
+    const named = [
+      rowOf({ title: 'لا', words: 'لا إله إلا الله', place: '' }),
+      rowOf({ title: 'التهليل', names: 'تاج الذكر', words: 'لا إله إلا الله', place: '' }),
+    ];
+    expect(match(named, 'تاج')!.hits).toEqual([1]);
+  });
+
+  it('puts first the rows whose names hold the whole query', () => {
+    const named = [
+      rowOf({ title: 'سيد', names: 'تاج الاستغفار', words: '', place: '' }),
+      rowOf({ title: 'التهليل', names: 'تاج الذكر', words: '', place: '' }),
+    ];
+    expect(match(named, 'تاج الذكر')!.hits).toEqual([1, 0]);
+  });
+
+  it('finds two سور named together by the name of one', () => {
+    const named = [rowOf({ title: 'سورتا السجدة والملك', words: '', place: '' })];
+    expect(match(named, 'سورة الملك')!.hits).toEqual([0]);
+  });
+
   it('matches a word of one or two letters only at the start of a word', () => {
     const short = [
       rowOf({ title: 'ليست', words: '', place: '' }),

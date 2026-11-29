@@ -23,6 +23,7 @@ export const dhikrSchema = Schema.Struct({
   title: text,
   headline: text,
   context: Schema.optionalKey(text),
+  names: Schema.optionalKey(Schema.Array(text).check(Schema.isMinLength(1))),
   occasion: Schema.Literals(OCCASION_IDS),
   order: positive,
   count: positive,

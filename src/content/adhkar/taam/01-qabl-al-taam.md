@@ -2,6 +2,7 @@
 title: "بسم الله"
 headline: "بسم الله"
 context: "قبل الطعام"
+names: ["التسمية"]
 occasion: "taam"
 order: 1
 count: 1

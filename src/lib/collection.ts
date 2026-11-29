@@ -105,6 +105,7 @@ const adhkarRow = (
     const about = [data.when, data.how, data.fadl].filter((part) => part !== undefined).join(' ');
     return {
       title: titleIn(data, section.heading),
+      ...(data.names !== undefined && { names: data.names.join('، ') }),
       words,
       ...Option.match(also, { onNone: () => ({}), onSome: (evening) => ({ also: evening }) }),
       ...(about !== '' && { about }),

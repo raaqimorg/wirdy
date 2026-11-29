@@ -1,6 +1,7 @@
 ---
 title: "اللهم إني ظلمت نفسي"
 headline: "اللهم إني ظلمت نفسي ظلمًا كثيرًا"
+names: ["دعاء أبي بكر الصديق"]
 occasion: "fi-al-salah"
 order: 28
 count: 1
