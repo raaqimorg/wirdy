@@ -1,52 +1,41 @@
 import { Schema } from 'effect';
 
-const role = <V extends string, I extends string, E extends string>(
-  variant: V,
-  inks: ReadonlyArray<I>,
-  elements: ReadonlyArray<E>
-) =>
+const role = <V extends string, I extends string>(variant: V, inks: ReadonlyArray<I>) =>
   Schema.Struct({
     variant: Schema.Literal(variant),
     ink: Schema.optionalKey(inks.length === 0 ? Schema.Never : Schema.Literals(inks)),
-    as: Schema.optionalKey(Schema.Literals(elements)),
   });
 
-export const textProps = Schema.Union([
-  role('statement', ['faint'], ['h1', 'p', 'span']),
-  role('title', ['muted', 'current'], ['a', 'h2', 'h3', 'p', 'span']),
-  role('headline', [], ['h2', 'h3']),
-  role('heading', [], ['h2', 'h3', 'h4']),
-  role('row', ['paper'], ['a', 'span', 'p']),
-  role('body', ['muted', 'current'], ['span', 'p']),
-  role('label', ['tone', 'current', 'eggshell'], ['p', 'span']),
-  role('control', ['current', 'muted'], ['a', 'span', 'p']),
-  role('note', ['muted'], ['dd', 'p', 'span']),
-  role('fine', ['current', 'muted', 'faint'], ['p', 'span']),
-  role('caption', ['faint'], ['dt', 'dd', 'span', 'p']),
-  role('display', ['current'], ['h1']),
-  role('display-long', ['current'], ['h1']),
-  role('lede', ['current'], ['p']),
-  role('strong', ['eggshell'], ['a', 'span', 'p']),
-  role('excerpt', [], ['span']),
-  role('subhead', [], ['h2']),
-  role('kicker', [], ['h2', 'h3', 'h4', 'span']),
-  role('title-compact', [], ['span']),
-  role('reading', [], ['div']),
-  role('reading-page', [], ['div']),
-  role('quran', [], ['div']),
-  role('quran-page', [], ['div']),
-  role('input', [], ['input']),
+export const textStyle = Schema.Union([
+  role('statement', ['faint']),
+  role('title', ['muted', 'current']),
+  role('headline', []),
+  role('heading', []),
+  role('row', ['paper']),
+  role('body', ['muted', 'current']),
+  role('label', ['tone', 'current', 'eggshell']),
+  role('control', ['current', 'muted']),
+  role('note', ['muted']),
+  role('fine', ['current', 'muted', 'faint']),
+  role('caption', ['faint']),
+  role('display', ['current']),
+  role('display-long', ['current']),
+  role('lede', ['current']),
+  role('strong', ['eggshell']),
+  role('excerpt', []),
+  role('subhead', []),
+  role('kicker', []),
+  role('title-compact', []),
+  role('reading', []),
+  role('reading-page', []),
+  role('quran', []),
+  role('quran-page', []),
+  role('input', []),
 ]);
 
-export type TextProps = typeof textProps.Type;
+export type TextStyle = typeof textStyle.Type;
 
-type Without<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-
-export type TextStyle = Without<TextProps, 'as'>;
-
-const surfaceElement = Schema.optionalKey(Schema.Literals(['div', 'section', 'article', 'li']));
-
-export const surfaceProps = Schema.Struct({
+export const surfaceStyle = Schema.Struct({
   kind: Schema.Literals([
     'inverse',
     'panel',
@@ -70,18 +59,16 @@ export const surfaceProps = Schema.Struct({
     'swatch-day',
     'swatch-night',
   ]),
-  as: surfaceElement,
 });
 
-export type SurfaceProps = typeof surfaceProps.Type;
+export type SurfaceStyle = typeof surfaceStyle.Type;
 
-export const controlProps = Schema.Struct({
+export const controlStyle = Schema.Struct({
   feedback: Schema.Literals(['fill', 'lift', 'tone', 'line', 'dim', 'self']),
   ring: Schema.Literals(['outside', 'inside']),
-  href: Schema.optionalKey(Schema.String),
 });
 
-export type ControlProps = typeof controlProps.Type;
+export type ControlStyle = typeof controlStyle.Type;
 
 export const textClassOf = ({ variant, ink }: TextStyle): ReadonlyArray<string> => [
   'text',
@@ -89,7 +76,7 @@ export const textClassOf = ({ variant, ink }: TextStyle): ReadonlyArray<string> 
   ...(ink === undefined ? [] : [`text--${ink}`]),
 ];
 
-export const surfaceClassOf = ({ kind }: Without<SurfaceProps, 'as'>): ReadonlyArray<string> => [
+export const surfaceClassOf = ({ kind }: SurfaceStyle): ReadonlyArray<string> => [
   'surface',
   `surface--${kind}`,
 ];
@@ -106,7 +93,7 @@ const HOVER = {
 export const controlOf = ({
   feedback,
   ring,
-}: Omit<ControlProps, 'href'>): {
+}: ControlStyle): {
   readonly class: ReadonlyArray<string>;
   readonly 'data-hover': (typeof HOVER)[keyof typeof HOVER];
 } => ({
