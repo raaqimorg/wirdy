@@ -1,7 +1,7 @@
 ---
-title: "تلقين المحتضر"
+title: "تلقين الشهادة"
 headline: "لا إله إلا الله"
-names: ["كلمة التوحيد"]
+names: ["كلمة التوحيد", "تلقين المحتضر"]
 occasion: "janaiz"
 order: 3
 count: 1

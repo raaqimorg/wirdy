@@ -1,7 +1,8 @@
 ---
-title: "دعاء يوم عرفة"
+title: "تاج الذكر"
+context: "يوم عرفة"
 headline: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد"
-names: ["تاج الذكر"]
+names: ["دعاء يوم عرفة"]
 occasion: "mawasim"
 order: 8
 count: 1

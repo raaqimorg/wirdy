@@ -1,8 +1,7 @@
 ---
-title: "بسم الله"
+title: "التسمية"
 headline: "بسم الله"
 context: "عند إغلاق البيت ليلًا"
-names: ["التسمية"]
 occasion: "bayt"
 order: 4
 count: 1

@@ -1,8 +1,7 @@
 ---
-title: "أعوذ بالله من الشيطان الرجيم"
+title: "الاستعاذة"
 headline: "أعوذ بالله من الشيطان الرجيم"
 context: "عند الرؤيا المكروهة"
-names: ["الاستعاذة"]
 occasion: "istiqaz"
 order: 7
 count: 3
