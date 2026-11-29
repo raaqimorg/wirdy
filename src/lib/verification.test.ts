@@ -239,6 +239,16 @@ describe('the sources', () => {
     expect(status(withSources(dorar, ...other, hdith, sunnah)).state).toBe('unproven');
   });
 
+  it('may go on from one page to the next in the middle of a phrase', () => {
+    const split = [
+      shamelaAt('https://shamela.ws/book/2/9', 'سبحان'),
+      shamelaAt('https://shamela.ws/book/2/10', 'الله، وبحمده'),
+    ];
+    expect(status(withSources(dorar, ...split, hdith, sunnah)).state).toBe('proven');
+    const apart = [split[0]!, shamelaAt('https://shamela.ws/book/2/11', 'الله، وبحمده')];
+    expect(status(withSources(dorar, ...apart, hdith, sunnah)).state).toBe('unproven');
+  });
+
   it('need one page of a site, when another page of it differs', () => {
     const other = { ...shamela, url: 'https://shamela.ws/book/2/2', text: 'سبحان الله' };
     expect(status(withSources(dorar, other, shamela, hdith, sunnah)).state).toBe('proven');
