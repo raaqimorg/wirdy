@@ -98,7 +98,7 @@ describe('adhkarPosterOf', () => {
       'sabah',
       'nawm'
     );
-    expect(long.items[0]?.rest).toBe('wirdy.site/nawm/');
+    expect(long.items[0]?.rest).toBe('wirdy.site/ind-al-nawm/');
     expect(long.items[0]?.suwar[0]?.[0]?.length).toBeLessThan(400 * 'آية طويلة '.length);
   });
 });

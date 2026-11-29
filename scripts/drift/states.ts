@@ -35,12 +35,16 @@ export const VIEWPORTS: ReadonlyArray<Viewport> = [
   { name: '1440', width: 1440, height: 900, scale: 1, touch: false },
 ];
 
-const DHIKR = '/sabah-masaa/ayat-al-kursi/?w=s';
+const DHIKR = '/al-sabah-wa-al-masa/ayat-al-kursi/?w=s';
 const HADITH = `${GUIDES.jumuah.path}al-hubwah/`;
-const SECTION = '/sabah-masaa/?w=s';
+const SECTION = '/al-sabah-wa-al-masa/?w=s';
 const HISTORY = JSON.stringify({
   version: 1,
-  hrefs: ['/sabah-masaa/#ayat-al-kursi', '/nawm/#al-sajdah-wa-al-mulk', '/salah/#tasbih-ashran'],
+  hrefs: [
+    '/al-sabah-wa-al-masa/#ayat-al-kursi',
+    '/ind-al-nawm/#surata-al-sajdah-wa-al-mulk',
+    '/bad-al-salah/#al-tasbih-ashran',
+  ],
 });
 
 const centre = async (page: Page, selector: string) => {
@@ -157,7 +161,7 @@ export const STATES: ReadonlyArray<State> = [
     path: `/${id}/?w=s`,
     shot: 'page' as const,
   })),
-  { name: 'section-sabah-masaa-evening', path: '/sabah-masaa/?w=m', shot: 'page' },
+  { name: 'section-sabah-masaa-evening', path: '/al-sabah-wa-al-masa/?w=m', shot: 'page' },
   { name: 'dhikr', path: DHIKR, shot: 'page' },
   ...GUIDE_IDS.map((id) => ({ name: `guide-${id}`, path: GUIDES[id].path, shot: 'page' as const })),
   { name: 'hadith', path: HADITH, shot: 'page' },
@@ -165,21 +169,31 @@ export const STATES: ReadonlyArray<State> = [
   { name: 'offline', path: '/bila-ittisal/', shot: 'page' },
   {
     name: 'group-index',
-    path: '/salah/',
+    path: '/bad-al-salah/',
     shot: 'screen',
     act: (page) => centre(page, '.group-index'),
   },
-  { name: 'choices', path: '/salah/', shot: 'screen', act: (page) => centre(page, '.choices') },
-  { name: 'phrases', path: '/salah/', shot: 'screen', act: (page) => centre(page, '.phrase') },
+  {
+    name: 'choices',
+    path: '/bad-al-salah/',
+    shot: 'screen',
+    act: (page) => centre(page, '.choices'),
+  },
+  {
+    name: 'phrases',
+    path: '/bad-al-salah/',
+    shot: 'screen',
+    act: (page) => centre(page, '.phrase'),
+  },
   {
     name: 'surah-closed',
-    path: '/nawm/',
+    path: '/ind-al-nawm/',
     shot: 'screen',
     act: (page) => centre(page, '.surah__rest'),
   },
   {
     name: 'surah-open',
-    path: '/nawm/',
+    path: '/ind-al-nawm/',
     shot: 'screen',
     act: async (page) => {
       await open(page, '.surah__more');

@@ -73,14 +73,14 @@ export const guideTileOf = (id: Guide, entries: ReadonlyArray<unknown>): Tile =>
 });
 
 export const occasionTileOf = (
-  { id, heading, color }: (typeof OCCASIONS)[number],
+  { id, path, heading, color }: (typeof OCCASIONS)[number],
   entries: ReadonlyArray<Written<Dhikr>>
 ): Tile => ({
   id,
   heading,
   color,
   note: adhkarLabel(entries.filter(({ data }) => listed(data.mode)).length),
-  href: `/${id}/`,
+  href: path,
 });
 
 export const guideTiles: Effect.Effect<ReadonlyArray<Tile>> = Effect.forEach(

@@ -8,11 +8,13 @@ const built = (nawm: string, index = '[]'): Built => ({
   pages: [
     [
       'index.html',
-      bytes(`${card('/sabah-masaa/')}${card('/nawm/')}<a class="bar__brand" href="/">`),
+      bytes(
+        `${card('/al-sabah-wa-al-masa/')}${card('/ind-al-nawm/')}<a class="bar__brand" href="/">`
+      ),
     ],
-    ['nawm/index.html', bytes(nawm)],
-    ['nawm/ayat-al-kursi/index.html', bytes('ayat')],
-    ['sabah-masaa/index.html', bytes('sabah')],
+    ['ind-al-nawm/index.html', bytes(nawm)],
+    ['ind-al-nawm/ayat-al-kursi/index.html', bytes('ayat')],
+    ['al-sabah-wa-al-masa/index.html', bytes('sabah')],
     ['bila-ittisal/index.html', bytes('offline')],
     ['search/index.json', bytes(index)],
   ],
@@ -22,8 +24,8 @@ const built = (nawm: string, index = '[]'): Built => ({
 describe('pathOf', () => {
   it.each([
     ['index.html', '/'],
-    ['nawm/index.html', '/nawm/'],
-    ['nawm/ayat-al-kursi/index.html', '/nawm/ayat-al-kursi/'],
+    ['ind-al-nawm/index.html', '/ind-al-nawm/'],
+    ['ind-al-nawm/ayat-al-kursi/index.html', '/ind-al-nawm/ayat-al-kursi/'],
     ['search/index.json', '/search/index.json'],
   ])('serves %s at %s', (file, path) => {
     expect(Option.getOrNull(pathOf(file))).toBe(path);
@@ -36,8 +38,8 @@ describe('pathOf', () => {
 
 describe('prefetchOf', () => {
   it('takes each card the home page opens with, once, in its order', () => {
-    const home = `${card('/sabah-masaa/')}<a class="bar__brand" href="/">${card('/nawm/')}${card('/nawm/')}`;
-    expect(prefetchOf(home)).toEqual(['/sabah-masaa/', '/nawm/']);
+    const home = `${card('/al-sabah-wa-al-masa/')}<a class="bar__brand" href="/">${card('/ind-al-nawm/')}${card('/ind-al-nawm/')}`;
+    expect(prefetchOf(home)).toEqual(['/al-sabah-wa-al-masa/', '/ind-al-nawm/']);
   });
 });
 
@@ -47,14 +49,17 @@ describe('manifestOf', () => {
     const after = manifestOf(built('nawm, changed'));
     expect(Object.keys(before.pages)).toEqual([
       '/',
+      '/al-sabah-wa-al-masa/',
       '/bila-ittisal/',
-      '/nawm/',
-      '/nawm/ayat-al-kursi/',
-      '/sabah-masaa/',
+      '/ind-al-nawm/',
+      '/ind-al-nawm/ayat-al-kursi/',
       '/search/index.json',
     ]);
-    expect(after.pages['/nawm/']).not.toBe(before.pages['/nawm/']);
-    expect({ ...after.pages, '/nawm/': '' }).toEqual({ ...before.pages, '/nawm/': '' });
+    expect(after.pages['/ind-al-nawm/']).not.toBe(before.pages['/ind-al-nawm/']);
+    expect({ ...after.pages, '/ind-al-nawm/': '' }).toEqual({
+      ...before.pages,
+      '/ind-al-nawm/': '',
+    });
   });
 
   it('fingerprints the search index, so a changed index changes no page', () => {
@@ -70,8 +75,8 @@ describe('manifestOf', () => {
   it('prefetches the home page, its cards, the offline page, the index, and every bundle file', () => {
     expect(manifestOf(built('nawm')).prefetch).toEqual([
       '/',
-      '/sabah-masaa/',
-      '/nawm/',
+      '/al-sabah-wa-al-masa/',
+      '/ind-al-nawm/',
       '/bila-ittisal/',
       '/search/index.json',
       '/_astro/site.abcdefgh.css',

@@ -153,7 +153,7 @@ describe('decodeDetails', () => {
       ],
       pages: [
         { key: '/', count: 154 },
-        { key: '/al-jumuah/', count: 7 },
+        { key: '/sunan-al-jumuah/', count: 7 },
       ],
       sources: [
         { id: 'X', count: 87 },

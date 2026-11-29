@@ -1,5 +1,5 @@
 import { Array, String } from 'effect';
-import type { Occasion } from './occasions';
+import { sectionOf, type Occasion } from './occasions';
 import { GUIDES, type Guide } from './site';
 
 export function slugOf(id: string): string {
@@ -7,11 +7,11 @@ export function slugOf(id: string): string {
 }
 
 export function dhikrPath(occasion: Occasion, slug: string): string {
-  return `/${occasion}/${slug}/`;
+  return `${sectionOf(occasion).path}${slug}/`;
 }
 
 export function dhikrAnchor(occasion: Occasion, slug: string): string {
-  return `/${occasion}/#${slug}`;
+  return `${sectionOf(occasion).path}#${slug}`;
 }
 
 export function hadithPath(guide: Guide, slug: string): string {

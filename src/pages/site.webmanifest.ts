@@ -37,7 +37,7 @@ export const GET: APIRoute = ({ site }) => {
         purpose: 'maskable',
       },
     ],
-    shortcuts: OCCASIONS.map(({ id, title }) => ({ name: title, url: `/${id}/` })),
+    shortcuts: OCCASIONS.map(({ path, title }) => ({ name: title, url: path })),
   };
   return new Response(JSON.stringify(manifest, null, 2), {
     headers: { 'content-type': 'application/manifest+json; charset=utf-8' },

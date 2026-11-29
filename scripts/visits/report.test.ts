@@ -159,19 +159,21 @@ describe('pageLabel', () => {
   });
 
   test('names a section and a dhikr in it by the section', () => {
-    expect(Option.getOrNull(pageLabel('/sabah-masaa/'))).toBe('الصباح والمساء');
-    expect(Option.getOrNull(pageLabel('/sabah-masaa/ayat-al-kursi/'))).toBe('الصباح والمساء');
+    expect(Option.getOrNull(pageLabel('/al-sabah-wa-al-masa/'))).toBe('الصباح والمساء');
+    expect(Option.getOrNull(pageLabel('/al-sabah-wa-al-masa/ayat-al-kursi/'))).toBe(
+      'الصباح والمساء'
+    );
   });
 
   test('names a guide and a hadith in it by the guide', () => {
-    expect(Option.getOrNull(pageLabel('/al-jumuah/'))).toBe('سنن الجمعة');
+    expect(Option.getOrNull(pageLabel('/sunan-al-jumuah/'))).toBe('سنن الجمعة');
     expect(Option.getOrNull(pageLabel('/al-tibb-al-nabawi/al-asal/'))).toBe('الطب النبوي');
   });
 
   test('names no other page', () => {
     expect(Option.isNone(pageLabel('/wp-login.php'))).toBe(true);
-    expect(Option.isNone(pageLabel('/sabah-masaa/a/b/'))).toBe(true);
-    expect(Option.isNone(pageLabel('sabah-masaa/'))).toBe(true);
+    expect(Option.isNone(pageLabel('/al-sabah-wa-al-masa/a/b/'))).toBe(true);
+    expect(Option.isNone(pageLabel('al-sabah-wa-al-masa/'))).toBe(true);
   });
 });
 
@@ -267,9 +269,9 @@ describe('reportText', () => {
       ],
       pages: [
         { key: '/', count: 154 },
-        { key: '/al-jumuah/', count: 7 },
-        { key: '/taam/', count: 3 },
-        { key: '/taam/bismillah/', count: 2 },
+        { key: '/sunan-al-jumuah/', count: 7 },
+        { key: '/al-taam-wa-al-sharab/', count: 3 },
+        { key: '/al-taam-wa-al-sharab/bismillah/', count: 2 },
       ],
       sources: [
         { id: 'X', count: 87 },

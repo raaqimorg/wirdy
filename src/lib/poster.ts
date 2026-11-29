@@ -155,7 +155,7 @@ export const adhkarPosterOf = (
   form: Form
 ): Effect.Effect<Poster, MalformedMarker | PhraseCountMismatch> =>
   Effect.gen(function* () {
-    const path = `/${occasion}/`;
+    const { path } = sectionOf(occasion);
     const chosen = entries
       .filter(
         ({ data }) => data.occasion === occasion && (data.mode === 'both' || data.mode === form)

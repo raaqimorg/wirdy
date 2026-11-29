@@ -27,7 +27,7 @@ When al-Albani changed his ruling (dorar.net shows «تراجع الشيخ»), t
 
 ## Occasions
 
-Each dhikr belongs to one occasion: its folder and its `occasion` field. `src/lib/occasions.ts` holds the order and the headings. The home page shows the sections in that order, as one list with no headings: worship first, then daily life, then what befalls a reader.
+Each dhikr belongs to one occasion: its folder and its `occasion` field. `src/lib/occasions.ts` holds the order, the headings, and each page's `path`, which spells out the heading: «بعد الصلاة» is `/bad-al-salah/`, «الصباح والمساء» `/al-sabah-wa-al-masa/`. The folder and the `occasion` field keep the short id (`salah`, `sabah-masaa`), which also names the emblem, the proofs, and the images. The home page shows the sections in that order, as one list with no headings: worship first, then daily life, then what befalls a reader.
 
 A section answers one question a reader has in the moment: where am I, what am I doing, or what do I feel. Its name says what the reader looks for, and no section is «متفرقة». A section has three to five groups where it can, and a group two to six adhkar. The sections of worship keep the order of the day and the prayer.
 
@@ -66,13 +66,13 @@ A dhikr of two occasions, such as آية الكرسي, has one file in each, wit
 3. Adhkar of one kind stay together under a `group`. Every dhikr on a page has a `group`, so the page shows its index.
 4. Where no moment gives a sequence (the sections from جوامع الدعاء on, and الطب النبوي), the groups go from the most sacred down, or in the order of the need. جوامع الدعاء: the duas that are answered, the good of this world and the next, guidance and steadfastness, repentance and forgiveness, then الاستعاذة. المواسم والحج: the crescent and fasting, then الأضحية, then the rites of الحج. الطعام والشراب: before the meal, the blessing in it, after it, then the guest and the host. البيت والأهل: اللباس, the house at night, الخلاء, then marriage and children. الخروج والسفر: leaving the house and the market, riding, seeing a traveler off, then the journey and the return. الناس والمجالس: السلام, kindness and love, the gathering and the tongue, then sneezing. الهم والغضب: what pleases and what displeases, then worry, الكرب and debt, anger, fear and the enemy, the whispers of الشيطان and الطيرة, then الاستخارة. المرض والرقية: the sick person, then الرقية, then visiting the sick and seeing the afflicted. الموت والجنائز: from the deathbed to the grave. المطر والريح: the wind and the clouds, the rain, the prayer for rain, then the sounds of animals. الطب النبوي: الرقية, the reward of the sick, the principles of treatment, the remedies by their blessing (honey, then Zamzam, then the others, then cupping), then keeping healthy and contagion.
 
-Each group has a Latin slug, such as `/sabah-masaa/#al-hifz`, in `GROUP_SLUGS` (`src/lib/groups.ts`), or the build fails. A slug is lowercase words joined by hyphens, and never equals a dhikr's slug on the same page.
+Each group has a Latin slug, such as `/al-sabah-wa-al-masa/#al-hifz`, in `GROUP_SLUGS` (`src/lib/groups.ts`), or the build fails. A slug is lowercase words joined by hyphens, and never equals a dhikr's slug on the same page.
 
 Where no hadith states an order, the order is for reading only. It is not a sunnah, and the site never says it is.
 
 ## The file
 
-The name is `<order>-<slug>.md`, such as `01-sayyid-al-istighfar.md`. The slug is the permanent id: `nawm/02-ayat-al-kursi.md` has the page `/nawm/ayat-al-kursi/` and the place `/nawm/#ayat-al-kursi`. A new order keeps the link. Never rename a slug without a redirect in `public/_redirects`. `src/lib/permalinks.json` lists every published link, and the tests refuse a missing one. `src/lib/schema.ts` is the full schema.
+The name is `<order>-<slug>.md`, such as `01-sayyid-al-istighfar.md`. The slug spells out the title, in the Latin of the other slugs: `al-` for the article, `wa-` for «و», `-ah` for a closing «ة» (`-at` before a noun it is joined to), no mark for «ء» or «ع», and the spellings already in use (`allahumma`, `bismillah`, `astaghfirullah`, `al-hamdu-lillah`, `subhan-allah`). When two titles on one page are the same, each adds what tells it apart: its `context`, or its count («تاج الذكر» is `taj-al-dhikr-miah-marrah` and `taj-al-dhikr-ashr-marrat`). `nawm/04-ayat-al-kursi.md` has the page `/ind-al-nawm/ayat-al-kursi/` and the place `/ind-al-nawm/#ayat-al-kursi`. A new order keeps the link. A new title may rename the slug, with a redirect from the old link in `public/_redirects`, straight to the new page; a test refuses a published link with no redirect, and a redirect to a page that is not there. `src/lib/permalinks.json` lists every published link, and the tests refuse a missing one. `src/lib/schema.ts` is the full schema.
 
 ```markdown
 ---
@@ -150,7 +150,7 @@ A guide holds sound hadiths to read, not adhkar to say: no count, moment, or car
 
 | Folder   | Heading     | Page                  |
 | -------- | ----------- | --------------------- |
-| `jumuah` | الجمعة      | `/al-jumuah/`         |
+| `jumuah` | سنن الجمعة  | `/sunan-al-jumuah/`   |
 | `tibb`   | الطب النبوي | `/al-tibb-al-nabawi/` |
 
 A guide shows on one page, under a heading for each `group`. Each hadith also has a page of its own, `<page><slug>/`, with its place on the list (`<page>#<slug>`), and the previous and next hadith. Its link is permanent like a dhikr's, and is in `src/lib/permalinks.json`.
