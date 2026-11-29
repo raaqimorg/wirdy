@@ -7,10 +7,10 @@ interface Props {
   ayat: ReadonlyArray<string>;
   rest?: ReadonlyArray<string> | undefined;
   from: number;
-  place?: string | undefined;
+  label?: string | undefined;
 }
 
-const { ayat, rest = [], from, place } = Astro.props;
+const { ayat, rest = [], from, label } = Astro.props;
 const folded = rest.length > 0;
 ---
 
@@ -33,11 +33,11 @@ const folded = rest.length > 0;
         data-hover="fill"
       >
         <span class="surah__closed">
-          أكمل القراءة{place && <span class="visually-hidden">{`، ${place}`}</span>}
+          أكمل القراءة{label && <span class="visually-hidden">{`، ${label}`}</span>}
           {`، ${ayatLabel(rest.length)}`}
         </span>
         <span class="surah__opened">
-          إخفاء{place && <span class="visually-hidden">{`، ${place}`}</span>}
+          إخفاء{label && <span class="visually-hidden">{`، ${label}`}</span>}
         </span>
         <Icon name="chevron" place="surah__chevron" />
       </summary>

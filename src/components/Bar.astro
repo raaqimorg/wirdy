@@ -7,13 +7,13 @@ import SectionMenu from './SectionMenu.astro';
 import { SITE } from '../lib/site';
 
 interface Props {
-  place: 'home' | 'section';
+  where: 'home' | 'section';
 }
 
-const { place } = Astro.props;
-const home = place === 'home';
-const stage = place === 'section';
-const menu = place === 'section';
+const { where } = Astro.props;
+const home = where === 'home';
+const stage = where === 'section';
+const menu = where === 'section';
 const label = 'ابحث في الأذكار';
 ---
 

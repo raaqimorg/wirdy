@@ -5,16 +5,16 @@ import Icon from './Icon.astro';
 import type { EmblemName } from '../lib/emblems';
 
 type Top =
-  | { place: 'section'; forms: 'one'; kicker: string }
-  | { place: 'section'; forms: 'two'; kicker: string; eveningKicker: string }
+  | { where: 'section'; forms: 'one'; kicker: string }
+  | { where: 'section'; forms: 'two'; kicker: string; eveningKicker: string }
   | {
-      place: 'entry';
+      where: 'entry';
       forms: 'one';
       up: { href: string; label: string };
       lede?: string | undefined;
     }
   | {
-      place: 'entry';
+      where: 'entry';
       forms: 'two';
       up: { href: string; label: string };
       lede?: string | undefined;
@@ -29,12 +29,12 @@ type Props = Top & {
 const props = Astro.props;
 const { title, emblem, forms } = props;
 const turns = forms === 'two';
-const up = props.place === 'entry' ? props.up : undefined;
-const lede = props.place === 'entry' ? props.lede : undefined;
-const evening = props.place === 'entry' && props.forms === 'two' ? props.evening : undefined;
-const kicker = props.place === 'section' ? props.kicker : undefined;
+const up = props.where === 'entry' ? props.up : undefined;
+const lede = props.where === 'entry' ? props.lede : undefined;
+const evening = props.where === 'entry' && props.forms === 'two' ? props.evening : undefined;
+const kicker = props.where === 'section' ? props.kicker : undefined;
 const eveningKicker =
-  props.place === 'section' && props.forms === 'two' ? props.eveningKicker : undefined;
+  props.where === 'section' && props.forms === 'two' ? props.eveningKicker : undefined;
 const long = title.length > 24;
 const kickerClass = ['banner__kicker', ...textClassOf({ variant: 'control', ink: 'current' })];
 ---

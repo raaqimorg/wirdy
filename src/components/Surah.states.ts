@@ -12,7 +12,7 @@ export const BOARD = board({
     ayat: opaque<ReadonlyArray<string>>(),
     rest: Schema.optionalKey(opaque<ReadonlyArray<string>>()),
     from: Schema.Number,
-    place: Schema.optionalKey(Schema.String),
+    label: Schema.optionalKey(Schema.String),
   }),
   interactions: ['rest', 'hover', 'focus', 'press'],
   runtime: [{ selector: 'details', attribute: 'open', values: [''] }],
@@ -27,7 +27,7 @@ export const BOARD = board({
             const { shown, rest } = foldOf(ayat);
             return {
               name: 'folded',
-              props: { ayat: shown, rest, from: data.from?.[0] ?? 1, place: surahLabel(2) },
+              props: { ayat: shown, rest, from: data.from?.[0] ?? 1, label: surahLabel(2) },
             };
           })
       ),

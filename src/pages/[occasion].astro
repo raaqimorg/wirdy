@@ -46,14 +46,14 @@ const description = `${title}: ${label} مما ثبت عن النبي ﷺ، با
   banner={
     hasVariants
       ? {
-          place: 'section',
+          where: 'section',
           forms: 'two',
           title: heading,
           emblem: id,
           kicker: labelAt('sabah'),
           eveningKicker: labelAt('masaa'),
         }
-      : { place: 'section', forms: 'one', title: heading, emblem: id, kicker: label }
+      : { where: 'section', forms: 'one', title: heading, emblem: id, kicker: label }
   }
 >
   <PosterMenu slot="bar" posters={posters} />

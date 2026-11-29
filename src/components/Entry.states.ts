@@ -24,10 +24,10 @@ export const BOARD = board({
   name: 'Entry',
   layer: 'composite',
   props: Schema.Union([
-    Schema.Struct({ ...fields, place: Schema.Literal('page') }),
+    Schema.Struct({ ...fields, where: Schema.Literal('page') }),
     Schema.Struct({
       ...fields,
-      place: Schema.Literals(['list', 'choice']),
+      where: Schema.Literals(['list', 'choice']),
       heading: Schema.Literals(['h2', 'h3', 'h4']).annotateKey({ element: true }),
       name: Schema.optionalKey(Schema.String),
     }),

@@ -7,9 +7,9 @@ import type { Dhikr } from '../lib/schema';
 import { takhrijLine } from '../lib/takhrij';
 
 type Place =
-  | { place: 'page' }
+  | { where: 'page' }
   | {
-      place: 'list' | 'choice';
+      where: 'list' | 'choice';
       heading: 'h2' | 'h3' | 'h4';
       name?: string | undefined;
     };
@@ -29,9 +29,9 @@ type Props = Place & {
 
 const props = Astro.props;
 const { takhrij, id, title, count, moment, how, rawi, fadl, text, time } = props;
-const single = props.place === 'page';
-const Heading = props.place === 'page' ? undefined : props.heading;
-const name = props.place === 'page' ? undefined : props.name;
+const single = props.where === 'page';
+const Heading = props.where === 'page' ? undefined : props.heading;
+const name = props.where === 'page' ? undefined : props.name;
 const reading = `${text === 'quran' ? 'quran' : 'reading'}${single ? '-page' : ''}` as const;
 const quiet = textClassOf({ variant: 'note', ink: 'muted' });
 const field = textClassOf({ variant: 'caption', ink: 'faint' });
@@ -45,7 +45,7 @@ const fold = single ? {} : { class: 'entry__more' };
   class:list={[
     'entry',
     single && 'entry--single',
-    props.place === 'choice' && 'entry--nested',
+    props.where === 'choice' && 'entry--nested',
     text !== 'plain' && `entry--${text}`,
     time && `entry--${time}`,
     ...surfaceClassOf({ kind: 'panel' }),

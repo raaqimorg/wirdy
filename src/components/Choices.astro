@@ -23,7 +23,7 @@ const forms = Effect.runSync(formsOf(entries));
       </h3>
       <ol>
         {items.map(({ id, data, body = '' }) => (
-          <Dhikr data={data} body={body} slug={slugOf(id)} place="choice" heading="h4" />
+          <Dhikr data={data} body={body} slug={slugOf(id)} where="choice" heading="h4" />
         ))}
       </ol>
     </li>

@@ -15,9 +15,9 @@ import type { Dhikr } from '../lib/schema';
 import { fullTitle, isOpening } from '../lib/title';
 import { formOf } from '../lib/variants';
 
-type Place = { place: 'page' } | { place: 'list' | 'choice'; heading: 'h2' | 'h3' | 'h4' };
+type Where = { where: 'page' } | { where: 'list' | 'choice'; heading: 'h2' | 'h3' | 'h4' };
 
-type Props = Place & {
+type Props = Where & {
   data: Dhikr;
   body: string;
   slug: string;
@@ -25,7 +25,7 @@ type Props = Place & {
 
 const props = Astro.props;
 const { data, body, slug } = props;
-const single = props.place === 'page';
+const single = props.where === 'page';
 
 const text = body.trim();
 const suwar = suwarOf(data, text);
@@ -45,11 +45,11 @@ const phrases = data.counts === undefined ? [] : Effect.runSync(phrasesOf(text, 
 const plain = Option.isNone(suwar) && data.counts === undefined;
 const title = fullTitle(data);
 const opening = isOpening(data.title, Effect.runSync(formOf(text, 'sabah')));
-const place =
-  props.place === 'page'
-    ? { place: props.place }
+const shape =
+  props.where === 'page'
+    ? { where: props.where }
     : {
-        place: props.place,
+        where: props.where,
         heading: props.heading,
         name: opening ? undefined : data.title,
       };
@@ -58,7 +58,7 @@ const kind = data.quran ? 'quran' : prose;
 ---
 
 <Entry
-  {...place}
+  {...shape}
   takhrij={data.takhrij}
   id={slug}
   title={title}
@@ -75,7 +75,7 @@ const kind = data.quran ? 'quran' : prose;
         ayat={shown}
         rest={rest}
         from={data.from?.[i] ?? 1}
-        place={folds.length > 1 ? surahLabel(i + 1) : undefined}
+        label={folds.length > 1 ? surahLabel(i + 1) : undefined}
       />
     ))}
     {phrases.map((phrase) => (
