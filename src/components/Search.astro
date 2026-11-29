@@ -9,14 +9,14 @@ import SearchHead from './SearchHead.astro';
 import SearchRow from './SearchRow.astro';
 import type { SearchRow as Row } from '../lib/collection';
 import type { EmblemName } from '../lib/emblems';
-import { OCCASIONS } from '../lib/occasions';
-import { GUIDE_IDS, GUIDES } from '../lib/site';
+import { sectionOf } from '../lib/occasions';
+import { GUIDES, isGuide, SECTION_IDS } from '../lib/site';
 import { classes as css } from '../styles/components/search.classes';
 
-const sections: { id: EmblemName; heading: string; color: string }[] = [
-  ...OCCASIONS,
-  ...GUIDE_IDS.map((id) => ({ id, heading: GUIDES[id].heading, color: GUIDES[id].color })),
-];
+const sections: ReadonlyArray<{ id: EmblemName; heading: string; color: string }> = SECTION_IDS.map(
+  (id) =>
+    isGuide(id) ? { id, heading: GUIDES[id].heading, color: GUIDES[id].color } : sectionOf(id)
+);
 const tries = ['السفر', 'الاستخارة', 'الكرب', 'النوم', 'العافية', 'سيد الاستغفار'];
 const blank: Row = {
   title: '',

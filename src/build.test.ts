@@ -9,7 +9,7 @@ import { adhkarLabel } from './lib/arabic';
 import { homeCardFile } from './lib/card';
 import { ICON_VERSION, markSvg } from './lib/mark';
 import { PALETTE } from './lib/palette';
-import { GUIDE_IDS, GUIDES, RAAQIM, SITE } from './lib/site';
+import { GUIDE_IDS, GUIDES, isGuide, RAAQIM, SECTION_IDS, SITE } from './lib/site';
 
 let html = '';
 let notFound = '';
@@ -262,7 +262,7 @@ describe('built site', () => {
   });
 
   it('ends each list page with the other sections, never itself', () => {
-    const sections = [...sectionPages, ...guidePages];
+    const sections = SECTION_IDS;
     for (const id of sections) {
       const page = own(id);
       const related = page.match(/<nav class="related container"[\s\S]*?<\/nav>/gu)!;
@@ -283,7 +283,10 @@ describe('built site', () => {
   });
 
   it('opens a menu of every section from an icon in the bar of each page but home and the 404 page', () => {
-    const sections = [...sectionPages, ...guidePages];
+    const sections: ReadonlyArray<string> = [
+      ...SECTION_IDS.filter((id) => !isGuide(id)),
+      ...SECTION_IDS.filter((id) => isGuide(id)),
+    ];
     for (const path of [...sections, 'ind-al-nawm/ayat-al-kursi']) {
       const bar = barOf(own(path));
       expect(bar).toMatch(
