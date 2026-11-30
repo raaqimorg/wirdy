@@ -663,7 +663,7 @@ describe('built site', () => {
     );
   });
 
-  it('points a dhikr said in more than one place to its first page, and shares its own', () => {
+  it('points a dhikr said in more than one place to the page CANONICAL_PAGES names, and shares its own', () => {
     const first = 'https://wirdy.site/al-sabah-wa-al-masa/ayat-al-kursi/';
     for (const path of ['al-sabah-wa-al-masa', 'ind-al-nawm', 'bad-al-salah']) {
       const page = own(`${path}/ayat-al-kursi`);
