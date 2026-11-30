@@ -786,7 +786,7 @@ describe('built site', () => {
         );
       }
       expect(page).toMatch(
-        /<div class="poster-menu__foot"><span[^>]*><\/span><a class="poster-menu__save[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)+<span data-label>حفظ الصورة<\/span><\/a><\/div>/u
+        /<div class="poster-menu__foot"><span[^>]*><\/span><a class="poster-menu__save[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)+<span class="answer__label--idle">حفظ الصورة<\/span><span class="answer__label--done" data-answer="yes">تم<\/span><\/a><\/div>/u
       );
     }
   });
@@ -940,9 +940,9 @@ describe('built site', () => {
 
   it('paints the mobile toolbar with the same paper the page uses, in both schemes', () => {
     expect(html).toMatch(
-      /<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content="#060f13"/u
+      /<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content="#060f13" data-paper="dark"/u
     );
-    expect(html).toMatch(/<meta name="theme-color" content="#d6d6cd"/u);
+    expect(html).toMatch(/<meta name="theme-color" content="#d6d6cd" data-paper="light"/u);
     const source = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8');
     expect(source).toContain('--color-paper: #d6d6cd');
     expect(source).toContain('--color-paper: #060f13');

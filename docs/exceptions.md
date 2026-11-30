@@ -42,7 +42,7 @@ On a page's banner and on the home page's cards, an emblem's one lit shape enter
 The site follows the device's mode. The «المظهر» button in every footer (`components/ThemeToggle.astro`) flips it, and `localStorage` keeps the choice under `theme`. The owner asked for it.
 
 - The ordinary way is to follow the device only, with no button and no script.
-- The inline script in `src/layouts/Paper.astro` sets a saved choice as `data-theme` on `<html>` before the first paint, so the page never flashes. It also sets both `theme-color` metas to the chosen paper.
+- The inline script in `src/layouts/Paper.astro` sets a saved choice as `data-theme` on `<html>` before the first paint, so the page never flashes. It also sets both `theme-color` metas to the chosen paper, each named by its `data-paper`.
 - Two states: the button starts from the device's mode, and a click flips it. A click back to the device's mode forgets the choice. There is no «automatic» state.
 - The label «المظهر» never changes. `aria-pressed` says whether dark is on. The script sets it on load, on click, and when the device's mode changes.
 - `src/styles/tokens.css` holds the dark colors twice: for a dark device with no saved light choice, and for a saved dark choice. A test fails when they differ. Each block sets `--tone-shade`, which darkens the occasion colors by 10% (the night step in [`design-system.md`](design-system.md)).
@@ -96,7 +96,7 @@ Each dhikr has a copy button, in its card's foot and on its page. It copies the 
 - The ordinary way is to select the text. That still works, and gives the count once.
 - `src/lib/copy.ts` writes the copy at build time into `data-copy`, and `data-copy-masaa` for an evening form. The script copies the shown form. So the words are in the page twice.
 - قرآن copies as Tanzil gives it: one آية on each line, a blank line between سور, no ornaments. A dhikr with `counts` gives one phrase on each line, with its count.
-- When the copy works, the button's icon turns into a check and grows from 60%, and its label reads «نسخ الذكر». When it fails, the icon turns into an alert and the label reads «تعذر النسخ», so a failure shows in words, not by an icon alone. Both turn back after 2.5 seconds (`data-copied`, and `icon--idle`, `icon--done`, and `icon--fail` in `icon.css`). A screen reader hears the same words from a hidden `role="status"`.
+- When the copy works, the button's icon turns into a check and grows from 60%, and its label reads «نسخ الذكر». When it fails, the icon turns into an alert and the label reads «تعذر النسخ», so a failure shows in words, not by an icon alone. Both turn back after 2.5 seconds. `components/Answer.astro` renders every icon and every label a button can show, and `answer.css` shows the ones that match its `data-copied`, so the script sets one attribute and never rewrites a label. A screen reader hears the shown label's words from a hidden `role="status"`.
 - Without JavaScript, `<noscript>` hides the button.
 
 ## A colored layer sits behind the top of a page with a color
