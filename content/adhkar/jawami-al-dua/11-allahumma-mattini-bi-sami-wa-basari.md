@@ -4,7 +4,7 @@ headline: "اللهم متعني بسمعي وبصري، واجعلهما الو
 count: 1
 mode: "both"
 quran: false
-group: "العافية والرزق"
+group: "العافية"
 takhrij:
   grader: "الألباني"
   source: "صحيح الترمذي ٣٦٠٤"

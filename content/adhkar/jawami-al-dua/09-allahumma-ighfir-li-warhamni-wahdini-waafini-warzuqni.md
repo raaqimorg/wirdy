@@ -4,7 +4,7 @@ headline: "اللهم اغفر لي، وارحمني، واهدني، وعافن
 count: 1
 mode: "both"
 quran: false
-group: "العافية والرزق"
+group: "العافية"
 takhrij:
   grader: "مسلم"
   source: "صحيح مسلم ٢٦٩٧"

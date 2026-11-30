@@ -4,7 +4,7 @@ headline: "اللهم إني أعوذ بك من الفقر، والقلة، وا
 count: 1
 mode: "both"
 quran: false
-group: "الاستعاذة من الهم والفقر"
+group: "الرزق والدين"
 takhrij:
   grader: "الألباني"
   source: "صحيح أبي داود ١٥٤٤"

@@ -4,7 +4,7 @@ headline: "اللهم إني أعوذ بك من غلبة الدين، وغلبة
 count: 1
 mode: "both"
 quran: false
-group: "الاستعاذة من الهم والفقر"
+group: "الرزق والدين"
 takhrij:
   grader: "الألباني"
   source: "صحيح النسائي ٥٤٩٠"

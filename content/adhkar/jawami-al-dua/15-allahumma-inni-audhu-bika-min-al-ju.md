@@ -4,7 +4,7 @@ headline: "اللهم إني أعوذ بك من الجوع، فإنه بئس ا�
 count: 1
 mode: "both"
 quran: false
-group: "الاستعاذة من الهم والفقر"
+group: "الرزق والدين"
 takhrij:
   grader: "الألباني"
   source: "صحيح أبي داود ١٥٤٧"
