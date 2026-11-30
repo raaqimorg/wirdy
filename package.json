@@ -27,7 +27,7 @@
     "format": "oxfmt && prettier --write \"src/**/*.astro\"",
     "format:check": "oxfmt --check && prettier --check \"src/**/*.astro\"",
     "test": "vitest run",
-    "test:scripts": "bun test scripts",
+    "test:scripts": "bun test ./scripts/",
     "test:build": "vitest run --config vitest.build.config.ts",
     "opengraph": "bun scripts/opengraph/build.ts",
     "opengraph:adhkar": "bun scripts/opengraph/adhkar.ts",
