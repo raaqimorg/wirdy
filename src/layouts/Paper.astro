@@ -175,8 +175,8 @@ const structuredData = {
           } catch (error) {}
           mark();
         }
-        const override = location.search.match(/w=([sm])/u);
-        if (override) choose(override[1]);
+        const asked = new URLSearchParams(location.search).get('w');
+        if (asked === 's' || asked === 'm') choose(asked);
         else root.dataset.wird = kept() || period();
         document.addEventListener('DOMContentLoaded', mark);
         window.addEventListener('pageshow', function (event) {
@@ -299,7 +299,11 @@ const structuredData = {
           if (form && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
             event.preventDefault();
             choose(form.dataset.wirdForm);
-            if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+            const address = new URL(location.href);
+            if (address.searchParams.has('w')) {
+              address.searchParams.delete('w');
+              history.replaceState(null, '', address.pathname + address.search + address.hash);
+            }
           }
           const copy = event.target.closest('[data-copy]');
           if (copy) {
