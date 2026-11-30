@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { BANNER_PAPERS, bannerFile } from './banner';
 import { EMBLEMS } from './emblems';
 import { markSvg, PETALS } from './mark';
 import { OCCASIONS } from './occasions';
@@ -92,5 +93,65 @@ describe('the logo doc', () => {
 describe('the imagery doc', () => {
   it('describes the emblem of every section, and no other', () => {
     expect([...rows(doc('imagery')).keys()]).toEqual(Object.keys(EMBLEMS));
+  });
+});
+
+describe('the README', () => {
+  const root = process.cwd();
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  const filesUnder = (folder: string, extension: string) =>
+    readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' }).filter((file) =>
+      file.endsWith(extension)
+    );
+  const proofs = filesUnder('verification', '.json').map(
+    (file) =>
+      JSON.parse(readFileSync(join(root, 'verification', file), 'utf8')) as {
+        readonly sources: ReadonlyArray<{ readonly state: string }>;
+      }
+  );
+
+  it('counts what content/ and verification/ hold', () => {
+    const counts = [
+      OCCASIONS.length,
+      filesUnder('content/adhkar', '.md').length,
+      proofs.length,
+      proofs.flatMap(({ sources }) => sources.filter(({ state }) => state === 'present')).length,
+      GUIDE_IDS.length,
+      GUIDE_IDS.flatMap((guide) => filesUnder(`content/${guide}`, '.md')).length,
+    ].map((count) => count.toLocaleString('en-US'));
+    const table = readme
+      .split('\n')
+      .filter((line) => line.startsWith('|'))
+      .find((line) => /^\|\s*\d/u.test(line));
+    expect(
+      table
+        ?.slice(1, -1)
+        .split('|')
+        .map((cell) => cell.trim())
+    ).toEqual(counts);
+  });
+
+  it.each(BANNER_PAPERS)('shows the %s banner that src/lib/banner.ts names', (paper) => {
+    expect(readme).toContain(bannerFile(paper));
+    expect(existsSync(join(root, bannerFile(paper)))).toBe(true);
+  });
+
+  it('shows every image in .github, and each one is there', () => {
+    const shown = [...readme.matchAll(/\.github\/(readme_[\w-]+\.webp)/gu)].map(([, file]) => file);
+    const kept = readdirSync(join(root, '.github')).filter((file) => file.startsWith('readme_'));
+    expect(new Set(shown)).toEqual(new Set(kept));
+  });
+
+  it('closes on the promise of the home page', () => {
+    expect(readme.trimEnd()).toMatch(
+      new RegExp(`>${SITE.promise.before} ﷺ${SITE.promise.after} ${SITE.promise.more}</p>$`, 'u')
+    );
+  });
+
+  it('asks for the Bun that package.json names', () => {
+    const { packageManager } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      readonly packageManager: string;
+    };
+    expect(readme).toContain(`[Bun](https://bun.sh) ${packageManager.replace('bun@', '')}`);
   });
 });
