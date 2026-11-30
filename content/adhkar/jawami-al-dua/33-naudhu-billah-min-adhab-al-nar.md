@@ -4,7 +4,7 @@ headline: "نعوذ بالله من الفتن ما ظهر منها وما بط�
 count: 1
 mode: "both"
 quran: false
-group: "الاستعاذة من الفتن والعذاب"
+group: "المغفرة والنجاة"
 takhrij:
   grader: "مسلم"
   source: "صحيح مسلم ٢٨٦٧"

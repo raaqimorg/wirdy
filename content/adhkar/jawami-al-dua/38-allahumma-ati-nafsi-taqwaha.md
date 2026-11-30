@@ -4,7 +4,7 @@ headline: "اللهم آت نفسي تقواها، وزكها أنت خير من
 count: 1
 mode: "both"
 quran: false
-group: "الاستعاذة من الفتن والعذاب"
+group: "الاستعاذة من الشرور"
 takhrij:
   grader: "مسلم"
   source: "صحيح مسلم ٢٧٢٢"

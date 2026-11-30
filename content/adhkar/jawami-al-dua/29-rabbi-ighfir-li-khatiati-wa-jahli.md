@@ -4,7 +4,7 @@ headline: "رب اغفر لي خطيئتي وجهلي، وإسرافي في أم
 count: 1
 mode: "both"
 quran: false
-group: "التوبة والمغفرة"
+group: "المغفرة والنجاة"
 takhrij:
   grader: "البخاري"
   source: "صحيح البخاري ٦٣٩٨"

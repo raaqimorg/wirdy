@@ -4,7 +4,7 @@ headline: "اللهم رب جبرائيل وميكائيل ورب إسرافيل
 count: 1
 mode: "both"
 quran: false
-group: "الاستعاذة من الفتن والعذاب"
+group: "المغفرة والنجاة"
 takhrij:
   grader: "الألباني"
   source: "صحيح النسائي ٥٥٣٤"

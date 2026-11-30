@@ -4,7 +4,7 @@ headline: "اللهم فأيما مؤمن سببته فاجعل ذلك له قر
 count: 1
 mode: "both"
 quran: false
-group: "التوبة والمغفرة"
+group: "المغفرة والنجاة"
 takhrij:
   grader: "البخاري"
   source: "صحيح البخاري ٦٣٦١"
