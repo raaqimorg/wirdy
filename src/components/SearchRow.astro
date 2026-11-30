@@ -1,5 +1,6 @@
 ---
 import { surfaceClassOf, textClassOf } from '../lib/primitives';
+import { placeOf } from '../lib/search';
 import type { SearchRow } from '../lib/collection';
 import { classes as css } from '../styles/components/search-row.classes';
 
@@ -7,8 +8,8 @@ interface Props {
   row: SearchRow;
 }
 
-const { title, names, words, also, about, source, heading, color, emblem, group, quran, href } =
-  Astro.props.row;
+const { row } = Astro.props;
+const { title, words, color, quran, href } = row;
 ---
 
 <li
@@ -18,7 +19,6 @@ const { title, names, words, also, about, source, heading, color, emblem, group,
     ...surfaceClassOf({ kind: 'band' }),
   ]}
   data-search-row
-  data-search-section={emblem}
 >
   <a
     class:list={[css['search-row__link'], 'tone']}
@@ -32,16 +32,12 @@ const { title, names, words, also, about, source, heading, color, emblem, group,
     <span class:list={textClassOf({ variant: 'fine', ink: 'faint' })}>
       <span data-search-name></span>
       <span class="visually-hidden" data-search-where>
-        {group ? `${heading}، ${group}` : heading}
+        {placeOf(row)}
       </span>
     </span>
     <span
       class:list={[css['search-row__words'], ...textClassOf({ variant: 'excerpt' })]}
       data-search-words
-      data-names={names}
-      data-also={also}
-      data-about={about}
-      data-source={source}
     >
       {words}
     </span>

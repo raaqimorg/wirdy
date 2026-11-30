@@ -14,6 +14,7 @@ import {
   match,
   nameOf,
   nearestOf,
+  placeOf,
   ranges,
   rowOf,
   searchRowSchema,
@@ -71,21 +72,10 @@ export const fillRow = (
     const link = yield* element(item, 'a', HTMLAnchorElement);
     link.href = row.href;
     link.style.setProperty('--tone', row.color);
-    item.dataset['searchSection'] = row.emblem;
     item.classList.toggle('search-row--quran', row.quran === true);
     (yield* part(item, 'title', HTMLElement)).textContent = row.title;
-    const words = yield* part(item, 'words', HTMLElement);
-    words.textContent = row.words;
-    if (row.names === undefined) delete words.dataset['names'];
-    else words.dataset['names'] = row.names;
-    if (row.also === undefined) delete words.dataset['also'];
-    else words.dataset['also'] = row.also;
-    if (row.about === undefined) delete words.dataset['about'];
-    else words.dataset['about'] = row.about;
-    if (row.source === undefined) delete words.dataset['source'];
-    else words.dataset['source'] = row.source;
-    (yield* part(item, 'where', HTMLElement)).textContent =
-      row.group === undefined ? row.heading : `${row.heading}، ${row.group}`;
+    (yield* part(item, 'words', HTMLElement)).textContent = row.words;
+    (yield* part(item, 'where', HTMLElement)).textContent = placeOf(row);
     return item;
   });
 
@@ -162,6 +152,8 @@ const history = {
   },
 };
 
+type Filled = { readonly data: SearchRow; readonly item: HTMLElement };
+
 type Entry = {
   readonly item: HTMLElement;
   readonly href: string;
@@ -174,31 +166,19 @@ type Entry = {
   readonly row: ReturnType<typeof rowOf>;
 };
 
-const entryOf = (item: HTMLElement): Effect.Effect<Entry, MissingElement> =>
+const entryOf = ({ data, item }: Filled): Effect.Effect<Entry, MissingElement> =>
   Effect.gen(function* () {
-    const title = yield* part(item, 'title', HTMLElement);
-    const words = yield* part(item, 'words', HTMLElement);
-    const name = yield* part(item, 'name', HTMLElement);
-    const where = yield* part(item, 'where', HTMLElement);
-    const text = { title: textOf(title), words: textOf(words) };
-    const link = yield* element(item, 'a', HTMLAnchorElement);
+    const text = { title: data.title, words: data.words };
     return {
       item,
-      href: link.getAttribute('href') ?? '',
-      section: item.dataset['searchSection'] ?? '',
-      title,
-      name,
-      words,
-      names: words.dataset['names'] ?? '',
+      href: data.href,
+      section: data.emblem,
+      title: yield* part(item, 'title', HTMLElement),
+      name: yield* part(item, 'name', HTMLElement),
+      words: yield* part(item, 'words', HTMLElement),
+      names: data.names ?? '',
       text,
-      row: rowOf({
-        ...text,
-        names: words.dataset['names'],
-        also: words.dataset['also'],
-        about: words.dataset['about'],
-        source: words.dataset['source'],
-        place: textOf(where),
-      }),
+      row: rowOf({ ...data, place: placeOf(data) }),
     };
   });
 
@@ -222,7 +202,10 @@ const headOf = (template: Element): Effect.Effect<Head, MissingElement> =>
     return { section, head, count: yield* part(head, 'count', HTMLElement) };
   });
 
-export const mountSearch = (root: HTMLElement): Effect.Effect<void, MissingElement> =>
+export const mountSearch = (
+  root: HTMLElement,
+  filled: ReadonlyArray<Filled>
+): Effect.Effect<void, MissingElement> =>
   Effect.gen(function* () {
     const input = yield* part(root, 'input', HTMLInputElement);
     const clear = yield* part(root, 'clear', HTMLButtonElement);
@@ -236,10 +219,7 @@ export const mountSearch = (root: HTMLElement): Effect.Effect<void, MissingEleme
       (item): item is HTMLElement => item instanceof HTMLElement
     );
 
-    const items = [...list.querySelectorAll('[data-search-row]')].filter(
-      (item): item is HTMLElement => item instanceof HTMLElement
-    );
-    const entries = yield* Effect.forEach(items, entryOf);
+    const entries = yield* Effect.forEach(filled, entryOf);
     const rows = entries.map(({ row }) => row);
     const byHref = new Map(entries.map((entry) => [entry.href, entry]));
     const hrefs = new Set(byHref.keys());
@@ -283,7 +263,6 @@ export const mountSearch = (root: HTMLElement): Effect.Effect<void, MissingEleme
       const query = input.value;
       clear.hidden = query === '';
       showRecent(query.trim());
-      storage.write(SHEET_KEY, query);
       const exact = match(rows, query);
       const none = Option.match(exact, { onNone: () => false, onSome: (m) => m.hits.length === 0 });
       const near = none ? nearestOf(rows, query) : Option.none();
@@ -332,6 +311,11 @@ export const mountSearch = (root: HTMLElement): Effect.Effect<void, MissingEleme
       }
     };
 
+    const ask = (query: string) => {
+      input.value = query;
+      input.dispatchEvent(new Event('input'));
+    };
+
     input.addEventListener('input', render);
     input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') input.blur();
@@ -350,8 +334,7 @@ export const mountSearch = (root: HTMLElement): Effect.Effect<void, MissingEleme
     });
     for (const word of root.querySelectorAll('[data-search-try]')) {
       word.addEventListener('click', () => {
-        input.value = textOf(word);
-        render();
+        ask(textOf(word));
       });
     }
     const opened = (event: MouseEvent) => {
@@ -373,8 +356,7 @@ export const mountSearch = (root: HTMLElement): Effect.Effect<void, MissingEleme
       if (event.key === HISTORY_KEY || event.key === null) showRecent(input.value.trim());
     });
     clear.addEventListener('click', () => {
-      input.value = '';
-      render();
+      ask('');
       input.focus();
     });
     render();
@@ -393,9 +375,14 @@ export const mountSheet = (sheet: HTMLDialogElement): Effect.Effect<void, Missin
     });
 
     const fill = Effect.gen(function* () {
-      const rows = yield* loadRows(index);
-      list.append(...(yield* Effect.forEach(rows, (row) => fillRow(template, row))));
-      yield* mountSearch(root);
+      const filled = yield* Effect.forEach(yield* loadRows(index), (data) =>
+        Effect.map(fillRow(template, data), (item): Filled => ({ data, item }))
+      );
+      list.append(...filled.map(({ item }) => item));
+      yield* mountSearch(root, filled);
+    });
+    input.addEventListener('input', () => {
+      storage.write(SHEET_KEY, input.value);
     });
     const loading = yield* Effect.cached(fill);
     const run = Effect.runForkWith(yield* Effect.context());

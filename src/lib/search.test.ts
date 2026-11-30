@@ -1,6 +1,7 @@
 import { Option } from 'effect';
 import { describe, expect, it } from 'vitest';
 import {
+  placeOf,
   fold,
   markedOf,
   match as matchOption,
@@ -257,5 +258,14 @@ describe('windowOf', () => {
     expect(to).toBeGreaterThan(at + 3);
     expect(text[to]).toBe(' ');
     expect(to - from).toBeLessThanOrEqual(150);
+  });
+});
+
+describe('placeOf', () => {
+  it('is the section, then the group when there is one', () => {
+    expect(placeOf({ heading: 'جوامع الدعاء' })).toBe('جوامع الدعاء');
+    expect(placeOf({ heading: 'جوامع الدعاء', group: 'الدين والدنيا' })).toBe(
+      'جوامع الدعاء، الدين والدنيا'
+    );
   });
 });
