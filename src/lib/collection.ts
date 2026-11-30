@@ -4,7 +4,15 @@ import { adhkarLabel, hadithLabel } from './arabic';
 import type { EmblemName } from './emblems';
 import { foldOf, suwarOf } from './lead';
 import { listed, OCCASIONS, type Occasion } from './occasions';
-import { canonicalPathsOf, dhikrAnchor, dhikrPath, hadithAnchor, slugOf } from './permalink';
+import {
+  CANONICAL_PAGES,
+  canonicalPathsOf,
+  dhikrAnchor,
+  dhikrPath,
+  hadithAnchor,
+  slugOf,
+  type UnnamedCanonical,
+} from './permalink';
 import { orderOf, placeOf, type Dhikr, type Hadith } from './schema';
 import { GUIDE_IDS, GUIDES, SECTION_IDS, type Guide } from './site';
 import { NAMES_JOIN, type SearchRow } from './search';
@@ -65,14 +73,18 @@ export const hadithsOf = (guide: Guide): Effect.Effect<ReadonlyArray<HadithEntry
       )
   );
 
-export const adhkarCanonicals: Effect.Effect<ReadonlyMap<string, string>> = Effect.map(
+export const adhkarCanonicals: Effect.Effect<
+  ReadonlyMap<string, string>,
+  UnnamedCanonical
+> = Effect.flatMap(
   Effect.forEach(OCCASIONS, ({ id }) => adhkarOf(id)),
   (lists) =>
     canonicalPathsOf(
       lists.flat().map(({ id, data }) => ({
         path: dhikrPath(data.occasion, slugOf(id)),
         headline: data.headline,
-      }))
+      })),
+      CANONICAL_PAGES
     )
 );
 

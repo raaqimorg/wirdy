@@ -42,7 +42,7 @@ A function name is a noun with a short word for what it does. Use the word the c
 | ---------------- | ----------------------------------- | ----------------------------------------- |
 | `<noun>Of`       | derives a value from its input      | `cardOf`, `slugOf`, `statusOf`, `formOf`  |
 | `<noun>sOf`      | derives a list                      | `phrasesOf`, `claimsOf`, `spansOf`        |
-| `read<Noun>`     | reads files from the disk           | `readAdhkar`, `readProofs`, `readPending` |
+| `read<Noun>`     | reads files from the disk           | `readAdhkar`, `readProofs`, `readHadiths` |
 | `parse<Noun>`    | turns text into a typed value       | `parseVariants`                           |
 | `to<Noun>`       | converts a value into another form  | `toArabicDigits`                          |
 | `<noun>Label`    | writes Arabic words for a reader    | `adhkarLabel`, `timesLabel`, `formLabel`  |

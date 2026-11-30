@@ -1,6 +1,7 @@
 ---
 import { controlOf, surfaceClassOf, textClassOf } from '../lib/primitives';
 import Button from './Button.astro';
+import Answer from './Answer.astro';
 import Icon from './Icon.astro';
 import {
   FORMATS,
@@ -11,7 +12,6 @@ import {
   type Poster,
   type ThemeName,
 } from '../lib/poster';
-import { classes as icon } from '../styles/components/icon.classes';
 import { classes as css } from '../styles/components/poster-menu.classes';
 
 interface Props {
@@ -162,9 +162,7 @@ const save = controlOf({ feedback: 'tone', ring: 'outside' });
           data-poster-save
           data-hover={save['data-hover']}
         >
-          <Icon name="save" place={`${css['poster-menu__icon']} ${icon['icon--idle']}`} />
-          <Icon name="check" place={`${css['poster-menu__icon']} ${icon['icon--done']}`} />
-          <span data-label>حفظ الصورة</span>
+          <Answer icon="save" idle="حفظ الصورة" done="تم" place={css['poster-menu__icon']} />
         </a>
       </div>
     </dialog>

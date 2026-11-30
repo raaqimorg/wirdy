@@ -1,6 +1,7 @@
 /* oxlint-disable no-await-in-loop -- one page at a time, so a site is never flooded */
 const PATHS = [];
 const PAUSE = 3000;
+const RIYADH_OFFSET = 3 * 60 * 60 * 1000;
 
 const SITES = {
   'dorar.net': {
@@ -49,7 +50,7 @@ async function read() {
       captures.push({
         site,
         url: new URL(path, location.origin).href,
-        capturedAt: new Date().toISOString().slice(0, 10),
+        capturedAt: new Date(Date.now() + RIYADH_OFFSET).toISOString().slice(0, 10),
         title: path.startsWith('/urn/')
           ? page.querySelector('.crumbs').textContent.replaceAll(/\s+/gu, ' ').trim()
           : page.title,

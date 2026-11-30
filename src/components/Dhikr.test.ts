@@ -363,7 +363,7 @@ describe('Dhikr', () => {
     const html = await render(base, 'سبحان الله');
     expect(html).toContain('<li class="entry surface surface--panel" id="sayyid-al-istighfar">');
     expect(html).toMatch(
-      /<button type="button" data-hover="line" aria-label="نسخ: سيد الاستغفار" data-copy="سبحان الله\n\nصحيح البخاري \(١\)" class="button button--text [^"]*entry__act">[\s\S]*?<span data-label>نسخ<\/span>/u
+      /<button type="button" data-hover="line" aria-label="نسخ: سيد الاستغفار" data-copy="سبحان الله\n\nصحيح البخاري \(١\)" class="button button--text [^"]*entry__act">[\s\S]*?<span class="answer__label--idle">نسخ<\/span>/u
     );
     expect(html).toMatch(
       /<a href="\/al-sabah-wa-al-masa\/sayyid-al-istighfar\/" data-hover="line" aria-label="صفحة الذكر: سيد الاستغفار" class="button button--text [^"]*entry__act">\s*<span>صفحة الذكر<\/span>/u
@@ -384,7 +384,7 @@ describe('Dhikr', () => {
       /<span class="visually-hidden" role="status" data-status><\/span>\s*<button type="button" data-hover="line" aria-label="نسخ: سيد الاستغفار"/u
     );
     expect(html).toMatch(
-      /class="icon icon--line icon--idle"[\s\S]*?class="icon icon--line icon--done"[\s\S]*?class="icon icon--line icon--fail"[\s\S]*?<span data-label>نسخ<\/span>/u
+      /class="icon icon--line answer__icon--idle"[\s\S]*?class="icon icon--line answer__icon--done"[\s\S]*?class="icon icon--line answer__icon--fail"[\s\S]*?<span class="answer__label--idle">نسخ<\/span><span class="answer__label--done" data-answer="yes">نسخ الذكر<\/span><span class="answer__label--fail" data-answer="failed">تعذر النسخ<\/span>/u
     );
   });
 });

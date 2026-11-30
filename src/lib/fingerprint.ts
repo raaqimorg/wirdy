@@ -30,10 +30,6 @@ export function fingerprintOf(claim: Claim, data: Dhikr, body: string): string {
   return hash(provenBy[claim](data, body));
 }
 
-export function wholeFingerprint(data: Dhikr, body: string): string {
-  return hash(CLAIMS.map((claim) => fingerprintOf(claim, data, body)));
-}
-
 export function claimsOf({
   count,
   counts,

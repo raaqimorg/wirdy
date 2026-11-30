@@ -1,7 +1,7 @@
 import { Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
 import { baselineProblems as problemsEffect, type Entry } from './baseline';
-import { claimsOf, fingerprintOf, wholeFingerprint } from './fingerprint';
+import { claimsOf, fingerprintOf } from './fingerprint';
 import type { Proof } from './proof';
 import type { Dhikr } from './schema';
 
@@ -64,57 +64,37 @@ const proof: Proof = {
   rulings: [],
 };
 
-const pending = { [entry.id]: wholeFingerprint(data, BODY) };
 const proofs = { [entry.id]: proof };
 const broken = { [entry.id]: { ...proof, sources: proof.sources.slice(0, 1) } };
 
 describe('baselineProblems', () => {
-  it('accepts a proven dhikr, and a pending one', () => {
-    expect(baselineProblems([entry], proofs, {})).toEqual([]);
-    expect(baselineProblems([entry], {}, pending)).toEqual([]);
+  it('accepts a proven dhikr', () => {
+    expect(baselineProblems([entry], proofs)).toEqual([]);
   });
 
-  it('accepts a record in progress while its dhikr is pending', () => {
-    expect(baselineProblems([entry], broken, pending)).toEqual([]);
-  });
-
-  it('refuses a dhikr with no proof that is not pending', () => {
-    expect(baselineProblems([entry], {}, {})).toEqual([
-      'kull-waqt/subhan-allah is unproven and not pending',
+  it('refuses a dhikr with no proof, or a record that does not prove it', () => {
+    expect(baselineProblems([entry], {})).toEqual([
+      'kull-waqt/subhan-allah is unproven and must be proven',
     ]);
-    expect(baselineProblems([entry], broken, {})).toEqual([
-      'kull-waqt/subhan-allah is unproven and not pending',
+    expect(baselineProblems([entry], broken)).toEqual([
+      'kull-waqt/subhan-allah is unproven and must be proven',
     ]);
   });
 
   it('refuses a proven dhikr that changed', () => {
     const edited = { ...entry, body: 'سُبْحَانَ اللَّهُ' };
-    expect(baselineProblems([edited], proofs, {})).toEqual([
-      'kull-waqt/subhan-allah is changed and not pending',
+    expect(baselineProblems([edited], proofs)).toEqual([
+      'kull-waqt/subhan-allah is changed and must be proven',
     ]);
   });
 
-  it('refuses a proven dhikr that is still pending', () => {
-    expect(baselineProblems([entry], proofs, pending)).toEqual([
-      'kull-waqt/subhan-allah is proven and must leave the pending list',
-    ]);
-  });
-
-  it('refuses a pending dhikr that changed', () => {
-    const edited = { ...entry, data: { ...data, count: 3 } };
-    expect(baselineProblems([edited], {}, pending)).toEqual([
-      'kull-waqt/subhan-allah changed while pending and must be proven',
-    ]);
-  });
-
-  it('refuses a record and a pending entry of a dhikr that is gone', () => {
-    expect(baselineProblems([], proofs, pending)).toEqual([
+  it('refuses a record of a dhikr that is gone', () => {
+    expect(baselineProblems([], proofs)).toEqual([
       'kull-waqt/subhan-allah has a record but no dhikr',
-      'kull-waqt/subhan-allah is pending but no dhikr',
     ]);
   });
 
   it('keeps a proof when the order changes', () => {
-    expect(baselineProblems([{ ...entry, data: { ...data, order: 9 } }], proofs, {})).toEqual([]);
+    expect(baselineProblems([{ ...entry, data: { ...data, order: 9 } }], proofs)).toEqual([]);
   });
 });

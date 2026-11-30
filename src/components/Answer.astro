@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+import { classes as css } from '../styles/components/answer.classes';
+
+interface Props {
+  icon: IconName;
+  idle: string;
+  done: string;
+  fail?: string | undefined;
+  place?: string | undefined;
+}
+
+const { icon, idle, done, fail, place } = Astro.props;
+const iconOf = (state: 'idle' | 'done' | 'fail') =>
+  [css[`answer__icon--${state}`], place].filter(Boolean).join(' ');
+---
+
+<Icon name={icon} place={iconOf('idle')} />
+<Icon name="check" place={iconOf('done')} />
+{fail !== undefined && <Icon name="alert" place={iconOf('fail')} />}
+<span class={css['answer__label--idle']}>{idle}</span>
+<span class={css['answer__label--done']} data-answer="yes">
+  {done}
+</span>
+{fail !== undefined && (
+  <span class={css['answer__label--fail']} data-answer="failed">
+    {fail}
+  </span>
+)}

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
+import { Window } from 'happy-dom';
 import { OCCASIONS, OCCASION_IDS } from './lib/occasions';
 import { adhkarLabel } from './lib/arabic';
 import { homeCardFile } from './lib/card';
@@ -54,6 +55,20 @@ const metaOf = (page: string, attr: string, name: string) =>
   page.match(
     new RegExp(`<meta ${attr}="${name.replaceAll(/[+]/gu, '\\$&')}" content="([^"]*)"`, 'u')
   )?.[1];
+const openedAt = async (path: string, query: string) => {
+  const page = new Window({
+    url: `${SITE.url}/${path}/${query}`,
+    settings: {
+      enableJavaScriptEvaluation: true,
+      suppressInsecureJavaScriptEnvironmentWarning: true,
+      disableJavaScriptFileLoading: true,
+      handleDisabledFileLoadingAsSuccess: true,
+    },
+  });
+  page.document.write(readFileSync(join(DIST, path, 'index.html'), 'utf8'));
+  await page.happyDOM.waitUntilComplete();
+  return page;
+};
 const pngSize = (file: string) => {
   const png = readFileSync(join(DIST, file));
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
@@ -340,6 +355,27 @@ describe('built site', () => {
     expect(html).toContain("sessionStorage.setItem('wird', period() + form)");
     expect(html).toContain('saved[0] === period() ? saved[1] : null');
     expect(html).not.toContain('form.hash');
+  });
+
+  it.each([
+    ['?view=m&w=s', 's'],
+    ['?show=s&w=m', 'm'],
+    ['?w=m&utm_source=x', 'm'],
+  ])('reads the form from the w parameter alone, in %s', async (query, form) => {
+    const page = await openedAt('al-sabah-wa-al-masa', query);
+    expect(page.document.documentElement.dataset['wird']).toBe(form);
+    await page.happyDOM.close();
+  });
+
+  it('drops only the w parameter when the reader switches the form', async () => {
+    const page = await openedAt('al-sabah-wa-al-masa', '?utm_source=x&w=s#top');
+    const evening = page.document.querySelector('[data-wird-form="m"]');
+    if (!(evening instanceof page.HTMLElement)) throw new TypeError('no evening switch');
+    evening.click();
+    expect(page.document.documentElement.dataset['wird']).toBe('m');
+    expect(page.location.search).toBe('?utm_source=x');
+    expect(page.location.hash).toBe('#top');
+    await page.happyDOM.close();
   });
 
   it('listens for touches, passively, so iOS Safari shows the press state', () => {
@@ -663,7 +699,7 @@ describe('built site', () => {
     );
   });
 
-  it('points a dhikr said in more than one place to its first page, and shares its own', () => {
+  it('points a dhikr said in more than one place to the page CANONICAL_PAGES names, and shares its own', () => {
     const first = 'https://wirdy.site/al-sabah-wa-al-masa/ayat-al-kursi/';
     for (const path of ['al-sabah-wa-al-masa', 'ind-al-nawm', 'bad-al-salah']) {
       const page = own(`${path}/ayat-al-kursi`);
@@ -750,7 +786,7 @@ describe('built site', () => {
         );
       }
       expect(page).toMatch(
-        /<div class="poster-menu__foot"><span[^>]*><\/span><a class="poster-menu__save[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)+<span data-label>حفظ الصورة<\/span><\/a><\/div>/u
+        /<div class="poster-menu__foot"><span[^>]*><\/span><a class="poster-menu__save[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)+<span class="answer__label--idle">حفظ الصورة<\/span><span class="answer__label--done" data-answer="yes">تم<\/span><\/a><\/div>/u
       );
     }
   });
@@ -904,9 +940,9 @@ describe('built site', () => {
 
   it('paints the mobile toolbar with the same paper the page uses, in both schemes', () => {
     expect(html).toMatch(
-      /<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content="#060f13"/u
+      /<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content="#060f13" data-paper="dark"/u
     );
-    expect(html).toMatch(/<meta name="theme-color" content="#d6d6cd"/u);
+    expect(html).toMatch(/<meta name="theme-color" content="#d6d6cd" data-paper="light"/u);
     const source = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8');
     expect(source).toContain('--color-paper: #d6d6cd');
     expect(source).toContain('--color-paper: #060f13');

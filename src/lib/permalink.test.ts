@@ -1,3 +1,4 @@
+import { Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
 import {
   canonicalPathsOf,
@@ -40,28 +41,41 @@ describe('the links of a hadith of الطب النبوي', () => {
 });
 
 describe('the canonical page of a dhikr', () => {
-  const canonical = canonicalPathsOf([
+  const kursi = [
     { path: '/al-sabah-wa-al-masa/ayat-al-kursi/', headline: 'آية الكرسي' },
     { path: '/bad-al-salah/ayat-al-kursi/', headline: 'آية الكرسي' },
     { path: '/ind-al-nawm/ayat-al-kursi/', headline: 'آية الكرسي' },
-    { path: '/ind-al-nawm/bismika-allahumma-amutu-wa-ahya/', headline: 'باسمك اللهم أموت وأحيا' },
-  ]);
+  ];
+  const alone = {
+    path: '/ind-al-nawm/bismika-allahumma-amutu-wa-ahya/',
+    headline: 'باسمك اللهم أموت وأحيا',
+  };
+  const canonicalOf = (pages: typeof kursi, named: ReadonlyArray<string>) =>
+    Effect.runSync(canonicalPathsOf(pages, named));
 
-  it('is the first page in site order that shares its headline', () => {
-    expect(canonical.get('/al-sabah-wa-al-masa/ayat-al-kursi/')).toBe(
-      '/al-sabah-wa-al-masa/ayat-al-kursi/'
-    );
-    expect(canonical.get('/bad-al-salah/ayat-al-kursi/')).toBe(
-      '/al-sabah-wa-al-masa/ayat-al-kursi/'
-    );
-    expect(canonical.get('/ind-al-nawm/ayat-al-kursi/')).toBe(
-      '/al-sabah-wa-al-masa/ayat-al-kursi/'
-    );
+  it('is the page named for a shared headline, wherever its section sits', () => {
+    const named = ['/bad-al-salah/ayat-al-kursi/'];
+    for (const pages of [[...kursi, alone], [alone, ...kursi].toReversed()]) {
+      const canonical = canonicalOf(pages, named);
+      for (const { path } of kursi)
+        expect(canonical.get(path)).toBe('/bad-al-salah/ayat-al-kursi/');
+    }
   });
 
   it('is the page itself when no other page shares its headline', () => {
-    expect(canonical.get('/ind-al-nawm/bismika-allahumma-amutu-wa-ahya/')).toBe(
-      '/ind-al-nawm/bismika-allahumma-amutu-wa-ahya/'
+    expect(canonicalOf([...kursi, alone], [kursi[0]!.path]).get(alone.path)).toBe(alone.path);
+  });
+
+  it('fails a shared headline with no page named, or with two', () => {
+    expect(() => canonicalOf(kursi, [])).toThrow('name exactly one of them in CANONICAL_PAGES');
+    expect(() => canonicalOf(kursi, [kursi[0]!.path, kursi[1]!.path])).toThrow(
+      'name exactly one of them in CANONICAL_PAGES'
+    );
+  });
+
+  it('fails a named page whose headline no other page shares', () => {
+    expect(() => canonicalOf([...kursi, alone], [kursi[0]!.path, alone.path])).toThrow(
+      'shares its headline with no other page'
     );
   });
 });
