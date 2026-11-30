@@ -6,6 +6,7 @@
 @import "./primitives/surface.css";
 @import "./primitives/control.css";
 @import "./components/icon.css";
+@import "./components/answer.css";
 @import "./components/mark.css";
 @import "./components/emblem.css";
 @import "./components/badge.css";

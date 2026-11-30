@@ -1,0 +1,35 @@
+.answer__icon--done,
+.answer__icon--fail,
+.answer__label--done,
+.answer__label--fail {
+  display: none;
+}
+
+[data-copied="failed"] .answer__icon--idle,
+[data-copied="failed"] .answer__label--idle,
+[data-copied="yes"] .answer__icon--idle,
+[data-copied="yes"] .answer__label--idle {
+  display: none;
+}
+
+[data-copied="failed"] .answer__icon--fail,
+[data-copied="yes"] .answer__icon--done {
+  display: block;
+}
+
+[data-copied="failed"] .answer__label--fail,
+[data-copied="yes"] .answer__label--done {
+  display: inline;
+}
+
+[data-copied="yes"] .answer__icon--done,
+[data-copied="no"] .answer__icon--idle {
+  animation: answer-swap var(--duration-release) var(--spring);
+}
+
+@keyframes answer-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
