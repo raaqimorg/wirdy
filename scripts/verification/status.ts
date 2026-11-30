@@ -1,6 +1,6 @@
 import { Console, Data, Effect, Record, Schema } from 'effect';
 import { baselineProblems } from '../../src/lib/baseline.ts';
-import { readAdhkar, readPending, readProofs } from '../../src/lib/records.ts';
+import { readAdhkar, readProofs } from '../../src/lib/records.ts';
 import { statusOf, type Status } from '../../src/lib/verification.ts';
 import { argumentsOf, run, UsageError } from '../run.ts';
 
@@ -13,7 +13,6 @@ const program = Effect.gen(function* () {
   );
   const entries = yield* readAdhkar;
   const proofs = yield* readProofs;
-  const pending = yield* readPending;
 
   const states = yield* Effect.forEach(entries, ({ id, data, body }) =>
     Effect.map(statusOf(data, body, Record.get(proofs, id)), (status) => ({ id, ...status }))
@@ -30,12 +29,12 @@ const program = Effect.gen(function* () {
   const count = (state: Status['state']) =>
     String(states.filter((dhikr) => dhikr.state === state).length);
   yield* Console.log(
-    `${count('proven')} proven, ${count('changed')} changed, ${count('unproven')} unproven, ${String(Record.size(pending))} pending`
+    `${count('proven')} proven, ${count('changed')} changed, ${count('unproven')} unproven`
   );
   for (const { id, state, problems } of states) {
     if (state !== 'proven') yield* Console.log(`${id}: ${state} (${problems.join('; ')})`);
   }
-  const broken = yield* baselineProblems(entries, proofs, pending);
+  const broken = yield* baselineProblems(entries, proofs);
   if (broken.length > 0) return yield* new BaselineBroken({ message: broken.join('\n') });
 });
 

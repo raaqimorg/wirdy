@@ -134,13 +134,13 @@ takhrij:
 
 `verification/<occasion>/<slug>.json` holds a dhikr's proof, so a checked dhikr is not checked again. `bun run verification` computes each status. No field says a dhikr is proven.
 
-- `sources`: each page read, with its text as the page gave it. Only dorar.net gives a ruling. Shamela gives the wording in the books. hdith.com and sunnah.com give the wording in the primary collections. Tanzil gives the Quran. alukah.net proves nothing alone. usul.ai searches inside one book of the Turath and Shamela editions, so it finds a hadith's Shamela page, but its text is Shamela's, and it proves nothing alone.
+- `sources`: each page read, with its text as the page gave it. Only dorar.net gives a ruling. Shamela gives the wording in the books. hdith.com and sunnah.com give the wording in the primary collections. Tanzil gives the Quran. alukah.net proves nothing alone. usul.ai searches inside one book of the Turath and Shamela editions, so it finds a hadith's Shamela page, but its text is Shamela's, and it proves nothing alone. Each page carries the `date` it was read, the day in Riyadh (`today` in `scripts/run.ts`, and the capture script), so a page read after midnight there is not dated the day before.
 - A dhikr needs dorar.net and Shamela. Look up hdith.com and sunnah.com, and where they have the book, at least one carries the text. A page not found is `absent`, with the searches tried.
 - `claims`: what the card states (`text`, `count`, `moment`, `manner`, `fadl`, `takhrij`), each with the exact words of a source. The count, moment, and fadl are in the cited dorar.net page. «كل وقت» and «جوامع الدعاء» state no moment (`TIMELESS` in `src/lib/occasions.ts`), so a dhikr there claims one only with a `when` or a `context`, and moving a dhikr between them keeps its proof.
 - `differences`: a phrase a source lacks, with the reason. `commanded`: the hadith commands it, and another source gives the words. `carried`: the hadith gives one form and says the other is the same. `narration`: editions or narrations differ. `reported`: the hadith reports he said it, and another source gives the words. A Quran text, and a `commanded` or `reported` text, needs words of its own hadith on each Shamela, hdith.com, and sunnah.com page, so a page of another hadith never passes. Every one of those pages holds words the proof cites. When two sources disagree on a ruling or a wording, ask the owner.
 - `rulings`: the other rulings on dorar.net.
 
-A proof ends when what it proves changes. A change of order, title, names, group, form, ayat, or note ends nothing. `verification/pending.json` lists the adhkar not proven yet. It only shrinks: the tests refuse a dhikr that is neither proven nor pending, and a pending dhikr that changes.
+A proof ends when what it proves changes. A change of order, title, names, group, form, ayat, or note ends nothing. Every dhikr is proven: `src/lib/proofs.test.ts` refuses a dhikr with no proof, a dhikr that changed since its proof, and a record whose dhikr is gone. A new dhikr comes with its record in the same change.
 
 ## The guides
 

@@ -1,6 +1,7 @@
 ---
 import Button from './Button.astro';
 import Entry from './Entry.astro';
+import Answer from './Answer.astro';
 import Icon from './Icon.astro';
 import Phrase from './Phrase.astro';
 import Surah from './Surah.astro';
@@ -15,7 +16,6 @@ import type { Dhikr } from '../lib/schema';
 import { fullTitle, isOpening } from '../lib/title';
 import { formOf } from '../lib/variants';
 import { classes as entry } from '../styles/components/entry.classes';
-import { classes as icon } from '../styles/components/icon.classes';
 
 type Where = { where: 'page' } | { where: 'list' | 'choice'; heading: 'h2' | 'h3' | 'h4' };
 
@@ -96,10 +96,7 @@ const kind = data.quran ? 'quran' : prose;
         data-copy={copy.sabah}
         data-copy-masaa={Option.getOrUndefined(copy.masaa)}
       >
-        <Icon name="copy" place={icon['icon--idle']} />
-        <Icon name="check" place={icon['icon--done']} />
-        <Icon name="alert" place={icon['icon--fail']} />
-        <span data-label>نسخ</span>
+        <Answer icon="copy" idle="نسخ" done="نسخ الذكر" fail="تعذر النسخ" />
       </Button>
       <Button
         variant="text"

@@ -1,27 +1,28 @@
-import { Array, Effect, FileSystem, Order, Path, Schema } from 'effect';
+import { Array, Data, Effect, FileSystem, Order, Path, Schema } from 'effect';
 import matter from 'gray-matter';
 import type { Entry } from './baseline';
 import { slugOf } from './permalink';
 import { decodeProof, type Proof } from './proof';
-import { decodeDhikr, decodeHadith, STRICT } from './schema';
+import { decodeDhikr, decodeHadith } from './schema';
 import type { Guide } from './site';
 
 export const RECORDS = 'verification';
-export const PENDING = `${RECORDS}/pending.json`;
 const ADHKAR = 'content/adhkar';
 
-const pendingSchema = Schema.Record(Schema.String, Schema.String);
+const parseJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-export type Pending = typeof pendingSchema.Type;
-
-export const decodePending = Schema.decodeUnknownEffect(pendingSchema, STRICT);
-
-export const parseJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
+export class MissingFolder extends Data.TaggedError('MissingFolder')<{
+  readonly message: string;
+}> {}
 
 const filesUnder = (folder: string, extension: string) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    if (!(yield* fs.exists(folder))) return [];
+    if (!(yield* fs.exists(folder))) {
+      return yield* new MissingFolder({
+        message: `no ${folder} folder here: run this from the root of the repository`,
+      });
+    }
     const paths = yield* fs.readDirectory(folder, { recursive: true });
     return Array.sort(
       Array.filter(paths, (path) => path.endsWith(extension)),
@@ -77,10 +78,7 @@ export const readHadiths = (guide: Guide) =>
 
 export const readProofs = Effect.gen(function* () {
   const path = yield* Path.Path;
-  const files = Array.filter(
-    yield* filesUnder(RECORDS, '.json'),
-    (file) => file !== 'pending.json'
-  );
+  const files = yield* filesUnder(RECORDS, '.json');
   const proofs = yield* Effect.forEach(files, (file) =>
     Effect.map(
       Effect.flatMap(readJson(path.join(RECORDS, file)), decodeProof),
@@ -88,10 +86,4 @@ export const readProofs = Effect.gen(function* () {
     )
   );
   return Object.fromEntries(proofs);
-});
-
-export const readPending = Effect.gen(function* () {
-  const fs = yield* FileSystem.FileSystem;
-  if (!(yield* fs.exists(PENDING))) return {};
-  return yield* Effect.flatMap(readJson(PENDING), decodePending);
 });

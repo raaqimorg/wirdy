@@ -1,6 +1,7 @@
 ---
 import Button from './Button.astro';
 import Entry from './Entry.astro';
+import Answer from './Answer.astro';
 import Icon from './Icon.astro';
 import { hadithCopyOf } from '../lib/copy';
 import { hadithPath } from '../lib/permalink';
@@ -8,7 +9,6 @@ import type { Hadith } from '../lib/schema';
 import type { Guide } from '../lib/site';
 import { isOpening } from '../lib/title';
 import { classes as entry } from '../styles/components/entry.classes';
-import { classes as icon } from '../styles/components/icon.classes';
 
 interface Props {
   guide: Guide;
@@ -51,10 +51,7 @@ const path = hadithPath(guide, slug);
         aria-label={`نسخ: ${data.title}`}
         data-copy={copy.sabah}
       >
-        <Icon name="copy" place={icon['icon--idle']} />
-        <Icon name="check" place={icon['icon--done']} />
-        <Icon name="alert" place={icon['icon--fail']} />
-        <span data-label>نسخ</span>
+        <Answer icon="copy" idle="نسخ" done="نسخ الذكر" fail="تعذر النسخ" />
       </Button>
       <Button
         variant="text"

@@ -97,6 +97,9 @@ export function fold(text: string): Folded {
   return { out, map };
 }
 
+export const placeOf = ({ heading, group }: Pick<SearchRow, 'heading' | 'group'>): string =>
+  group === undefined ? heading : `${heading}، ${group}`;
+
 export function rowOf(entry: {
   readonly title: string;
   readonly names?: string | undefined;
