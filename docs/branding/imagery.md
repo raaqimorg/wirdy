@@ -69,6 +69,14 @@ Each section has a poster: every dhikr of the page, or every hadith, in full, wi
 - The Quran is in full, except a folded سورة longer than 3,000 letters (in «النوم», الإسراء والزمر and السجدة والملك), which shows the opening the page shows, then «وتتمتها في» and the page's address.
 - `src/lib/poster.ts` decides what a poster says and names its file by its fingerprint, `public/posters/<slug>/<format>-<paper>-<print>.png`. A test fails when a poster is missing or left over: run `bun run posters`. It draws only what changed, and refuses a poster that does not fit its frame. Raise `POSTER_TEMPLATE` when only the drawing changes ([`exceptions.md`](../exceptions.md#each-section-has-posters-named-by-their-fingerprint)).
 
+## The README images
+
+The README opens with a banner and three screenshots, each in light and dark, so it shows the site in the reader's mode on GitHub.
+
+- The banner is the mark and «وِردي» in the site's ink, on no paper, so it sits on GitHub's own background. `bun run readme:banner` draws it (`scripts/readme/banner.ts`) at 2560 by 1280, saves it as WebP, and points the README at the new name. `src/lib/banner.ts` names each file by a fingerprint of what it draws, and `src/lib/branding.test.ts` fails when the README shows another name: run the script when the mark, the name, or an ink changes, and raise `BANNER_TEMPLATE` when only the drawing changes.
+- The screenshots are the home page, the morning and evening section in its morning form, and search for «النوم». Take them on the iPhone 17 Pro Max simulator, with the site added to the Home Screen as a web app, so no Safari bar shows, and the status bar set to 9:41 with full signal and battery (`xcrun simctl status_bar <udid> override`). Switch the mode with `xcrun simctl ui <udid> appearance dark`. Save each at half size, 660 px wide, with the screen's rounded corners, as `.github/readme_screenshot_<page>_<mode>mode.webp`.
+- Take the screenshots again when a page they show changes in a way a reader sees. The test fails when the README shows an image that is not in `.github/`, or `.github/` holds one the README does not show.
+
 ## The promo films
 
 A promo film is a short vertical video of the site, or one of its features, for X, TikTok, and Snapchat: 1080 by 1920, 30 fps, 15 to 30 seconds, with no music and no voice.
