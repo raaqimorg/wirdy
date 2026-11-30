@@ -9,7 +9,8 @@ const program = Effect.gen(function* () {
     Schema.Tuple([Schema.optionalKey(Schema.Literal('--silent'))]),
     USAGE
   );
-  yield* sendVisits(new Date(), silent !== undefined);
+  const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  yield* sendVisits(new Date(hour), silent !== undefined);
 });
 
 run(program);

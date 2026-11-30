@@ -1,37 +1,101 @@
 import { Config, Console, Effect, Option } from 'effect';
-import { detailsOf, totalsOf } from './cloudflare.ts';
-import { alertText, isFinished, isSilent, nameOf, reportText, windowsOf } from './report.ts';
+import { readersByDayOf, readersOf, signalsOf } from './cloudflare.ts';
+import {
+  alertText,
+  dayText,
+  detailsOf,
+  dueOf,
+  isSilent,
+  monthLabel,
+  monthText,
+  nameOf,
+  reportText,
+  totalsOf,
+  weekText,
+  windowsOf,
+} from './report.ts';
+import type { Period, Window } from './report.ts';
 import { sendMessage } from './telegram.ts';
+
+type Settings = Effect.Success<typeof settingsFromEnv>;
+
+const settingsFromEnv = Effect.gen(function* () {
+  const analytics = {
+    token: yield* Config.Redacted('CLOUDFLARE_API_TOKEN'),
+    zone: yield* Config.String('CLOUDFLARE_ZONE_ID'),
+  };
+  const chat = {
+    token: yield* Config.Redacted('TELEGRAM_BOT_TOKEN'),
+    id: yield* Config.String('TELEGRAM_CHAT_ID'),
+  };
+  const names = yield* Config.option(Config.String('RECIPIENT_NAME'));
+  const name = Option.flatMap(names, (given) => nameOf(given, Math.random()));
+  return { analytics, chat, name };
+});
+
+const sendDay = (given: Settings, day: Period, forced: boolean) =>
+  Effect.gen(function* () {
+    const readers = yield* readersOf(given.analytics, { day: day.window, before: day.before });
+    const signals = yield* signalsOf(given.analytics, day.window);
+    const details = detailsOf(readers.day, signals);
+    const text = dayText(readers.day.length, readers.before.length, details, given.name);
+    yield* sendMessage(given.chat, text, forced);
+    yield* Option.match(alertText(details), {
+      onNone: () => Effect.void,
+      onSome: (alert) => sendMessage(given.chat, alert, true),
+    });
+  });
+
+const sendWeek = (given: Settings, week: Period, forced: boolean) =>
+  Effect.gen(function* () {
+    const readers = yield* readersByDayOf(given.analytics, week.window);
+    const before = yield* readersByDayOf(given.analytics, week.before);
+    const signals = yield* signalsOf(given.analytics, week.window);
+    const text = weekText(readers.length, before.length, detailsOf(readers, signals), given.name);
+    yield* sendMessage(given.chat, text, forced);
+  });
+
+const sendMonth = (given: Settings, month: Window, forced: boolean) =>
+  Effect.gen(function* () {
+    const readers = yield* readersByDayOf(given.analytics, month);
+    const signals = yield* signalsOf(given.analytics, month);
+    const details = detailsOf(readers, signals);
+    const text = monthText(readers.length, monthLabel(month), details, given.name);
+    yield* sendMessage(given.chat, text, forced);
+  });
+
+const logged = <E extends { readonly message: string }>(effect: Effect.Effect<void, E>) =>
+  effect.pipe(
+    Effect.tapError((error) => Console.error(error.message)),
+    Effect.ignore
+  );
+
+const sendHour = (given: Settings, now: Date, forced: boolean) =>
+  Effect.gen(function* () {
+    const windows = windowsOf(now);
+    const totals = totalsOf(yield* readersOf(given.analytics, windows));
+    yield* sendMessage(
+      given.chat,
+      reportText(windows, totals, given.name),
+      isSilent(totals.hour, forced)
+    );
+  });
 
 export const sendVisits = (now: Date, forced: boolean) =>
   Effect.gen(function* () {
-    const analytics = {
-      token: yield* Config.Redacted('CLOUDFLARE_API_TOKEN'),
-      zone: yield* Config.String('CLOUDFLARE_ZONE_ID'),
-    };
-    const chat = {
-      token: yield* Config.Redacted('TELEGRAM_BOT_TOKEN'),
-      id: yield* Config.String('TELEGRAM_CHAT_ID'),
-    };
-    const names = yield* Config.option(Config.String('RECIPIENT_NAME'));
-    const name = Option.flatMap(names, (given) => nameOf(given, Math.random()));
-    const windows = windowsOf(now);
-    const totals = yield* totalsOf(analytics, windows);
-    const details = isFinished(windows)
-      ? yield* Effect.option(
-          detailsOf(analytics, windows.day).pipe(
-            Effect.tapError((error) => Console.error(error.message))
-          )
-        )
-      : Option.none();
-    yield* sendMessage(
-      chat,
-      reportText(windows, totals, details, name),
-      isSilent(totals.hour, forced)
-    );
-    yield* Option.match(Option.flatMap(details, alertText), {
+    const due = dueOf(now);
+    const given = yield* settingsFromEnv;
+    if (due.hour) yield* sendHour(given, now, forced);
+    yield* Option.match(due.day, {
       onNone: () => Effect.void,
-      onSome: (text) => sendMessage(chat, text, true),
+      onSome: (day) => logged(sendDay(given, day, forced)),
     });
-    yield* Console.log('sent');
+    yield* Option.match(due.week, {
+      onNone: () => Effect.void,
+      onSome: (week) => logged(sendWeek(given, week, forced)),
+    });
+    yield* Option.match(due.month, {
+      onNone: () => Effect.void,
+      onSome: (month) => logged(sendMonth(given, month, forced)),
+    });
   });

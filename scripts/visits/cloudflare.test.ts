@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { Effect } from 'effect';
-import { decodeDetails, decodeTotals, detailsQueryOf, totalsQueryOf } from './cloudflare.ts';
+import { Effect, Option } from 'effect';
+import {
+  SERVER_NETWORKS,
+  decodeReaders,
+  decodeSignals,
+  readersQueryOf,
+  signalsQueryOf,
+} from './cloudflare.ts';
 import { QAFIYAH_PATH, windowsOf } from './report.ts';
 
 const failureOf = <A>(effect: Effect.Effect<A, Error>): Promise<string> =>
@@ -16,28 +22,45 @@ const zoneWith = (parts: Readonly<Record<string, unknown>>) => ({
   errors: null,
 });
 
-describe('totalsQueryOf', () => {
-  const query = totalsQueryOf(windows);
+const emptyWindow = (key: string) => ({
+  [key]: [],
+  [`${key}Servers`]: [],
+  [`${key}Tagged`]: [],
+  [`${key}FromQafiyah`]: [],
+});
 
-  test('asks each window by name', () => {
-    for (const alias of ['hour', 'day', 'hourBefore', 'dayBefore', 'hourFromX']) {
-      expect(query).toContain(` ${alias}: httpRequestsAdaptiveGroups(limit: 1, filter: {`);
+const IPHONE_X =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Twitter for iPhone/11.20';
+const IPHONE_SAFARI =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+
+describe('readersQueryOf', () => {
+  const query = readersQueryOf(windows);
+
+  test('asks the readers of each window by address and agent', () => {
+    for (const alias of ['hour', 'day', 'hourBefore', 'dayBefore']) {
+      expect(query).toContain(` ${alias}: httpRequestsAdaptiveGroups(limit: 10000, filter: {`);
     }
+    expect(query).toContain('{ count dimensions { clientIP userAgent clientCountryName } }');
   });
 
   test('asks the hour, and the same hour a day before', () => {
     expect(query).toContain(
-      'hour: httpRequestsAdaptiveGroups(limit: 1, filter: { datetime_geq: "2026-11-26T10:00:00.000Z", datetime_lt: "2026-11-26T11:00:00.000Z"'
+      'hour: httpRequestsAdaptiveGroups(limit: 10000, filter: { datetime_geq: "2026-11-26T10:00:00.000Z", datetime_lt: "2026-11-26T11:00:00.000Z"'
     );
     expect(query).toContain(
-      'hourBefore: httpRequestsAdaptiveGroups(limit: 1, filter: { datetime_geq: "2026-11-25T10:00:00.000Z", datetime_lt: "2026-11-25T11:00:00.000Z"'
+      'hourBefore: httpRequestsAdaptiveGroups(limit: 10000, filter: { datetime_geq: "2026-11-25T10:00:00.000Z", datetime_lt: "2026-11-25T11:00:00.000Z"'
     );
   });
 
-  test('counts only pages served to readers, not bots', () => {
+  test('counts a page served, or the check for the service worker of a reader who opened a kept page', () => {
     expect(query).toContain(
-      'requestSource: "eyeball", verifiedBotCategory: "", edgeResponseStatus: 200'
+      '{ OR: [{ edgeResponseContentTypeName: "html", edgeResponseStatus: 200 }, { clientRequestPath: "/service-worker.js", edgeResponseStatus_in: [200, 304] }] }'
     );
+  });
+
+  test('counts only readers, not bots', () => {
+    expect(query).toContain('requestSource: "eyeball", verifiedBotCategory: ""');
     expect(query).toContain('{ userAgent_like: "Mozilla/5.0 (%" }');
     expect(query).toContain('{ userAgent_notlike: "%bot%" }');
     expect(query).toContain('{ userAgent_notlike: "%compatible;%" }');
@@ -52,37 +75,75 @@ describe('totalsQueryOf', () => {
     );
   });
 
+  test('asks the addresses on server networks in each window', () => {
+    expect(query).toContain(
+      'dayBeforeServers: httpRequestsAdaptive(limit: 10000, filter: { datetime_geq: "2026-11-24T21:00:00.000Z", datetime_lt: "2026-11-25T21:00:00.000Z", requestSource: "eyeball", verifiedBotCategory: "", clientAsn_in: ['
+    );
+    for (const alias of ['hourServers', 'dayServers', 'hourBeforeServers']) {
+      expect(query).toContain(` ${alias}: httpRequestsAdaptive(`);
+    }
+    expect(query).toContain('"16509"');
+    expect(query).toContain('"132203"');
+  });
+
+  test('asks a week and the week before it by the same names', () => {
+    const weekly = readersQueryOf({
+      week: { from: new Date('2026-11-19T21:00:00Z'), to: new Date('2026-11-26T21:00:00Z') },
+      weekBefore: { from: new Date('2026-11-12T21:00:00Z'), to: new Date('2026-11-19T21:00:00Z') },
+    });
+    expect(weekly).toContain(' week: httpRequestsAdaptiveGroups(');
+    expect(weekly).toContain(' weekBefore: httpRequestsAdaptiveGroups(');
+    expect(weekly).toContain(
+      'weekBeforeServers: httpRequestsAdaptive(limit: 10000, filter: { datetime_geq: "2026-11-12T21:00:00.000Z", datetime_lt: "2026-11-19T21:00:00.000Z"'
+    );
+  });
+
+  test('asks the pages each window opened with a tag of where the link was shared', () => {
+    expect(query).toContain(
+      'dayTagged: httpRequestsAdaptive(limit: 10000, filter: { datetime_geq: "2026-11-25T21:00:00.000Z", datetime_lt: "2026-11-26T11:00:00.000Z", requestSource: "eyeball", verifiedBotCategory: "", edgeResponseContentTypeName: "html", AND: ['
+    );
+    expect(query).toContain(
+      '{ OR: [{ clientRequestQuery_like: "%ref=%" }, { clientRequestQuery_like: "%utm_source=%" }, { clientRequestQuery_like: "%fbclid=%" }] }'
+    );
+    expect(query).toContain('{ clientIP userAgent clientRequestQuery }');
+  });
+
+  test('asks the readers each window had through the link on قافية, by its redirect', () => {
+    expect(query).toContain(' dayFromQafiyah: httpRequestsAdaptiveGroups(limit: 10000, filter: {');
+    expect(query).toContain(
+      `{ edgeResponseStatus: 302 }, { clientRequestPath: "${QAFIYAH_PATH}" }] }) { count dimensions { clientIP userAgent } }`
+    );
+  });
+
+  test('asks four things a window, so twelve days stay under the 50 Cloudflare takes at once', () => {
+    expect(query.match(/: httpRequestsAdaptive(?:Groups)?\(/gu)?.length).toBe(16);
+  });
+
   test('takes the zone as a variable', () => {
     expect(query).toContain('zones(filter: { zoneTag: $zone })');
   });
 });
 
-describe('detailsQueryOf', () => {
-  const query = detailsQueryOf(windows.day);
+describe('SERVER_NETWORKS', () => {
+  test('leaves Cloudflare and Akamai in, which carry iCloud Private Relay and WARP', () => {
+    expect(Object.keys(SERVER_NETWORKS)).not.toContain('13335');
+    expect(Object.keys(SERVER_NETWORKS)).not.toContain('36183');
+    expect(Object.keys(SERVER_NETWORKS)).not.toContain('20940');
+  });
 
-  test('asks the countries and the pages by visits', () => {
-    expect(query).toContain(
-      'countries: httpRequestsAdaptiveGroups(limit: 100, orderBy: [sum_visits_DESC]'
-    );
-    expect(query).toContain('dimensions { clientCountryName }');
+  test('names each network by a number', () => {
+    for (const asn of Object.keys(SERVER_NETWORKS)) expect(asn).toMatch(/^[1-9]\d*$/u);
+  });
+});
+
+describe('signalsQueryOf', () => {
+  const query = signalsQueryOf(windows.day);
+
+  test('asks the pages people opened first, by visits', () => {
     expect(query).toContain(
       'pages: httpRequestsAdaptiveGroups(limit: 200, orderBy: [sum_visits_DESC]'
     );
-  });
-
-  test('asks the readers of each app by the name of its browser', () => {
-    expect(query).toContain(' fromX: httpRequestsAdaptiveGroups(limit: 1, filter: {');
-    expect(query).toContain(
-      '{ OR: [{ userAgent_like: "%musical_ly%" }, { userAgent_like: "%BytedanceWebview%" }, { userAgent_like: "%TikTok%" }] }'
-    );
-    expect(query).toContain(' fromPinterest: httpRequestsAdaptiveGroups(limit: 1, filter: {');
-  });
-
-  test('asks the readers sent through the link on قافية, by its redirect', () => {
-    expect(query).toContain(
-      `fromQafiyah: httpRequestsAdaptiveGroups(limit: 1, filter: { datetime_geq: "2026-11-25T21:00:00.000Z", datetime_lt: "2026-11-26T11:00:00.000Z", requestSource: "eyeball", verifiedBotCategory: "", edgeResponseStatus: 302, AND: [{ userAgent_like: "Mozilla/5.0 (%" }`
-    );
-    expect(query).toContain(`{ clientRequestPath: "${QAFIYAH_PATH}" }] }) { count }`);
+    expect(query).toContain('{ sum { visits } dimensions { clientRequestPath } }');
   });
 
   test('counts the link on قافية by a redirect the site serves', async () => {
@@ -90,8 +151,14 @@ describe('detailsQueryOf', () => {
     expect(redirects.split('\n')).toContain(`${QAFIYAH_PATH} / 302`);
   });
 
+  test('counts the link previews iMessage and WhatsApp make on the phone that shares', () => {
+    expect(query).toContain(
+      'shares: httpRequestsAdaptiveGroups(limit: 1, filter: { datetime_geq: "2026-11-25T21:00:00.000Z", datetime_lt: "2026-11-26T11:00:00.000Z", requestSource: "eyeball", edgeResponseContentTypeName: "html", edgeResponseStatus: 200, AND: [{ OR: [{ userAgent_like: "%facebookexternalhit/1.1 Facebot Twitterbot/1.0%" }, { userAgent_like: "WhatsApp/%" }] }] }) { count }'
+    );
+  });
+
   test('asks the missing pages of readers, and leaves out scans for files the site never had', () => {
-    expect(query).toContain('edgeResponseStatus: 404');
+    expect(query).toContain('{ edgeResponseStatus: 404 }');
     expect(query).toContain('{ clientRequestPath_notlike: "%.php%" }');
     expect(query).toContain('{ clientRequestPath_notlike: "%/.%" }');
   });
@@ -103,71 +170,71 @@ describe('detailsQueryOf', () => {
   });
 });
 
-describe('decodeTotals', () => {
-  test('reads each window, rounds a sampled count, and takes an empty one as 0', async () => {
-    expect(await Effect.runPromise(decodeTotals(await fixture('totals')))).toEqual({
-      hour: 18,
-      day: 342,
-      hourBefore: 8,
-      dayBefore: 290,
-      hourFromX: 0,
+describe('decodeReaders', () => {
+  test('reads each window once per address and agent, with its source, and leaves out server networks', async () => {
+    expect(await Effect.runPromise(decodeReaders(await fixture('readers'), windows))).toEqual({
+      hour: [{ ip: '192.0.2.1', agent: IPHONE_X, country: 'SA', source: Option.some('إكس') }],
+      day: [
+        { ip: '192.0.2.1', agent: IPHONE_X, country: 'SA', source: Option.some('إكس') },
+        { ip: '192.0.2.1', agent: IPHONE_SAFARI, country: 'SA', source: Option.some('سناب شات') },
+      ],
+      hourBefore: [],
+      dayBefore: [
+        {
+          ip: '2001:db8::1',
+          agent:
+            'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+          country: 'EG',
+          source: Option.some('قافية'),
+        },
+      ],
     });
   });
 
   test('fails when a window is missing from the answer', async () => {
+    const answer = zoneWith({
+      ...emptyWindow('hour'),
+      ...emptyWindow('day'),
+      ...emptyWindow('hourBefore'),
+    });
+    expect(await failureOf(decodeReaders(answer, windows))).toContain('no dayBefore');
+  });
+
+  test('fails when the addresses on server networks are missing from the answer', async () => {
     const answer = zoneWith({ hour: [], day: [], hourBefore: [], dayBefore: [] });
-    expect(await failureOf(decodeTotals(answer))).toContain('no hourFromX');
+    expect(await failureOf(decodeReaders(answer, windows))).toContain('no hourServers');
   });
 
   test('fails when a window has another shape', async () => {
     const answer = zoneWith({
-      hour: [{ sum: { visits: '5' } }],
-      day: [],
-      hourBefore: [],
-      dayBefore: [],
-      hourFromX: [],
+      hour: [{ dimensions: { clientIP: 5 } }],
+      hourServers: [],
     });
-    expect(await failureOf(decodeTotals(answer))).toContain('hour of an unknown shape');
+    expect(await failureOf(decodeReaders(answer, windows))).toContain('hour of an unknown shape');
   });
 
   test('fails with the message Cloudflare gives', async () => {
-    expect(await failureOf(decodeTotals(await fixture('errors')))).toContain(
+    expect(await failureOf(decodeReaders(await fixture('errors'), windows))).toContain(
       'unknown arg visits_gt'
     );
   });
 
   test('fails on an answer of another shape', async () => {
-    expect(await failureOf(decodeTotals({ data: { viewer: { zones: [] } } }))).toContain(
+    expect(await failureOf(decodeReaders({ data: { viewer: { zones: [] } } }, windows))).toContain(
       'cloudflare'
     );
-    expect(await failureOf(decodeTotals('<html>'))).toContain('unknown shape');
+    expect(await failureOf(decodeReaders('<html>', windows))).toContain('unknown shape');
   });
 });
 
-describe('decodeDetails', () => {
-  test('reads the countries, pages, sources, the readers from قافية, posters, and errors of the day', async () => {
-    expect(await Effect.runPromise(decodeDetails(await fixture('details')))).toEqual({
-      countries: [
-        { key: 'SA', count: 133 },
-        { key: 'US', count: 33 },
-      ],
+describe('decodeSignals', () => {
+  test('reads the pages, the shares, posters, and errors of the day', async () => {
+    expect(await Effect.runPromise(decodeSignals(await fixture('signals')))).toEqual({
       pages: [
         { key: '/', count: 154 },
         { key: '/sunan-al-jumuah/', count: 7 },
       ],
-      sources: [
-        { id: 'X', count: 87 },
-        { id: 'Instagram', count: 9 },
-        { id: 'Snapchat', count: 0 },
-        { id: 'TikTok', count: 0 },
-        { id: 'Facebook', count: 0 },
-        { id: 'Threads', count: 0 },
-        { id: 'Google', count: 0 },
-        { id: 'LinkedIn', count: 0 },
-        { id: 'Telegram', count: 0 },
-        { id: 'Pinterest', count: 0 },
-      ],
-      fromQafiyah: 5,
+      shares: 9,
       posters: 22,
       missing: [{ key: '/apple-touch-icon-precomposed.png', count: 24 }],
       failures: 0,
@@ -175,6 +242,6 @@ describe('decodeDetails', () => {
   });
 
   test('fails when a part is missing from the answer', async () => {
-    expect(await failureOf(decodeDetails(zoneWith({})))).toContain('no countries');
+    expect(await failureOf(decodeSignals(zoneWith({})))).toContain('no pages');
   });
 });

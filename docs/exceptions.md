@@ -255,7 +255,7 @@ When a reader presses a link to a page of the site, or holds the mouse on it for
 
 ## A scheduled job sends the owner the visits
 
-A Cloudflare Worker, `scripts/visits/worker.ts`, runs on a Cron Trigger every hour. It reads the readers, their countries, the pages they opened first, and the missing pages from Cloudflare's GraphQL Analytics API, and sends them to the owner's Telegram group ([`development.md`](development.md#the-visit-reports)). The owner asked for it, to see that people read.
+A Cloudflare Worker, `scripts/visits/worker.ts`, runs on a Cron Trigger every hour. At fixed hours in Riyadh it also sends the day, and on fixed days of the month the week and the month. It reads the readers, their countries, the pages they opened first, where they came from, and the missing pages from Cloudflare's GraphQL Analytics API, and sends them to the owner's Telegram group ([`development.md`](development.md#the-visit-reports)). The owner asked for it, to see that people read.
 
 - The ordinary way is a web analytics script in each page. It would make a third-party request and track readers, which `docs/branding/identity.md` refuses. Cloudflare counts the visits at its edge anyway, so the pages stay as they are.
 - A beacon to a Pages Function would add a script to every page and a server to a static site.
@@ -263,7 +263,8 @@ A Cloudflare Worker, `scripts/visits/worker.ts`, runs on a Cron Trigger every ho
 - It ran on a GitHub Actions schedule before. GitHub dropped and delayed runs, and turned the schedule off after 60 days with no commit.
 - The job keeps no state. Each run asks Cloudflare again, so a run that is dropped or delayed changes nothing after it. The hour reported is fixed by the run's scheduled time, and a retry of a Telegram send never happens, so nothing is sent twice.
 - `.dev.vars` holds the secrets for `wrangler dev`, and `.gitignore` keeps it out of git.
-- Every window is at most one day back. The free plan keeps 31.
+- Every window is at most 28 days back, inside the 31 the free plan keeps and the 30 one query may span: the weekly report compares seven days with the seven before them, and the monthly report reads the 28 days up to the 28th. A month cannot be compared with the one before it without keeping state, and the job keeps none.
+- Cloudflare's Logpush, free since November 2026, would give the referrer of each reader, but it stores every request with its address in R2 and needs a token that can edit logs. The owner chose to wait for it (2026-11-30).
 
 ## The palette reads the tokens
 
