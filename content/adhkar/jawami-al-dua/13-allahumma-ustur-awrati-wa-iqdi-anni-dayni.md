@@ -4,7 +4,7 @@ headline: "اللهم استر عورتي، وآمن روعتي، واقض عن�
 count: 1
 mode: "both"
 quran: false
-group: "الرزق والدين"
+group: "العافية والرزق"
 takhrij:
   grader: "الألباني"
   source: "صحيح الجامع ١٢٦٢"

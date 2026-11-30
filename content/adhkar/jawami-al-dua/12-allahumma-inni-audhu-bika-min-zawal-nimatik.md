@@ -4,7 +4,7 @@ headline: "اللهم إني أعوذ بك من زوال نعمتك، وتحول
 count: 1
 mode: "both"
 quran: false
-group: "الاستعاذة من الشرور"
+group: "العافية والرزق"
 takhrij:
   grader: "مسلم"
   source: "صحيح مسلم ٢٧٣٩"

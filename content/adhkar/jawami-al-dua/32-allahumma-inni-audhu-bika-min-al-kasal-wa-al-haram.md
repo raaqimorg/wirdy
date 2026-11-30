@@ -4,7 +4,7 @@ headline: "اللهم إني أعوذ بك من الكسل والهرم، وال
 count: 1
 mode: "both"
 quran: false
-group: "الاستعاذة من الفتن والعذاب"
+group: "المغفرة والنجاة"
 takhrij:
   grader: "البخاري"
   source: "صحيح البخاري ٦٣٦٨"

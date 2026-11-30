@@ -4,7 +4,7 @@ headline: "اللهم إني أعوذ بك أن أشرك بك وأنا أعلم�
 count: 1
 mode: "both"
 quran: false
-group: "التوبة والمغفرة"
+group: "المغفرة والنجاة"
 takhrij:
   grader: "الألباني"
   source: "صحيح الأدب المفرد ٥٥١"
