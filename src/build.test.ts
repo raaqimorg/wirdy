@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
+import { Window } from 'happy-dom';
 import { OCCASIONS, OCCASION_IDS } from './lib/occasions';
 import { adhkarLabel } from './lib/arabic';
 import { homeCardFile } from './lib/card';
@@ -54,6 +55,20 @@ const metaOf = (page: string, attr: string, name: string) =>
   page.match(
     new RegExp(`<meta ${attr}="${name.replaceAll(/[+]/gu, '\\$&')}" content="([^"]*)"`, 'u')
   )?.[1];
+const openedAt = async (path: string, query: string) => {
+  const page = new Window({
+    url: `${SITE.url}/${path}/${query}`,
+    settings: {
+      enableJavaScriptEvaluation: true,
+      suppressInsecureJavaScriptEnvironmentWarning: true,
+      disableJavaScriptFileLoading: true,
+      handleDisabledFileLoadingAsSuccess: true,
+    },
+  });
+  page.document.write(readFileSync(join(DIST, path, 'index.html'), 'utf8'));
+  await page.happyDOM.waitUntilComplete();
+  return page;
+};
 const pngSize = (file: string) => {
   const png = readFileSync(join(DIST, file));
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
@@ -340,6 +355,27 @@ describe('built site', () => {
     expect(html).toContain("sessionStorage.setItem('wird', period() + form)");
     expect(html).toContain('saved[0] === period() ? saved[1] : null');
     expect(html).not.toContain('form.hash');
+  });
+
+  it.each([
+    ['?view=m&w=s', 's'],
+    ['?show=s&w=m', 'm'],
+    ['?w=m&utm_source=x', 'm'],
+  ])('reads the form from the w parameter alone, in %s', async (query, form) => {
+    const page = await openedAt('al-sabah-wa-al-masa', query);
+    expect(page.document.documentElement.dataset['wird']).toBe(form);
+    await page.happyDOM.close();
+  });
+
+  it('drops only the w parameter when the reader switches the form', async () => {
+    const page = await openedAt('al-sabah-wa-al-masa', '?utm_source=x&w=s#top');
+    const evening = page.document.querySelector('[data-wird-form="m"]');
+    if (!(evening instanceof page.HTMLElement)) throw new TypeError('no evening switch');
+    evening.click();
+    expect(page.document.documentElement.dataset['wird']).toBe('m');
+    expect(page.location.search).toBe('?utm_source=x');
+    expect(page.location.hash).toBe('#top');
+    await page.happyDOM.close();
   });
 
   it('listens for touches, passively, so iOS Safari shows the press state', () => {
