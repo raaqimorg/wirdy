@@ -79,7 +79,7 @@ The Worker `wirdy-visits` (`scripts/visits/worker.ts`, configured by `scripts/vi
 
 | Hook         | What it runs                                                                                    |
 | ------------ | ----------------------------------------------------------------------------------------------- |
-| `pre-commit` | The commit identity, the forbidden terms, the pending list, and the format check.               |
+| `pre-commit` | The commit identity, the forbidden terms, and the format check.                                 |
 | `commit-msg` | The forbidden terms in the message.                                                             |
 | `pre-push`   | The identity and forbidden terms of each pushed commit, then `bun run lint` and `bun run test`. |
 

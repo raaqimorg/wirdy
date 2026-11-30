@@ -140,7 +140,7 @@ takhrij:
 - `differences`: a phrase a source lacks, with the reason. `commanded`: the hadith commands it, and another source gives the words. `carried`: the hadith gives one form and says the other is the same. `narration`: editions or narrations differ. `reported`: the hadith reports he said it, and another source gives the words. A Quran text, and a `commanded` or `reported` text, needs words of its own hadith on each Shamela, hdith.com, and sunnah.com page, so a page of another hadith never passes. Every one of those pages holds words the proof cites. When two sources disagree on a ruling or a wording, ask the owner.
 - `rulings`: the other rulings on dorar.net.
 
-A proof ends when what it proves changes. A change of order, title, names, group, form, ayat, or note ends nothing. `verification/pending.json` lists the adhkar not proven yet. It only shrinks: the tests refuse a dhikr that is neither proven nor pending, and a pending dhikr that changes.
+A proof ends when what it proves changes. A change of order, title, names, group, form, ayat, or note ends nothing. Every dhikr is proven: `src/lib/proofs.test.ts` refuses a dhikr with no proof, a dhikr that changed since its proof, and a record whose dhikr is gone. A new dhikr comes with its record in the same change.
 
 ## The guides
 
