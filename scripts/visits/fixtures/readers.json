@@ -1,0 +1,91 @@
+{
+  "data": {
+    "viewer": {
+      "zones": [
+        {
+          "hour": [
+            {
+              "count": 4,
+              "dimensions": {
+                "clientIP": "192.0.2.1",
+                "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Twitter for iPhone/11.20",
+                "clientCountryName": "SA"
+              }
+            }
+          ],
+          "hourServers": [],
+          "hourTagged": [],
+          "hourFromQafiyah": [],
+          "day": [
+            {
+              "count": 14,
+              "dimensions": {
+                "clientIP": "192.0.2.1",
+                "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Twitter for iPhone/11.20",
+                "clientCountryName": "SA"
+              }
+            },
+            {
+              "count": 1,
+              "dimensions": {
+                "clientIP": "192.0.2.1",
+                "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+                "clientCountryName": "SA"
+              }
+            },
+            {
+              "count": 13,
+              "dimensions": {
+                "clientIP": "198.51.100.7",
+                "userAgent": "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                "clientCountryName": "CN"
+              }
+            }
+          ],
+          "dayServers": [
+            {
+              "clientIP": "198.51.100.7"
+            },
+            {
+              "clientIP": "198.51.100.7"
+            }
+          ],
+          "dayTagged": [
+            {
+              "clientIP": "192.0.2.1",
+              "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+              "clientRequestQuery": "?utm_medium=social&utm_source=snapchat"
+            }
+          ],
+          "dayFromQafiyah": [],
+          "hourBefore": [],
+          "hourBeforeServers": [],
+          "hourBeforeTagged": [],
+          "hourBeforeFromQafiyah": [],
+          "dayBefore": [
+            {
+              "count": 2,
+              "dimensions": {
+                "clientIP": "2001:db8::1",
+                "userAgent": "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                "clientCountryName": "EG"
+              }
+            }
+          ],
+          "dayBeforeServers": [],
+          "dayBeforeTagged": [],
+          "dayBeforeFromQafiyah": [
+            {
+              "count": 1,
+              "dimensions": {
+                "clientIP": "2001:db8::1",
+                "userAgent": "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "errors": null
+}

@@ -1,0 +1,48 @@
+{
+  "data": {
+    "viewer": {
+      "zones": [
+        {
+          "pages": [
+            {
+              "sum": {
+                "visits": 154
+              },
+              "dimensions": {
+                "clientRequestPath": "/"
+              }
+            },
+            {
+              "sum": {
+                "visits": 6.6
+              },
+              "dimensions": {
+                "clientRequestPath": "/sunan-al-jumuah/"
+              }
+            }
+          ],
+          "shares": [
+            {
+              "count": 9
+            }
+          ],
+          "posters": [
+            {
+              "count": 22
+            }
+          ],
+          "missing": [
+            {
+              "count": 24,
+              "dimensions": {
+                "clientRequestPath": "/apple-touch-icon-precomposed.png"
+              }
+            }
+          ],
+          "failures": []
+        }
+      ]
+    }
+  },
+  "errors": null
+}

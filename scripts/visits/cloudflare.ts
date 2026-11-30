@@ -1,6 +1,6 @@
-import { Array, Data, Effect, Option, Redacted, Schedule, Schema } from 'effect';
-import { COUNTRY_LIMIT, QAFIYAH_PATH, SOURCE_IDS, toCount } from './report.ts';
-import type { Details, SourceId, SourceTally, Tally, Totals, Window, Windows } from './report.ts';
+import { Array, Data, Effect, Option, Record, Redacted, Schedule, Schema } from 'effect';
+import { QAFIYAH_PATH, daysOf, toCount, uniqueReadersOf, windowReadersOf } from './report.ts';
+import type { Reader, Readers, Seen, Signals, Tally, Window } from './report.ts';
 
 export class AnalyticsFailed extends Data.TaggedError('AnalyticsFailed')<{
   readonly message: string;
@@ -9,6 +9,8 @@ export class AnalyticsFailed extends Data.TaggedError('AnalyticsFailed')<{
 export type Analytics = { readonly token: Redacted.Redacted; readonly zone: string };
 
 const ENDPOINT = 'https://api.cloudflare.com/client/v4/graphql';
+
+const PAGE_SIZE = 10_000;
 
 const NOT_READER_AGENTS = [
   '%bot%',
@@ -32,83 +34,126 @@ const READER_AGENT = [
   '{ OR: [{ userAgent_notlike: "%Chrome/__.%" }, { userAgent_like: "%Mobile%" }] }',
 ];
 
-const SOURCE_AGENTS: Readonly<Record<SourceId, ReadonlyArray<string>>> = {
-  X: ['%Twitter%'],
-  Instagram: ['%Instagram%'],
-  Snapchat: ['%Snapchat%'],
-  TikTok: ['%musical_ly%', '%BytedanceWebview%', '%TikTok%'],
-  Facebook: ['%FBAN/%', '%FBAV/%', '%FB_IAB/%'],
-  Threads: ['%Barcelona%'],
-  Google: ['%GSA/%'],
-  LinkedIn: ['%LinkedInApp%'],
-  Telegram: ['%Telegram%'],
-  Pinterest: ['%Pinterest%'],
+export const SERVER_NETWORKS: Readonly<Record<string, string>> = {
+  '8075': 'Microsoft',
+  '8987': 'Amazon',
+  '9009': 'M247',
+  '12876': 'Scaleway',
+  '14061': 'DigitalOcean',
+  '14618': 'Amazon',
+  '16276': 'OVH',
+  '16509': 'Amazon',
+  '20473': 'Vultr',
+  '24940': 'Hetzner',
+  '31898': 'Oracle',
+  '37963': 'Alibaba',
+  '45090': 'Tencent',
+  '45102': 'Alibaba',
+  '49981': 'WorldStream',
+  '51167': 'Contabo',
+  '58683': 'Rackspace',
+  '59253': 'Leaseweb',
+  '60068': 'Datacamp',
+  '60781': 'Leaseweb',
+  '62240': 'Clouvider',
+  '62610': 'Zenlayer',
+  '63949': 'Linode',
+  '132203': 'Tencent',
+  '136907': 'Huawei',
+  '212238': 'Datacamp',
+  '215125': 'Church of Cyberology',
+  '396982': 'Google Cloud',
 };
 
-const fromSource = (id: SourceId) =>
-  `{ OR: [${SOURCE_AGENTS[id].map((pattern) => `{ userAgent_like: "${pattern}" }`).join(', ')}] }`;
+const READ = '{ edgeResponseStatus: 200 }';
+
+const OPENED =
+  '{ OR: [{ edgeResponseContentTypeName: "html", edgeResponseStatus: 200 }, { clientRequestPath: "/service-worker.js", edgeResponseStatus_in: [200, 304] }] }';
+
+const PREVIEW_AGENTS = ['%facebookexternalhit/1.1 Facebot Twitterbot/1.0%', 'WhatsApp/%'];
+
+const LINK_SOURCES = ['%ref=%', '%utm_source=%', '%fbclid=%'];
+
+const anyOf = (field: string, patterns: ReadonlyArray<string>) =>
+  `{ OR: [${patterns.map((pattern) => `{ ${field}: "${pattern}" }`).join(', ')}] }`;
 
 const windowFilterOf = (window: Window) =>
   `datetime_geq: "${window.from.toISOString()}", datetime_lt: "${window.to.toISOString()}", requestSource: "eyeball"`;
 
-const readersOf = (window: Window, status: string, more: ReadonlyArray<string> = []) =>
-  `{ ${windowFilterOf(window)}, verifiedBotCategory: "", ${status}, AND: [${[...READER_AGENT, ...more].join(', ')}] }`;
-
-const readsOf = (window: Window, more: ReadonlyArray<string> = []) =>
-  readersOf(window, 'edgeResponseStatus: 200', more);
+const readerFilterOf = (
+  window: Window,
+  more: ReadonlyArray<string>,
+  also: ReadonlyArray<string> = []
+) =>
+  `{ ${[windowFilterOf(window), 'verifiedBotCategory: ""', ...also].join(', ')}, AND: [${[...READER_AGENT, ...more].join(', ')}] }`;
 
 const groups = (alias: string, options: string, selection: string) =>
   `${alias}: httpRequestsAdaptiveGroups(${options}) { ${selection} }`;
+
+const events = (alias: string, filter: string, selection: string) =>
+  `${alias}: httpRequestsAdaptive(limit: ${String(PAGE_SIZE)}, filter: ${filter}) { ${selection} }`;
 
 const VISITS = 'sum { visits }';
 
 const queryOf = (parts: ReadonlyArray<string>) =>
   `query ($zone: string!) { viewer { zones(filter: { zoneTag: $zone }) { ${parts.join(' ')} } } }`;
 
-export function totalsQueryOf(windows: Windows): string {
-  return queryOf([
-    groups('hour', `limit: 1, filter: ${readsOf(windows.hour)}`, VISITS),
-    groups('day', `limit: 1, filter: ${readsOf(windows.day)}`, VISITS),
-    groups('hourBefore', `limit: 1, filter: ${readsOf(windows.hourBefore)}`, VISITS),
-    groups('dayBefore', `limit: 1, filter: ${readsOf(windows.dayBefore)}`, VISITS),
-    groups('hourFromX', `limit: 1, filter: ${readsOf(windows.hour, [fromSource('X')])}`, VISITS),
-  ]);
+export function readersQueryOf<K extends string>(windows: Readonly<Record<K, Window>>): string {
+  const networks = `clientAsn_in: [${Object.keys(SERVER_NETWORKS)
+    .map((asn) => `"${asn}"`)
+    .join(', ')}]`;
+  return queryOf(
+    Record.collect(windows, (key, window) => [
+      groups(
+        key,
+        `limit: ${String(PAGE_SIZE)}, filter: ${readerFilterOf(window, [OPENED])}`,
+        'count dimensions { clientIP userAgent clientCountryName }'
+      ),
+      events(`${key}Servers`, readerFilterOf(window, [OPENED], [networks]), 'clientIP'),
+      events(
+        `${key}Tagged`,
+        readerFilterOf(
+          window,
+          [READ, anyOf('clientRequestQuery_like', LINK_SOURCES)],
+          ['edgeResponseContentTypeName: "html"']
+        ),
+        'clientIP userAgent clientRequestQuery'
+      ),
+      groups(
+        `${key}FromQafiyah`,
+        `limit: ${String(PAGE_SIZE)}, filter: ${readerFilterOf(window, ['{ edgeResponseStatus: 302 }', `{ clientRequestPath: "${QAFIYAH_PATH}" }`])}`,
+        'count dimensions { clientIP userAgent }'
+      ),
+    ]).flat()
+  );
 }
 
-export function detailsQueryOf(day: Window): string {
+export function signalsQueryOf(window: Window): string {
   const sitePaths = NOT_SITE_PATHS.map((pattern) => `{ clientRequestPath_notlike: "${pattern}" }`);
   return queryOf([
     groups(
-      'countries',
-      `limit: ${String(COUNTRY_LIMIT)}, orderBy: [sum_visits_DESC], filter: ${readsOf(day)}`,
-      `${VISITS} dimensions { clientCountryName }`
-    ),
-    groups(
       'pages',
-      `limit: 200, orderBy: [sum_visits_DESC], filter: ${readsOf(day)}`,
+      `limit: 200, orderBy: [sum_visits_DESC], filter: ${readerFilterOf(window, [READ])}`,
       `${VISITS} dimensions { clientRequestPath }`
     ),
-    ...SOURCE_IDS.map((id) =>
-      groups(`from${id}`, `limit: 1, filter: ${readsOf(day, [fromSource(id)])}`, VISITS)
-    ),
     groups(
-      'fromQafiyah',
-      `limit: 1, filter: ${readersOf(day, 'edgeResponseStatus: 302', [`{ clientRequestPath: "${QAFIYAH_PATH}" }`])}`,
+      'shares',
+      `limit: 1, filter: { ${windowFilterOf(window)}, edgeResponseContentTypeName: "html", edgeResponseStatus: 200, AND: [${anyOf('userAgent_like', PREVIEW_AGENTS)}] }`,
       'count'
     ),
     groups(
       'posters',
-      `limit: 1, filter: ${readsOf(day, ['{ clientRequestPath_like: "/posters/%" }'])}`,
+      `limit: 1, filter: ${readerFilterOf(window, [READ, '{ clientRequestPath_like: "/posters/%" }'])}`,
       'count'
     ),
     groups(
       'missing',
-      `limit: 5, orderBy: [count_DESC], filter: ${readersOf(day, 'edgeResponseStatus: 404', sitePaths)}`,
+      `limit: 5, orderBy: [count_DESC], filter: ${readerFilterOf(window, ['{ edgeResponseStatus: 404 }', ...sitePaths])}`,
       'count dimensions { clientRequestPath }'
     ),
     groups(
       'failures',
-      `limit: 1, filter: { ${windowFilterOf(day)}, edgeResponseStatus_geq: 500 }`,
+      `limit: 1, filter: { ${windowFilterOf(window)}, edgeResponseStatus_geq: 500 }`,
       'count'
     ),
   ]);
@@ -127,11 +172,22 @@ const answerSchema = Schema.Struct({
   ),
 });
 
-const visitsSchema = Schema.Struct({ sum: Schema.Struct({ visits: Schema.Number }) });
 const countSchema = Schema.Struct({ count: Schema.Number });
-const countriesSchema = Schema.Struct({
-  sum: Schema.Struct({ visits: Schema.Number }),
-  dimensions: Schema.Struct({ clientCountryName: Schema.String }),
+const readerSchema = Schema.Struct({
+  dimensions: Schema.Struct({
+    clientIP: Schema.String,
+    userAgent: Schema.String,
+    clientCountryName: Schema.String,
+  }),
+});
+const serverSchema = Schema.Struct({ clientIP: Schema.String });
+const clientSchema = Schema.Struct({
+  dimensions: Schema.Struct({ clientIP: Schema.String, userAgent: Schema.String }),
+});
+const taggedSchema = Schema.Struct({
+  clientIP: Schema.String,
+  userAgent: Schema.String,
+  clientRequestQuery: Schema.String,
 });
 const pathsSchema = Schema.Struct({
   sum: Schema.Struct({ visits: Schema.Number }),
@@ -172,51 +228,63 @@ const rowsOf = <A>(zone: Zone, key: string, schema: Schema.Codec<A>) =>
     );
   });
 
-const visitsIn = (zone: Zone, key: string) =>
-  Effect.map(rowsOf(zone, key, visitsSchema), (rows) =>
-    Option.match(Array.head(rows), { onNone: () => 0, onSome: (row) => toCount(row.sum.visits) })
-  );
-
 const countIn = (zone: Zone, key: string) =>
   Effect.map(rowsOf(zone, key, countSchema), (rows) =>
     Option.match(Array.head(rows), { onNone: () => 0, onSome: (row) => toCount(row.count) })
   );
 
-const sourcesIn = (zone: Zone) =>
-  Effect.forEach(SOURCE_IDS, (id) =>
-    Effect.map(visitsIn(zone, `from${id}`), (count): SourceTally => ({ id, count }))
-  );
-
-export const decodeTotals = (json: unknown) =>
+const windowReadersIn = (zone: Zone, key: string) =>
   Effect.gen(function* () {
-    const zone = yield* zoneOf(json);
-    const totals: Totals = {
-      hour: yield* visitsIn(zone, 'hour'),
-      day: yield* visitsIn(zone, 'day'),
-      hourBefore: yield* visitsIn(zone, 'hourBefore'),
-      dayBefore: yield* visitsIn(zone, 'dayBefore'),
-      hourFromX: yield* visitsIn(zone, 'hourFromX'),
-    };
-    return totals;
+    const seen = yield* rowsOf(zone, key, readerSchema);
+    const servers = yield* rowsOf(zone, `${key}Servers`, serverSchema);
+    const tagged = yield* rowsOf(zone, `${key}Tagged`, taggedSchema);
+    const fromQafiyah = yield* rowsOf(zone, `${key}FromQafiyah`, clientSchema);
+    return windowReadersOf({
+      seen: seen.map((row): Seen => ({
+        ip: row.dimensions.clientIP,
+        agent: row.dimensions.userAgent,
+        country: row.dimensions.clientCountryName,
+      })),
+      servers: servers.map((row) => row.clientIP),
+      tagged: tagged.map((row) => ({
+        ip: row.clientIP,
+        agent: row.userAgent,
+        query: row.clientRequestQuery,
+      })),
+      fromQafiyah: fromQafiyah.map((row) => ({
+        ip: row.dimensions.clientIP,
+        agent: row.dimensions.userAgent,
+      })),
+    });
   });
 
-export const decodeDetails = (json: unknown) =>
+export const decodeReaders = <K extends string>(
+  json: unknown,
+  windows: Readonly<Record<K, Window>>
+) =>
   Effect.gen(function* () {
     const zone = yield* zoneOf(json);
-    const countries = yield* rowsOf(zone, 'countries', countriesSchema);
+    const decoded = new Map<string, ReadonlyArray<Reader>>();
+    yield* Effect.forEach(Record.keys(windows), (key) =>
+      Effect.map(windowReadersIn(zone, key), (readers) => {
+        decoded.set(key, readers);
+      })
+    );
+    const readers: Readers<K> = Record.map(windows, (_window, key) => decoded.get(key) ?? []);
+    return readers;
+  });
+
+export const decodeSignals = (json: unknown) =>
+  Effect.gen(function* () {
+    const zone = yield* zoneOf(json);
     const pages = yield* rowsOf(zone, 'pages', pathsSchema);
     const missing = yield* rowsOf(zone, 'missing', missingSchema);
-    const details: Details = {
-      countries: countries.map((row): Tally => ({
-        key: row.dimensions.clientCountryName,
-        count: toCount(row.sum.visits),
-      })),
+    const signals: Signals = {
       pages: pages.map((row): Tally => ({
         key: row.dimensions.clientRequestPath,
         count: toCount(row.sum.visits),
       })),
-      sources: yield* sourcesIn(zone),
-      fromQafiyah: yield* countIn(zone, 'fromQafiyah'),
+      shares: yield* countIn(zone, 'shares'),
       posters: yield* countIn(zone, 'posters'),
       missing: missing.map((row): Tally => ({
         key: row.dimensions.clientRequestPath,
@@ -224,7 +292,7 @@ export const decodeDetails = (json: unknown) =>
       })),
       failures: yield* countIn(zone, 'failures'),
     };
-    return details;
+    return signals;
   });
 
 const post = (analytics: Analytics, query: string) =>
@@ -251,8 +319,24 @@ const post = (analytics: Analytics, query: string) =>
     });
   }).pipe(Effect.retry({ times: 2, schedule: Schedule.spaced('2 seconds') }));
 
-export const totalsOf = (analytics: Analytics, windows: Windows) =>
-  Effect.flatMap(post(analytics, totalsQueryOf(windows)), decodeTotals);
+export const readersOf = <K extends string>(
+  analytics: Analytics,
+  windows: Readonly<Record<K, Window>>
+) =>
+  Effect.flatMap(post(analytics, readersQueryOf(windows)), (json) => decodeReaders(json, windows));
 
-export const detailsOf = (analytics: Analytics, day: Window) =>
-  Effect.flatMap(post(analytics, detailsQueryOf(day)), decodeDetails);
+const DAYS_A_QUERY = 12;
+
+export const readersByDayOf = (analytics: Analytics, window: Window) =>
+  Effect.map(
+    Effect.forEach(Array.chunksOf(daysOf(window), DAYS_A_QUERY), (days) =>
+      readersOf(
+        analytics,
+        Object.fromEntries(days.map((day, index) => [`day${String(index)}`, day]))
+      )
+    ),
+    (parts) => uniqueReadersOf(parts.flatMap((readers) => Object.values(readers).flat()))
+  );
+
+export const signalsOf = (analytics: Analytics, window: Window) =>
+  Effect.flatMap(post(analytics, signalsQueryOf(window)), decodeSignals);
