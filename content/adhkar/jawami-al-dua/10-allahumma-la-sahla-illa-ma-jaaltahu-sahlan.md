@@ -4,7 +4,7 @@ headline: "اللهم لا سهل إلا ما جعلته سهلًا"
 count: 1
 mode: "both"
 quran: false
-group: "العافية والرزق"
+group: "العافية"
 takhrij:
   grader: "الألباني"
   source: "السلسلة الصحيحة ٢٨٨٦"

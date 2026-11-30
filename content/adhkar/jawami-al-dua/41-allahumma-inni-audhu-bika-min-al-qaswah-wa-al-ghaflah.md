@@ -4,7 +4,7 @@ headline: "اللهم إني أعوذ بك من العجز والكسل، وال
 count: 1
 mode: "both"
 quran: false
-group: "الاستعاذة من الهم والفقر"
+group: "الاستعاذة من الشرور"
 takhrij:
   grader: "الألباني"
   source: "صحيح الجامع ١٢٨٥"
