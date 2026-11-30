@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claimsOf, fingerprintOf, wholeFingerprint, type Claim } from './fingerprint';
+import { claimsOf, fingerprintOf, type Claim } from './fingerprint';
 import type { Dhikr } from './schema';
 
 const CLAIMS: Claim[] = ['text', 'count', 'moment', 'manner', 'fadl', 'takhrij'];
@@ -85,16 +85,6 @@ describe('fingerprintOf', () => {
   it('does not depend on the order of the fields', () => {
     const { url, ruling, source, grader } = dhikr.takhrij;
     expect(changed({ ...dhikr, takhrij: { url, ruling, source, grader } })).toEqual([]);
-  });
-});
-
-describe('wholeFingerprint', () => {
-  it('changes with any claim', () => {
-    expect(wholeFingerprint({ ...dhikr, count: 10 }, BODY)).not.toBe(wholeFingerprint(dhikr, BODY));
-  });
-
-  it('stays when nothing proven changes', () => {
-    expect(wholeFingerprint({ ...dhikr, order: 1 }, BODY)).toBe(wholeFingerprint(dhikr, BODY));
   });
 });
 

@@ -1,18 +1,17 @@
 import { NodeServices } from '@effect/platform-node';
-import { Effect, Order } from 'effect';
+import { Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
 import { baselineProblems } from './baseline';
-import { readAdhkar, readPending, readProofs } from './records';
+import { readAdhkar, readProofs } from './records';
 
 const run = <A, E>(effect: Effect.Effect<A, E, NodeServices.NodeServices>) =>
   Effect.runPromise(Effect.provide(effect, NodeServices.layer));
 
 describe('the proofs of the adhkar', () => {
-  it('prove each dhikr that is not pending, and name only adhkar that exist', async () => {
+  it('prove each dhikr, and name only adhkar that exist', async () => {
     const problems = await run(
-      Effect.flatMap(
-        Effect.all([readAdhkar, readProofs, readPending]),
-        ([adhkar, proofs, pending]) => baselineProblems(adhkar, proofs, pending)
+      Effect.flatMap(Effect.all([readAdhkar, readProofs]), ([adhkar, proofs]) =>
+        baselineProblems(adhkar, proofs)
       )
     );
     expect(problems).toEqual([]);
@@ -45,10 +44,5 @@ describe('the proofs of the adhkar', () => {
       expect({ id, from: data.from }).toEqual({ id, from: ranges.map(({ from }) => from) });
       expect({ id, suwar }).toEqual({ id, suwar: ranges.map(({ length }) => length) });
     }
-  });
-
-  it('keep the pending list sorted', async () => {
-    const ids = Object.keys(await run(readPending));
-    expect(ids).toEqual(ids.toSorted(Order.String));
   });
 });

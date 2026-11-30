@@ -14,7 +14,7 @@
 - `public/`: the generated icons, cards, and posters, and `_headers`. Run `bun run icons`, `bun run opengraph`, `bun run opengraph:adhkar`, or `bun run posters`. Never edit them by hand.
 - `scripts/`: the icon, card, and poster generators (headless Chromium), the promo film scripts (`promo/`), the visit reports to Telegram (`visits/`, also the Cron Worker, with its own `wrangler.toml`), the image gallery (`gallery/`, `bun run gallery`, a local page of every image in `public/` to review them), the design drift census and screenshots (`drift/`, `bun run drift`), the git guards (`check/`), the class map of each stylesheet (`classes/`, `bun run classes`), the check that every address the build names answers (`urls/`, `bun run urls:check`, run by `bun run deploy`), and `run.ts`, which runs each script as an Effect program.
 - `promo/<slug>/`: a promo film for social apps: `STORY.md`, `film.html`, and `post.md`. Its `clips/` and `out/` are ignored. The `making-a-promo` skill makes one ([`docs/branding/imagery.md`](docs/branding/imagery.md#the-promo-films)).
-- `verification/<occasion>/<slug>.json`: one JSON proof per proven dhikr, beside its content, and `pending.json`, the adhkar not proven yet. The site does not read it ([`docs/content.md`](docs/content.md#the-proof)).
+- `verification/<occasion>/<slug>.json`: one JSON proof per dhikr, beside its content. Every dhikr has one. The site does not read it ([`docs/content.md`](docs/content.md#the-proof)).
 - `docs/`: [`README.md`](docs/README.md) indexes every doc and says when to read it.
 
 ## Commands
@@ -30,7 +30,7 @@ bun run verification # the proven adhkar, and what the others lack (add an id fo
 ## Hard rules
 
 - Never add a dhikr, or change its text, count, or ruling, from memory. Cite a dorar.net page you opened in this session, or two agreeing pages on two other sites you opened in this session ([`docs/content.md`](docs/content.md#what-goes-in)). Use the `verifying-a-dhikr` skill.
-- Never add or refresh an entry in `verification/pending.json`. It only shrinks. Never write a source text in a record by hand: capture it from its page.
+- Never add a dhikr without its proof: `bun run test` refuses a dhikr with no record. Never write a source text in a record by hand: capture it from its page.
 - Never add a dhikr that al-Albani grades ضعيف or worse, even when another scholar accepts it.
 - Never deploy unless the user asks for that deploy: `bun run deploy`, `bun run visits:deploy`, or any `wrangler` command that changes the live site or the Worker. One approval covers one deploy.
 - Never start subagents, workflows, or other multi-agent tooling unless the user asks in that request.
