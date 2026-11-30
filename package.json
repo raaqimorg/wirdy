@@ -55,20 +55,20 @@
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
     "astro": "^7.2.2",
-    "effect": "4.1.5"
+    "effect": "4.1.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@effect/language-service": "0.87.5",
-    "@effect/platform-node": "4.1.5",
-    "@effect/vitest": "4.1.5",
+    "@effect/platform-node": "4.1.7",
+    "@effect/vitest": "4.1.7",
     "@types/bun": "^1.4.4",
-    "@types/node": "^26.2.0",
+    "@types/node": "^26.6.11",
     "gray-matter": "^4.0.3",
     "happy-dom": "^21.0.4",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.94.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
     "playwright-core": "^1.65.1",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
@@ -76,8 +76,8 @@
     "stylelint": "17.16.0",
     "stylelint-config-standard": "40.0.0",
     "typescript": "6.0.3",
-    "vitest": "^5.1.1",
-    "wrangler": "^4.123.0"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
   },
   "packageManager": "bun@1.4.4",
   "engines": {
