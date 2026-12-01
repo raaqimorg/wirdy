@@ -34,6 +34,10 @@ For many adhkar, open one dorar.net page, fetch the others from that tab with th
 3. Run `bun run verification:import` for each page and `bun run verification:claim` for each claim, which cuts its words from the page. `verification:difference` names a phrase a site lacks, `verification:absent` a missing page, and `verification:ruling` keeps another dorar.net ruling. Before `absent`, read hdith.com's full book list (`/encyclopedia/books.md`): an empty search can be a page that did not load. For a Quran text, set Tanzil's text type to Uthmani, capture the ayat titled by place (`2:255`, or `112:1-114:6`), and set the type back. Then run `bun run verification <id>`.
 4. Save each record before the next dhikr. Never write a source text by hand, and never edit a dhikr to pass a proof.
 
+## Translate and tag
+
+A new dhikr, or one whose text changed, needs its `translation` and `tags` by the rules in `docs/content.md` ("The file"). A text that is already in another section takes that translation word for word: a test refuses two. Write the tags from the file and its own hadith, never from another narration.
+
 ## Report
 
 One line per dhikr: the file, "ok" or what differs, and the URL opened. Make no edit the user did not ask for. Name any page you could not open, and never guess its content.
