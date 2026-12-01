@@ -16,7 +16,7 @@ takhrij:
   url: "https://dorar.net/h/M9KOVbZq"
 note: "في بعض الروايات «المعوذتين» (الفلق والناس)، وفي بعضها «المعوذات»، ويدخل فيها الإخلاص عند كثير من العلماء."
 translation: "Say: He is Allah, the One. Allah, the Self-Sufficient on whom all depend. He neither begets nor was begotten, and there is none comparable to Him.\n\nSay: I seek refuge with the Lord of the daybreak, from the evil of what He created, from the evil of darkness when it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies.\n\nSay: I seek refuge with the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer, who whispers in the hearts of mankind, from among the jinn and mankind."
-tags: ["أذكار بعد الصلاة", "القرآن", "المعوذات", "سورة الإخلاص", "سورة الفلق", "سورة الناس", "تلاوة", "دبر كل صلاة", "الصلاة المكتوبة", "الاستعاذة", "التوحيد", "الأحد الصمد", "تنزيه الله", "رب الناس", "ملك الناس", "إله الناس", "الشر", "السحر", "الحسد", "الوسوسة", "الشيطان", "الجن", "التحصين", "الحفظ", "عقبة بن عامر"]
+tags: ["المعوذات", "سورة الإخلاص", "سورة الفلق", "سورة الناس", "الصلاة المكتوبة", "الاستعاذة", "التوحيد", "الأحد الصمد", "تنزيه الله", "رب الناس", "ملك الناس", "إله الناس", "الشر", "السحر", "الحسد", "الوسوسة", "الشيطان", "الجن", "التحصين"]
 ---
 قُلْ هُوَ ٱللَّهُ أَحَدٌ
 ٱللَّهُ ٱلصَّمَدُ
