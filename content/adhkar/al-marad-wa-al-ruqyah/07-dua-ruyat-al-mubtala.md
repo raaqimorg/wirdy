@@ -12,5 +12,7 @@ takhrij:
   source: "صحيح الترمذي ٣٤٣٢"
   ruling: "صحيح"
   url: "https://dorar.net/h/wunTu7xP"
+translation: "Praise be to Allah, who has kept me safe from what He has afflicted you with, and has favored me greatly over many of those He created."
+tags: ["أذكار المرض والرقية", "عيادة المريض والمبتلى", "رؤية المبتلى", "المبتلى", "البلاء", "ذكر", "التحميد", "الحمد", "العافية", "شكر النعمة", "نعمة العافية", "التفضيل", "السلامة من البلاء", "التواضع", "فضل الذكر"]
 ---
 الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي مِمَّا ابْتَلَاكَ بِهِ، وَفَضَّلَنِي عَلَى كَثِيرٍ مِمَّنْ خَلَقَ تَفْضِيلًا
