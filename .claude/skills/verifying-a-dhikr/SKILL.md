@@ -36,7 +36,7 @@ For many adhkar, open one dorar.net page, fetch the others from that tab with th
 
 ## Translate and tag
 
-A new dhikr, or one whose text changed, needs its `translation` and `tags` by the rules in `docs/content.md` ("The file"). A text that is already in another section takes that translation word for word: a test refuses two. Write the tags from the file and its own hadith, never from another narration.
+A new dhikr, or one whose text changed, needs its `translation` and `tags` by the rules in `docs/content.md` ("The file"). A text that is already in another section takes that translation word for word: a test refuses two. Write the tags from the meaning of the text and its own hadith, never from the section, the group, or another narration, and take each from `src/lib/tags.json`. Add a tag to that list only for an idea it lacks.
 
 ## Report
 
