@@ -1,3 +1,4 @@
+import { hashOf } from '../../src/lib/offline.ts';
 import { SITE } from '../../src/lib/site.ts';
 
 export type Redirect = { readonly from: string; readonly to: string; readonly status: number };
@@ -78,3 +79,12 @@ export const redirectsIn = (rules: string): ReadonlyArray<Redirect> =>
       return [];
     return [{ from, to, status: Number(status ?? '301') }];
   });
+
+export const fingerprintProblems = (
+  fingerprints: Readonly<Record<string, string>>,
+  path: string,
+  bytes: Uint8Array
+): ReadonlyArray<string> =>
+  Object.hasOwn(fingerprints, path) && fingerprints[path] !== hashOf(bytes)
+    ? [`${path} differs from the build, so the service worker keeps no copy of it`]
+    : [];

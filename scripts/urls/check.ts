@@ -1,6 +1,7 @@
 import { Console, Data, Effect, FileSystem, Path, Schedule, Schema } from 'effect';
 import { argumentsOf, run } from '../run.ts';
-import { namedIn, redirectsIn, type Redirect } from './collect.ts';
+import { manifestOf, readBuilt } from '../../src/lib/offline.ts';
+import { fingerprintProblems, namedIn, redirectsIn, type Redirect } from './collect.ts';
 
 const AGENT = 'wirdy-url-check';
 const READABLE = /\.(?:html|xml|txt|css|js|json|webmanifest)$/u;
@@ -10,7 +11,12 @@ class Unreachable extends Data.TaggedError('Unreachable')<{ readonly message: st
 
 class FetchFailed extends Data.TaggedError('FetchFailed')<{ readonly message: string }> {}
 
-type Answer = { readonly status: number; readonly location: string | null; readonly body: string };
+type Answer = {
+  readonly status: number;
+  readonly location: string | null;
+  readonly bytes: Uint8Array;
+  readonly body: string;
+};
 
 const isPage = (path: string) => path.endsWith('/') || !/\.[a-z0-9]+$/u.test(path);
 
@@ -23,8 +29,10 @@ const ask = (base: string, path: string, method: 'GET' | 'HEAD') =>
         headers: { 'user-agent': AGENT },
         signal: AbortSignal.timeout(TIMEOUT),
       });
-      const body = method === 'GET' && isPage(path) ? await response.text() : '';
-      return { status: response.status, location: response.headers.get('location'), body };
+      const bytes =
+        method === 'GET' ? new Uint8Array(await response.arrayBuffer()) : new Uint8Array();
+      const body = new TextDecoder().decode(bytes);
+      return { status: response.status, location: response.headers.get('location'), bytes, body };
     },
     catch: (cause) => new FetchFailed({ message: `${path}: ${String(cause)}` }),
   }).pipe(Effect.retry({ times: 2, schedule: Schedule.spaced('2 seconds') }));
@@ -57,6 +65,7 @@ const problemsOfRedirect = (
 const program = Effect.gen(function* () {
   const [base] = yield* argumentsOf(Schema.Tuple([Schema.String]), 'bun run urls:check <base url>');
   const { named, redirects } = yield* namedInBuild('dist');
+  const fingerprints = manifestOf(yield* readBuilt('dist')).pages;
   const anchors = new Map<string, Set<string>>();
   for (const url of named) {
     const [page = '', anchor] = url.split('#');
@@ -64,18 +73,27 @@ const program = Effect.gen(function* () {
     if (anchor !== undefined && anchor !== '') anchors.get(page)?.add(anchor);
   }
   for (const rule of redirects) if (!anchors.has(rule.to)) anchors.set(rule.to, new Set());
+  for (const page of Object.keys(fingerprints))
+    if (!anchors.has(page)) anchors.set(page, new Set());
   const addresses = [...anchors.keys()].toSorted();
 
   const reached = yield* Effect.forEach(
     addresses,
     (address) =>
       Effect.map(
-        ask(base, address, isPage(address) ? 'GET' : 'HEAD'),
+        ask(
+          base,
+          address,
+          isPage(address) || Object.hasOwn(fingerprints, address) ? 'GET' : 'HEAD'
+        ),
         (answer): ReadonlyArray<string> => {
           if (answer.status !== 200) return [`${address} answers ${String(answer.status)}`];
-          return [...(anchors.get(address) ?? [])]
-            .filter((anchor) => !answer.body.includes(`id="${decodeURIComponent(anchor)}"`))
-            .map((anchor) => `${address}#${anchor} has no such place`);
+          return [
+            ...fingerprintProblems(fingerprints, address, answer.bytes),
+            ...[...(anchors.get(address) ?? [])]
+              .filter((anchor) => !answer.body.includes(`id="${decodeURIComponent(anchor)}"`))
+              .map((anchor) => `${address}#${anchor} has no such place`),
+          ];
         }
       ),
     { concurrency: 8 }
@@ -90,7 +108,7 @@ const program = Effect.gen(function* () {
   const problems = [...reached.flat(), ...followed.flat()];
   const places = [...anchors.values()].reduce((total, set) => total + set.size, 0);
   yield* Console.log(
-    `[urls] ${String(addresses.length)} addresses, ${String(places)} places, ${String(redirects.length)} redirects on ${base}`
+    `[urls] ${String(addresses.length)} addresses, ${String(places)} places, ${String(redirects.length)} redirects, ${String(Object.keys(fingerprints).length)} fingerprints on ${base}`
   );
   for (const problem of problems) yield* Console.error(`[urls] ${problem}`);
   if (problems.length > 0) {
