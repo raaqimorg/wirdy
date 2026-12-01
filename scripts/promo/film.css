@@ -47,7 +47,8 @@ body {
 }
 
 .film__scene:first-child {
-  --dissolve: 0;
+  opacity: 1;
+  animation: film-hide 0s linear calc((var(--end) + var(--dissolve)) * 1s) forwards;
 }
 
 .film__scene--center {
@@ -289,6 +290,15 @@ body {
   animation-fill-mode: both, forwards;
 }
 
+.film [data-motion="unzoom"] {
+  transform-origin: var(--focus, center);
+  animation-name: film-unzoom;
+  animation-duration: calc(var(--for, 2) * 1s);
+  animation-timing-function: var(--glide);
+  animation-delay: calc((var(--start) + var(--at, 0)) * 1s);
+  animation-fill-mode: both;
+}
+
 .film [data-motion="lift"] {
   animation-name: film-hide, film-brighten;
   animation-duration: calc((var(--start) + var(--at, 0)) * 1s), 0.8s;
@@ -372,6 +382,13 @@ body {
 
 @keyframes film-zoom {
   to {
+    translate: var(--zoom-x, 0) var(--zoom-y, 0);
+    scale: var(--zoom, 1);
+  }
+}
+
+@keyframes film-unzoom {
+  from {
     translate: var(--zoom-x, 0) var(--zoom-y, 0);
     scale: var(--zoom, 1);
   }
