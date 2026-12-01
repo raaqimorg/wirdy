@@ -28,6 +28,8 @@ const base: Dhikr = {
     ruling: 'صحيح',
     url: 'https://dorar.net/hadith/sharh/1',
   },
+  translation: 'A dhikr.',
+  tags: [],
 };
 
 const hadith: Hadith = {
@@ -42,6 +44,8 @@ const hadith: Hadith = {
     ruling: 'صحيح',
     url: 'https://dorar.net/h/abc',
   },
+  translation: 'A dhikr.',
+  tags: [],
 };
 
 const formatOf = (name: Format['name']) => FORMATS.find((format) => format.name === name)!;

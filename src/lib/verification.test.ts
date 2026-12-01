@@ -29,6 +29,8 @@ const dhikr: Dhikr = {
     ruling: 'صحيح',
     url: URL_OF_DORAR,
   },
+  translation: 'A dhikr.',
+  tags: [],
 };
 
 const page = { state: 'present', book: 'صحيح مسلم', number: '2692', date: '2026-11-25' } as const;

@@ -124,6 +124,8 @@ describe('hadithDescriptionOf', () => {
         ruling: 'صحيح',
         url: 'https://sunnah.com/bukhari:5678',
       },
+      translation: 'A dhikr.',
+      tags: [],
     };
     expect(hadithDescriptionOf(hadith, 'مَا أَنْزَلَ اللَّهُ دَاءً إِلاَّ أَنْزَلَ لَهُ شِفَاءً\n')).toBe(
       '«مَا أَنْزَلَ اللَّهُ دَاءً إِلاَّ أَنْزَلَ لَهُ شِفَاءً». عن أبي هريرة. صحيح البخاري (٥٦٧٨)'

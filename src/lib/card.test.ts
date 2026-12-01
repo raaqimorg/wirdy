@@ -18,6 +18,8 @@ const base: Dhikr = {
     ruling: 'صحيح',
     url: 'https://dorar.net/hadith/sharh/1',
   },
+  translation: 'A dhikr.',
+  tags: [],
 };
 
 const cardOf = (data: Dhikr, body: string) => Effect.runSync(cardEffect(data, body));
