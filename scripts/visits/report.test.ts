@@ -16,7 +16,6 @@ import {
   daysOf,
   detailsOf,
   dueOf,
-  isFinished,
   isSilent,
   monthLabel,
   monthText,
@@ -45,9 +44,7 @@ const midnight = windowsOf(at('2026-11-26T21:00:00Z'));
 
 const totalsWith = (given: Partial<Totals>): Totals => ({
   hour: 0,
-  day: 0,
   hourBefore: 0,
-  dayBefore: 0,
   hourFromX: 0,
   ...given,
 });
@@ -77,6 +74,11 @@ const SAFARI =
 const X_APP =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Twitter for iPhone/11.20';
 
+const WINDOWS_CHROME =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const ANDROID_TABLET =
+  'Mozilla/5.0 (Linux; Android 4.4.4; SM-T116 Build/KTU84P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/40.0.2214.109 Safari/537.36';
+
 const readerAt = (
   ip: string,
   agent = SAFARI,
@@ -91,42 +93,27 @@ const sightingsWith = (given: Partial<Sightings>): Sightings => ({
   servers: [],
   tagged: [],
   fromQafiyah: [],
+  traced: [],
   ...given,
 });
 
 describe('windowsOf', () => {
-  test('reports the hour up to the run and the Riyadh day up to it', () => {
-    expect(noon.hour).toEqual(span('2026-11-26T10:00:00Z', '2026-11-26T11:00:00Z'));
-    expect(noon.day).toEqual(span('2026-11-25T21:00:00Z', '2026-11-26T11:00:00Z'));
-  });
-
-  test('compares with the same hour a day before, and the whole Riyadh day before', () => {
-    expect(noon.hourBefore).toEqual(span('2026-11-25T10:00:00Z', '2026-11-25T11:00:00Z'));
-    expect(noon.dayBefore).toEqual(span('2026-11-24T21:00:00Z', '2026-11-25T21:00:00Z'));
+  test('reports the hour up to the run, against the same hour a day before', () => {
+    expect(noon).toEqual({
+      hour: span('2026-11-26T10:00:00Z', '2026-11-26T11:00:00Z'),
+      hourBefore: span('2026-11-25T10:00:00Z', '2026-11-25T11:00:00Z'),
+    });
   });
 
   test('reports the same hour from a late run', () => {
     expect(windowsOf(at('2026-11-26T11:59:00Z'))).toEqual(noon);
   });
 
-  test('reports the whole day before from the run at Riyadh midnight', () => {
-    expect(midnight.hour).toEqual(span('2026-11-26T20:00:00Z', '2026-11-26T21:00:00Z'));
-    expect(midnight.day).toEqual(span('2026-11-25T21:00:00Z', '2026-11-26T21:00:00Z'));
-    expect(midnight.dayBefore).toEqual(span('2026-11-24T21:00:00Z', '2026-11-25T21:00:00Z'));
-  });
-
-  test('starts a new day from the first run after Riyadh midnight', () => {
-    expect(windowsOf(at('2026-11-26T22:00:00Z')).day).toEqual(
-      span('2026-11-26T21:00:00Z', '2026-11-26T22:00:00Z')
-    );
-  });
-});
-
-describe('isFinished', () => {
-  test('finishes the day only at the run at Riyadh midnight', () => {
-    expect(isFinished(midnight)).toBe(true);
-    expect(isFinished(noon)).toBe(false);
-    expect(isFinished(windowsOf(at('2026-11-26T22:00:00Z')))).toBe(false);
+  test('reports only the hour from the run at Riyadh midnight', () => {
+    expect(midnight).toEqual({
+      hour: span('2026-11-26T20:00:00Z', '2026-11-26T21:00:00Z'),
+      hourBefore: span('2026-11-25T20:00:00Z', '2026-11-25T21:00:00Z'),
+    });
   });
 });
 
@@ -250,80 +237,62 @@ describe('sourceLine', () => {
 });
 
 describe('reportText', () => {
-  test('gives the last hour, today so far, and the same hour a day before', () => {
-    expect(reportText(noon, totalsWith({ hour: 18, day: 342, hourBefore: 7 }), first)).toBe(
-      '<b>الأولى</b> 🌻\n\n<b>١٨ ذاكرا</b> في آخر ساعة، و<b>٣٤٢</b> اليوم\n↑ أمس في مثل هذه الساعة: ٧ ذاكرين\nكتب الله أجرك\n\nهنيئا لك هذا الأجر'
+  test('gives the last hour, and the same hour a day before', () => {
+    expect(reportText(totalsWith({ hour: 18, hourBefore: 7 }), first)).toBe(
+      '<b>الأولى</b> 🌻\n\n<b>١٨ ذاكرا</b> في آخر ساعة\n↑ أمس في مثل هذه الساعة: ٧ ذاكرين\nكتب الله أجرك\n\nهنيئا لك هذا الأجر'
     );
   });
 
+  test('gives no count of the day, which the daily summary gives', () => {
+    const text = reportText(totalsWith({ hour: 18, hourBefore: 7 }), first);
+    expect(text).not.toContain('اليوم');
+    expect(text).not.toContain('أول أمس');
+  });
+
   test('points down for an hour quieter than the day before, and not at all for an equal one', () => {
-    expect(reportText(noon, totalsWith({ hour: 1, day: 9, hourBefore: 2 }), first)).toContain(
+    expect(reportText(totalsWith({ hour: 1, hourBefore: 2 }), first)).toContain(
       '\n↓ أمس في مثل هذه الساعة: ذاكران\n'
     );
-    expect(reportText(noon, totalsWith({ hour: 4, day: 9, hourBefore: 4 }), first)).toContain(
+    expect(reportText(totalsWith({ hour: 4, hourBefore: 4 }), first)).toContain(
       '\nأمس في مثل هذه الساعة: ٤ ذاكرين\n'
     );
   });
 
   test('compares a quiet hour with a busy one a day before', () => {
-    expect(reportText(noon, totalsWith({ day: 6, hourBefore: 1 }), first)).toContain(
-      '<b>لا أحد</b> في آخر ساعة، و<b>٦ ذاكرين</b> اليوم\n↓ أمس في مثل هذه الساعة: ذاكر واحد\n'
+    expect(reportText(totalsWith({ hourBefore: 1 }), first)).toContain(
+      '<b>لا أحد</b> في آخر ساعة\n↓ أمس في مثل هذه الساعة: ذاكر واحد\n'
     );
   });
 
   test('leaves out the comparison when both hours had no one', () => {
-    expect(reportText(noon, totalsWith({}), first)).toBe(
-      '<b>الأولى</b> 🌻\n\n<b>لا أحد</b> في آخر ساعة، و<b>لا أحد</b> اليوم\nكتب الله أجرك\n\nهنيئا لك هذا الأجر'
+    expect(reportText(totalsWith({}), first)).toBe(
+      '<b>الأولى</b> 🌻\n\n<b>لا أحد</b> في آخر ساعة\nكتب الله أجرك\n\nهنيئا لك هذا الأجر'
     );
   });
 
   test('names one and two in words', () => {
-    expect(reportText(noon, totalsWith({ hour: 1, day: 9 }), first)).toContain(
-      '<b>ذاكر واحد</b> في آخر ساعة، و<b>٩</b> اليوم'
-    );
-    expect(reportText(noon, totalsWith({ hour: 2, day: 9 }), first)).toContain(
-      '<b>ذاكران</b> في آخر ساعة، و<b>٩</b> اليوم'
-    );
+    expect(reportText(totalsWith({ hour: 1 }), first)).toContain('<b>ذاكر واحد</b> في آخر ساعة\n');
+    expect(reportText(totalsWith({ hour: 2 }), first)).toContain('<b>ذاكران</b> في آخر ساعة\n');
   });
 
   test('says when most of the hour came from X', () => {
-    expect(reportText(noon, totalsWith({ hour: 63, day: 222, hourFromX: 40 }), first)).toContain(
+    expect(reportText(totalsWith({ hour: 63, hourFromX: 40 }), first)).toContain(
       '\n↑ أمس في مثل هذه الساعة: لا أحد\nأغلبهم من إكس\nكتب الله أجرك'
     );
   });
 
-  test('calls the total of a finished day yesterday, against the day before it', () => {
-    expect(reportText(midnight, totalsWith({ hour: 3, day: 412, dayBefore: 301 }), first)).toBe(
-      '<b>الأولى</b> 🌻\n\n<b>٣ ذاكرين</b> في آخر ساعة، و<b>٤١٢</b> أمس\n↑ أول أمس: ٣٠١ ذاكر\nكتب الله أجرك\n\nهنيئا لك هذا الأجر'
-    );
-  });
-
-  test('compares no hour at midnight, only the day', () => {
-    const text = reportText(
-      midnight,
-      totalsWith({ hour: 3, day: 3, hourBefore: 9, hourFromX: 3 }),
-      first
-    );
-    expect(text).not.toContain('في مثل هذه الساعة');
-    expect(text).not.toContain('كلهم');
-  });
-
   test('uses the site name when no name is set', () => {
-    expect(reportText(noon, totalsWith({ hour: 1, day: 2 }), Option.none())).toMatch(
-      /^<b>وردي<\/b> 🌻/u
-    );
+    expect(reportText(totalsWith({ hour: 1 }), Option.none())).toMatch(/^<b>وردي<\/b> 🌻/u);
   });
 
   test('escapes a name that looks like markup', () => {
-    expect(reportText(noon, totalsWith({ hour: 1, day: 2 }), Option.some('<i>&'))).toContain(
+    expect(reportText(totalsWith({ hour: 1 }), Option.some('<i>&'))).toContain(
       '<b>&lt;i&gt;&amp;</b>'
     );
   });
 
   test('carries no diacritics', () => {
-    expect(reportText(midnight, totalsWith({ hour: 18, day: 342 }), Option.none())).not.toMatch(
-      /[ً-ْ]/u
-    );
+    expect(reportText(totalsWith({ hour: 18, hourBefore: 2 }), Option.none())).not.toMatch(/[ً-ْ]/u);
   });
 });
 
@@ -666,6 +635,27 @@ describe('windowReadersOf', () => {
     ]);
   });
 
+  test('leaves out a computer that fetched no file of the site, and keeps a phone that fetched none', () => {
+    const sightings = sightingsWith({
+      seen: [
+        seenAt('192.0.2.1', WINDOWS_CHROME),
+        seenAt('192.0.2.2', WINDOWS_CHROME),
+        seenAt('192.0.2.3', WINDOWS_CHROME),
+        seenAt('192.0.2.4'),
+        seenAt('192.0.2.5', ANDROID_TABLET),
+      ],
+      traced: [
+        { ip: '192.0.2.2', agent: WINDOWS_CHROME },
+        { ip: '192.0.2.3', agent: SAFARI },
+      ],
+    });
+    expect(windowReadersOf(sightings).map((reader) => reader.ip)).toEqual([
+      '192.0.2.2',
+      '192.0.2.4',
+      '192.0.2.5',
+    ]);
+  });
+
   test('takes no source from a link opened by someone it does not count', () => {
     const sightings = sightingsWith({
       seen: [seenAt('192.0.2.1')],
@@ -691,15 +681,13 @@ describe('daysOf', () => {
 });
 
 describe('totalsOf', () => {
-  test('counts the readers of each window, and those of the hour who came from X', () => {
+  test('counts the readers of the hour and of the hour before, and those of the hour who came from X', () => {
     expect(
       totalsOf({
         hour: [readerAt('192.0.2.1', X_APP), readerAt('192.0.2.2')],
-        day: [readerAt('192.0.2.1', X_APP), readerAt('192.0.2.2'), readerAt('192.0.2.3')],
         hourBefore: [readerAt('192.0.2.4')],
-        dayBefore: [],
       })
-    ).toEqual({ hour: 2, day: 3, hourBefore: 1, dayBefore: 0, hourFromX: 1 });
+    ).toEqual({ hour: 2, hourBefore: 1, hourFromX: 1 });
   });
 });
 

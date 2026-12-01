@@ -7,9 +7,7 @@ export type Window = { readonly from: Date; readonly to: Date };
 
 export type Windows = {
   readonly hour: Window;
-  readonly day: Window;
   readonly hourBefore: Window;
-  readonly dayBefore: Window;
 };
 
 export type Period = { readonly window: Window; readonly before: Window };
@@ -34,15 +32,14 @@ export type Sightings = {
   readonly servers: ReadonlyArray<string>;
   readonly tagged: ReadonlyArray<Tagged>;
   readonly fromQafiyah: ReadonlyArray<Client>;
+  readonly traced: ReadonlyArray<Client>;
 };
 
 export type Readers<K extends string> = Readonly<Record<K, ReadonlyArray<Reader>>>;
 
 export type Totals = {
   readonly hour: number;
-  readonly day: number;
   readonly hourBefore: number;
-  readonly dayBefore: number;
   readonly hourFromX: number;
 };
 
@@ -86,20 +83,12 @@ const DAY = 24 * HOUR;
 const WEEK = 7 * DAY;
 const RIYADH = 3 * HOUR;
 
-const riyadhMidnightOf = (time: number) => Math.floor((time + RIYADH) / DAY) * DAY - RIYADH;
-
 const spanOf = (from: number, to: number): Window => ({ from: new Date(from), to: new Date(to) });
 
 export function windowsOf(now: Date): Windows {
   const to = Math.floor(now.getTime() / HOUR) * HOUR;
   const from = to - HOUR;
-  const dayFrom = riyadhMidnightOf(from);
-  return {
-    hour: spanOf(from, to),
-    day: spanOf(dayFrom, to),
-    hourBefore: spanOf(from - DAY, to - DAY),
-    dayBefore: spanOf(dayFrom - DAY, dayFrom),
-  };
+  return { hour: spanOf(from, to), hourBefore: spanOf(from - DAY, to - DAY) };
 }
 
 export const DAY_HOUR = 21;
@@ -144,10 +133,6 @@ const MONTHS = new Intl.DateTimeFormat('ar', { month: 'long', timeZone: 'UTC' })
 
 export function monthLabel(month: Window): string {
   return MONTHS.format(new Date(month.to.getTime() + RIYADH));
-}
-
-export function isFinished(windows: Windows): boolean {
-  return windows.day.to.getTime() - windows.day.from.getTime() === DAY;
 }
 
 export function nameOf(names: string, random: number): Option.Option<string> {
@@ -321,8 +306,11 @@ export function uniqueReadersOf(readers: ReadonlyArray<Reader>): ReadonlyArray<R
   return [...unique.values()];
 }
 
+const isComputer = (agent: string) => !/iPhone|iPad|Android/u.test(agent);
+
 export function windowReadersOf(sightings: Sightings): ReadonlyArray<Reader> {
   const servers = new Set(sightings.servers);
+  const traced = new Set(sightings.traced.map((client) => clientKey(client)));
   const queries = new Map<string, ReadonlyArray<string>>();
   for (const tagged of sightings.tagged) {
     const key = clientKey(tagged);
@@ -332,6 +320,7 @@ export function windowReadersOf(sightings: Sightings): ReadonlyArray<Reader> {
   return uniqueReadersOf(
     sightings.seen
       .filter((seen) => !servers.has(seen.ip))
+      .filter((seen) => !isComputer(seen.agent) || traced.has(clientKey(seen)))
       .map((seen): Reader => {
         const key = clientKey(seen);
         return {
@@ -357,9 +346,7 @@ const isFromX = (reader: Reader) => Option.exists(appOf(reader.agent), (id) => i
 export function totalsOf(readers: Readers<keyof Windows>): Totals {
   return {
     hour: readers.hour.length,
-    day: readers.day.length,
     hourBefore: readers.hourBefore.length,
-    dayBefore: readers.dayBefore.length,
     hourFromX: readers.hour.filter((reader) => isFromX(reader)).length,
   };
 }
@@ -530,17 +517,12 @@ export function monthText(
   );
 }
 
-export function reportText(windows: Windows, totals: Totals, name: Option.Option<string>): string {
-  const finished = isFinished(windows);
-  const day = finished ? 'أمس' : 'اليوم';
-  const dayCount = totals.hour === 0 ? rememberersLabel(totals.day) : toArabicDigits(totals.day);
-  const counts = `${bold(rememberersLabel(totals.hour))} في آخر ساعة، و${bold(dayCount)} ${day}`;
-  const notes = finished
-    ? Array.getSomes([comparisonLine(totals.day, totals.dayBefore, 'أول أمس')])
-    : Array.getSomes([
-        comparisonLine(totals.hour, totals.hourBefore, 'أمس في مثل هذه الساعة'),
-        sourceLine(totals.hour, totals.hourFromX),
-      ]);
+export function reportText(totals: Totals, name: Option.Option<string>): string {
+  const counts = `${bold(rememberersLabel(totals.hour))} في آخر ساعة`;
+  const notes = Array.getSomes([
+    comparisonLine(totals.hour, totals.hourBefore, 'أمس في مثل هذه الساعة'),
+    sourceLine(totals.hour, totals.hourFromX),
+  ]);
   return messageOf([`${bold(titleOf(name))} 🌻`, [counts, ...notes].join('\n')], []);
 }
 

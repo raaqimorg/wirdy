@@ -31,7 +31,7 @@ const READER_AGENT = [
   '{ userAgent_like: "Mozilla/5.0 (%" }',
   ...NOT_READER_AGENTS.map((pattern) => `{ userAgent_notlike: "${pattern}" }`),
   '{ OR: [{ userAgent_notlike: "%iPhone%" }, { userAgent_like: "%AppleWebKit/605.1.15%" }] }',
-  '{ OR: [{ userAgent_notlike: "%Chrome/__.%" }, { userAgent_like: "%Mobile%" }] }',
+  '{ OR: [{ userAgent_notlike: "%Chrome/__.%" }, { userAgent_like: "%Mobile%" }, { userAgent_like: "%Android%" }] }',
 ];
 
 export const SERVER_NETWORKS: Readonly<Record<string, string>> = {
@@ -69,6 +69,9 @@ const READ = '{ edgeResponseStatus: 200 }';
 
 const OPENED =
   '{ OR: [{ edgeResponseContentTypeName: "html", edgeResponseStatus: 200 }, { clientRequestPath: "/service-worker.js", edgeResponseStatus_in: [200, 304] }] }';
+
+const SITE_FILE =
+  '{ OR: [{ clientRequestPath_like: "/_astro/%" }, { clientRequestPath: "/service-worker.js" }] }, { edgeResponseStatus_in: [200, 304] }';
 
 const PREVIEW_AGENTS = ['%facebookexternalhit/1.1 Facebot Twitterbot/1.0%', 'WhatsApp/%'];
 
@@ -122,6 +125,11 @@ export function readersQueryOf<K extends string>(windows: Readonly<Record<K, Win
       groups(
         `${key}FromQafiyah`,
         `limit: ${String(PAGE_SIZE)}, filter: ${readerFilterOf(window, ['{ edgeResponseStatus: 302 }', `{ clientRequestPath: "${QAFIYAH_PATH}" }`])}`,
+        'count dimensions { clientIP userAgent }'
+      ),
+      groups(
+        `${key}Traced`,
+        `limit: ${String(PAGE_SIZE)}, filter: ${readerFilterOf(window, [SITE_FILE])}`,
         'count dimensions { clientIP userAgent }'
       ),
     ]).flat()
@@ -239,6 +247,7 @@ const windowReadersIn = (zone: Zone, key: string) =>
     const servers = yield* rowsOf(zone, `${key}Servers`, serverSchema);
     const tagged = yield* rowsOf(zone, `${key}Tagged`, taggedSchema);
     const fromQafiyah = yield* rowsOf(zone, `${key}FromQafiyah`, clientSchema);
+    const traced = yield* rowsOf(zone, `${key}Traced`, clientSchema);
     return windowReadersOf({
       seen: seen.map((row): Seen => ({
         ip: row.dimensions.clientIP,
@@ -252,6 +261,10 @@ const windowReadersIn = (zone: Zone, key: string) =>
         query: row.clientRequestQuery,
       })),
       fromQafiyah: fromQafiyah.map((row) => ({
+        ip: row.dimensions.clientIP,
+        agent: row.dimensions.userAgent,
+      })),
+      traced: traced.map((row) => ({
         ip: row.dimensions.clientIP,
         agent: row.dimensions.userAgent,
       })),
@@ -325,7 +338,7 @@ export const readersOf = <K extends string>(
 ) =>
   Effect.flatMap(post(analytics, readersQueryOf(windows)), (json) => decodeReaders(json, windows));
 
-const DAYS_A_QUERY = 12;
+const DAYS_A_QUERY = 10;
 
 export const readersByDayOf = (analytics: Analytics, window: Window) =>
   Effect.map(
