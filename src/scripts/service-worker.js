@@ -92,8 +92,12 @@ async function kept(hashes, path, request, later) {
     if (warmed) return warmed;
   }
   const response = await fetch(request);
-  if (!(await store(cache, hashes, path, response)) && response.ok)
-    later(refresh(cache, hashes, path).catch(() => null));
+  const copy = response.clone();
+  later(
+    store(cache, hashes, path, copy)
+      .then((stored) => (stored || !copy.ok ? null : refresh(cache, hashes, path)))
+      .catch(() => null)
+  );
   return response;
 }
 

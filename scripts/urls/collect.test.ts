@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { namedIn, redirectsIn } from './collect.ts';
+import { hashOf } from '../../src/lib/offline.ts';
+import { fingerprintProblems, namedIn, redirectsIn } from './collect.ts';
 
 describe('namedIn', () => {
   test('names each link, source, and image of a page, on this site only', () => {
@@ -87,5 +88,27 @@ describe('redirectsIn', () => {
       { from: '/nawm/', to: '/ind-al-nawm/', status: 301 },
       { from: '/qafiyah', to: '/', status: 302 },
     ]);
+  });
+});
+
+describe('fingerprintProblems', () => {
+  const built = new TextEncoder().encode('<html><head></head>nawm</html>');
+  const fingerprints = { '/nawm/': hashOf(built) };
+
+  test('passes a page whose bytes are the bytes of the build', () => {
+    expect(fingerprintProblems(fingerprints, '/nawm/', built)).toEqual([]);
+  });
+
+  test('names a page the server rewrote, which the service worker would never keep', () => {
+    const rewritten = new TextEncoder().encode(
+      '<html><head><meta name="agent:x" content="y"></head>nawm</html>'
+    );
+    expect(fingerprintProblems(fingerprints, '/nawm/', rewritten)).toEqual([
+      '/nawm/ differs from the build, so the service worker keeps no copy of it',
+    ]);
+  });
+
+  test('ignores a file the service worker has no fingerprint for', () => {
+    expect(fingerprintProblems(fingerprints, '/og/home.png', built)).toEqual([]);
   });
 });

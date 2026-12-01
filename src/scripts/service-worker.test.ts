@@ -8,7 +8,7 @@ const TEMPLATE = readFileSync('src/scripts/service-worker.js', 'utf8');
 
 type Key = string | { readonly url: string };
 type Handler = (event: unknown) => void;
-type Answer = (path: string, init: RequestInit | undefined) => string | null;
+type Answer = (path: string, init: RequestInit | undefined) => string | Response | null;
 
 const absolute = (key: Key) => new URL(typeof key === 'string' ? key : key.url, ORIGIN).href;
 
@@ -19,9 +19,40 @@ class SiteRequest extends Request {
 }
 
 const bytes = (text: string) => new TextEncoder().encode(text);
-const basic = (body: string, status = 200) =>
-  Object.defineProperty(new Response(body, { status }), 'type', { value: 'basic' });
+const asBasic = (response: Response): Response => {
+  const clone = response.clone.bind(response);
+  return Object.defineProperties(response, {
+    type: { value: 'basic' },
+    clone: { value: () => asBasic(clone()) },
+  });
+};
+const basic = (body: string, status = 200) => asBasic(new Response(body, { status }));
 const none: Answer = () => null;
+
+function arriving(head: string) {
+  let stream: ReadableStreamDefaultController<Uint8Array> | undefined;
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      stream = controller;
+      controller.enqueue(bytes(head));
+    },
+  });
+  const finish = (tail: string) => {
+    stream?.enqueue(bytes(tail));
+    stream?.close();
+  };
+  return { response: asBasic(new Response(body)), finish };
+}
+
+const within = <A>(work: Promise<A>, ms: number) =>
+  Promise.race([
+    work,
+    new Promise<null>((resolve) => {
+      setTimeout(() => {
+        resolve(null);
+      }, ms);
+    }),
+  ]);
 
 const card = (href: string) => `<a class="occasion-card occasion-card--featured" href="${href}">`;
 const site = (ayat: string): Built => ({
@@ -75,6 +106,7 @@ function worker(built: Built, answer: Answer) {
     requested.push(path);
     if (!online) return Promise.reject(new TypeError('Failed to fetch'));
     const body = answer(path, init) ?? served(path);
+    if (body instanceof Response) return Promise.resolve(body);
     return Promise.resolve(body === null ? basic('', 404) : basic(body));
   };
   const { stores, api } = cacheStorage();
@@ -109,7 +141,7 @@ function worker(built: Built, answer: Answer) {
     listeners.get('install')?.({ waitUntil: (work: Promise<unknown>) => pending.push(work) });
     await settle();
   };
-  const request = async (path: string, mode = 'navigate') => {
+  const respond = (path: string, mode = 'navigate') => {
     let answered: Promise<Response> | undefined;
     listeners.get('fetch')?.({
       request: { method: 'GET', url: `${ORIGIN}${path}`, mode },
@@ -118,7 +150,10 @@ function worker(built: Built, answer: Answer) {
       },
       waitUntil: (work: Promise<unknown>) => pending.push(work),
     });
-    const response = await answered;
+    return answered;
+  };
+  const request = async (path: string, mode = 'navigate') => {
+    const response = await respond(path, mode);
     await settle();
     return response?.text();
   };
@@ -136,7 +171,9 @@ function worker(built: Built, answer: Answer) {
   };
   return {
     install,
+    respond,
     request,
+    settle,
     message,
     keptText,
     requested,
@@ -158,6 +195,18 @@ describe('the service worker', () => {
     sw.requested.length = 0;
     expect(await sw.request(AYAT)).toBe('new');
     expect(sw.requested).not.toContain(AYAT);
+  });
+
+  it('answers with a page while it still arrives, and keeps it once whole', async () => {
+    const page = arriving('ne');
+    const sw = worker(site('new'), (path) => (path === AYAT ? page.response : null));
+    const response = await within(sw.respond(AYAT) ?? Promise.resolve(null), 1000);
+    expect(response).not.toBeNull();
+    page.finish('w');
+    expect(await response?.text()).toBe('new');
+    await sw.settle();
+    expect(await sw.keptText(AYAT)).toEqual(['new']);
+    expect(sw.requested.filter((path) => path === AYAT)).toHaveLength(1);
   });
 
   it('never keeps a page whose bytes differ from its fingerprint', async () => {
