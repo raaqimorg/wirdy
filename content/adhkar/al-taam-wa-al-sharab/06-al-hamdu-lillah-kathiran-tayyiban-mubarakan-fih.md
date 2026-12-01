@@ -11,5 +11,7 @@ takhrij:
   source: "صحيح البخاري ٥٤٥٨"
   ruling: "صحيح"
   url: "https://dorar.net/h/QjqvZtvI"
+translation: "Praise be to Allah, abundant, good, and blessed praise; praise that is never enough, never to be abandoned, and never dispensed with, our Lord."
+tags: ["أذكار الطعام والشراب", "بعد الطعام", "رفع المائدة", "ذكر", "التحميد", "الحمد", "الحمد الكثير", "البركة", "الثناء على الله", "دوام الحمد", "الافتقار إلى الله", "شكر النعمة", "الطعام", "آداب الطعام"]
 ---
 الْحَمْدُ لِلَّهِ كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ وَلَا مُوَدَّعٍ وَلَا مُسْتَغْنًى عَنْهُ، رَبَّنَا
