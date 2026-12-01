@@ -280,7 +280,11 @@ export const openFilm = (
     const styles = yield* Effect.forEach(STYLES, (file) =>
       Effect.mapError(fs.readFileString(path.join(root, file)), () => broken(`cannot read ${file}`))
     );
-    const css = styles.join('\n').replaceAll('url("@fontsource/', `url("${fonts}/`);
+    const own = pathToFileURL(path.join(root, 'src', 'fonts')).href;
+    const css = styles
+      .join('\n')
+      .replaceAll('url("@fontsource/', `url("${fonts}/`)
+      .replaceAll('url("../fonts/', `url("${own}/`);
     const page = [
       '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">',
       `<base href="${pathToFileURL(dir).href}/">`,
