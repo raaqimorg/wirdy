@@ -8,7 +8,8 @@ import { GROUP_SLUGS, GROUPS } from './groups';
 import { OCCASION_IDS, OCCASIONS } from './occasions';
 import { dhikrPath, hadithPath, slugOf } from './permalink';
 import permalinks from './permalinks.json';
-import { decodeDhikr, decodeHadith, type Dhikr } from './schema';
+import { decodeDhikr, decodeHadith, QURAN_TAGS, TAG_LIMIT, type Dhikr } from './schema';
+import TAGS from './tags.json';
 import { GUIDE_IDS, GUIDES, type Guide } from './site';
 import { phrasesOf as phrasesEffect } from './phrases';
 import { FORMATS, posterFile, postersOf, themesOf } from './poster';
@@ -517,7 +518,8 @@ describe('the frontmatter', () => {
 
   it.each([
     ['fewer than ten tags', tags.slice(0, 9)],
-    ['more than fifty tags', Array.from({ length: 51 }, (_, index) => 'ذكر'.repeat(index + 1))],
+    ['more than eighty tags', TAGS.slice(0, QURAN_TAGS + 1)],
+    ['a tag outside the approved list', [...tags.slice(1), 'وسم لم يعتمد']],
     ['a repeated tag', [...tags.slice(1), tags[1]]],
     ['a tag with marks', [...tags.slice(1), 'الذِّكر']],
     ['a tag with a tatweel', [...tags.slice(1), 'الـذكر']],
@@ -545,5 +547,26 @@ describe('the translations', () => {
       .filter((same) => new Set(same.map(({ data }) => data.translation)).size > 1)
       .map((same) => same.map(({ path }) => path));
     expect(split).toEqual([]);
+  });
+});
+
+describe('the tags', () => {
+  const tagged = [
+    ...entries.map(({ path, data }) => ({ path, tags: data.tags, isQuran: data.quran })),
+    ...hadiths.map(({ path, data }) => ({ path, tags: data.tags, isQuran: false })),
+  ];
+
+  it('give a text that is not قرآن at most fifty', () => {
+    const long = tagged.filter(({ tags, isQuran }) => !isQuran && tags.length > TAG_LIMIT);
+    expect(long.map(({ path }) => path)).toEqual([]);
+  });
+
+  it('approve each tag once, in Arabic order', () => {
+    expect(TAGS).toEqual([...new Set(TAGS)].toSorted((a, b) => a.localeCompare(b, 'ar')));
+  });
+
+  it('approve no tag that no text uses', () => {
+    const used = new Set(tagged.flatMap(({ tags }) => tags));
+    expect(TAGS.filter((tag) => !used.has(tag))).toEqual([]);
   });
 });

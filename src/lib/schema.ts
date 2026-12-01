@@ -2,6 +2,7 @@ import { Array, Data, Effect, Schema, String } from 'effect';
 import type { SchemaAST } from 'effect';
 import { GROUPS } from './groups';
 import { OCCASION_IDS } from './occasions';
+import TAGS from './tags.json';
 
 export const STRICT: SchemaAST.ParseOptions = { onExcessProperty: 'error', errors: 'all' };
 
@@ -31,15 +32,23 @@ const order = Schema.Int.check(
   })
 );
 
+const APPROVED: ReadonlySet<string> = new Set(TAGS);
+
 const tag = Schema.String.check(
   Schema.isPattern(/^[\u0621-\u063F\u0641-\u064A]+( [\u0621-\u063F\u0641-\u064A]+)*$/u, {
     message: 'must be Arabic words with no marks, one space between them',
+  }),
+  Schema.makeFilter((value: string) => APPROVED.has(value), {
+    message: 'must be in src/lib/tags.json',
   })
 );
 
+export const QURAN_TAGS = 80;
+export const TAG_LIMIT = 50;
+
 const tags = Schema.Array(tag).check(
   Schema.isMinLength(10),
-  Schema.isMaxLength(50),
+  Schema.isMaxLength(QURAN_TAGS),
   Schema.makeFilter((values: ReadonlyArray<string>) => new Set(values).size === values.length, {
     message: 'must not repeat a tag',
   })
