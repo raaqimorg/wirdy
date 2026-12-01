@@ -74,11 +74,7 @@ const sendHour = (given: Settings, now: Date, forced: boolean) =>
   Effect.gen(function* () {
     const windows = windowsOf(now);
     const totals = totalsOf(yield* readersOf(given.analytics, windows));
-    yield* sendMessage(
-      given.chat,
-      reportText(windows, totals, given.name),
-      isSilent(totals.hour, forced)
-    );
+    yield* sendMessage(given.chat, reportText(totals, given.name), isSilent(totals.hour, forced));
   });
 
 export const sendVisits = (now: Date, forced: boolean) =>

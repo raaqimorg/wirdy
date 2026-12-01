@@ -7,7 +7,7 @@ import {
   readersQueryOf,
   signalsQueryOf,
 } from './cloudflare.ts';
-import { QAFIYAH_PATH, windowsOf } from './report.ts';
+import { QAFIYAH_PATH } from './report.ts';
 
 const failureOf = <A>(effect: Effect.Effect<A, Error>): Promise<string> =>
   Effect.runPromise(Effect.map(Effect.flip(effect), (error) => error.message));
@@ -15,7 +15,14 @@ const failureOf = <A>(effect: Effect.Effect<A, Error>): Promise<string> =>
 const fixture = (name: string): Promise<unknown> =>
   Bun.file(`${import.meta.dir}/fixtures/${name}.json`).json();
 
-const windows = windowsOf(new Date('2026-11-26T11:00:00Z'));
+const span = (from: string, to: string) => ({ from: new Date(from), to: new Date(to) });
+
+const windows = {
+  hour: span('2026-11-26T10:00:00Z', '2026-11-26T11:00:00Z'),
+  day: span('2026-11-25T21:00:00Z', '2026-11-26T11:00:00Z'),
+  hourBefore: span('2026-11-25T10:00:00Z', '2026-11-25T11:00:00Z'),
+  dayBefore: span('2026-11-24T21:00:00Z', '2026-11-25T21:00:00Z'),
+};
 
 const zoneWith = (parts: Readonly<Record<string, unknown>>) => ({
   data: { viewer: { zones: [parts] } },
@@ -27,6 +34,7 @@ const emptyWindow = (key: string) => ({
   [`${key}Servers`]: [],
   [`${key}Tagged`]: [],
   [`${key}FromQafiyah`]: [],
+  [`${key}Traced`]: [],
 });
 
 const IPHONE_X =
@@ -66,12 +74,19 @@ describe('readersQueryOf', () => {
     expect(query).toContain('{ userAgent_notlike: "%compatible;%" }');
   });
 
-  test('leaves out an iPhone with a made-up WebKit, and an old Chrome on a computer', () => {
+  test('leaves out an iPhone with a made-up WebKit, and an old Chrome on a computer, not on a phone or an Android tablet', () => {
     expect(query).toContain(
       '{ OR: [{ userAgent_notlike: "%iPhone%" }, { userAgent_like: "%AppleWebKit/605.1.15%" }] }'
     );
     expect(query).toContain(
-      '{ OR: [{ userAgent_notlike: "%Chrome/__.%" }, { userAgent_like: "%Mobile%" }] }'
+      '{ OR: [{ userAgent_notlike: "%Chrome/__.%" }, { userAgent_like: "%Mobile%" }, { userAgent_like: "%Android%" }] }'
+    );
+  });
+
+  test('asks which clients of each window fetched a file of the site or checked the service worker', () => {
+    expect(query).toContain(' dayTraced: httpRequestsAdaptiveGroups(limit: 10000, filter: {');
+    expect(query).toContain(
+      '{ OR: [{ clientRequestPath_like: "/_astro/%" }, { clientRequestPath: "/service-worker.js" }] }, { edgeResponseStatus_in: [200, 304] }] }) { count dimensions { clientIP userAgent } }'
     );
   });
 
@@ -115,8 +130,8 @@ describe('readersQueryOf', () => {
     );
   });
 
-  test('asks four things a window, so twelve days stay under the 50 Cloudflare takes at once', () => {
-    expect(query.match(/: httpRequestsAdaptive(?:Groups)?\(/gu)?.length).toBe(16);
+  test('asks five things a window, so ten days stay within the 50 Cloudflare takes at once', () => {
+    expect(query.match(/: httpRequestsAdaptive(?:Groups)?\(/gu)?.length).toBe(20);
   });
 
   test('takes the zone as a variable', () => {
