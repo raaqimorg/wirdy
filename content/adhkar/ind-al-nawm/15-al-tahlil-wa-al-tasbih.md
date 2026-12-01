@@ -13,5 +13,7 @@ takhrij:
   ruling: "إسناده صحيح رجاله ثقات رجال مسلم"
   url: "https://dorar.net/h/eKJKUXIQ"
 note: "في الحديث «غُفرت له ذنوبه، أو قال: خطاياه» على الشك. وصححه الألباني في صحيح الترغيب (٦٠٧)."
+translation: "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things. There is no might nor power except by Allah. Glory be to Allah, praise be to Allah, there is no god but Allah, and Allah is the Greatest."
+tags: ["أذكار النوم", "الحمد والتسبيح", "عند الفراش", "ذكر", "التهليل", "الحوقلة", "التسبيح", "التحميد", "التكبير", "التوحيد", "نفي الشريك", "الملك لله", "قدرة الله", "الباقيات الصالحات", "المغفرة", "حط الخطايا", "زبد البحر", "سعة رحمة الله", "جوامع الذكر", "فضل الذكر"]
 ---
 لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ
