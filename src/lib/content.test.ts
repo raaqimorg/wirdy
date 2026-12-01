@@ -517,14 +517,17 @@ describe('the frontmatter', () => {
   const tags = raw['tags'] as ReadonlyArray<string>;
 
   it.each([
-    ['fewer than ten tags', tags.slice(0, 9)],
+    ['fewer than eight tags', tags.slice(0, 7)],
     ['more than eighty tags', TAGS.slice(0, QURAN_TAGS + 1)],
     ['a tag outside the approved list', [...tags.slice(1), 'وسم لم يعتمد']],
     ['a repeated tag', [...tags.slice(1), tags[1]]],
-    ['a tag with marks', [...tags.slice(1), 'الذِّكر']],
-    ['a tag with a tatweel', [...tags.slice(1), 'الـذكر']],
   ])('refuses %s', (_, value) => {
     expect(issuesOf(decodeDhikr(path, { ...raw, tags: value }))).toContain('tags');
+  });
+
+  it.each(['الذِّكر', 'الـذكر'])('refuses the mark in «%s»', (tag) => {
+    const value = [...tags.slice(1), tag];
+    expect(issuesOf(decodeDhikr(path, { ...raw, tags: value }))).toContain('no marks');
   });
 
   it('refuses a dash in the translation', () => {
