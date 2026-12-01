@@ -9,5 +9,7 @@ takhrij:
   ruling: "صحيح"
   url: "https://dorar.net/h/stAiqGIo"
   also: "https://sunnah.com/bukhari:928"
+translation: "The Prophet (peace and blessings be upon him) used to deliver two sermons, sitting between them."
+tags: ["سنن الجمعة", "الخطبة", "خطبة الجمعة", "الخطبتان", "الجلوس بين الخطبتين", "يوم الجمعة", "حديث نبوي", "عبد الله بن عمر", "هدي النبي", "صفة الخطبة", "المنبر", "الفقه"]
 ---
 كان النَّبيُّ ﷺ يَخطُبُ خُطبَتَينِ يَقعُدُ بينَهما
