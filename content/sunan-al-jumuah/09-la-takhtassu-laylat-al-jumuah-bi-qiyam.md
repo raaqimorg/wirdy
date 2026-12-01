@@ -10,6 +10,6 @@ takhrij:
   url: "https://dorar.net/h/imLs0hsV"
   also: "https://sunnah.com/muslim:1144b"
 translation: "Do not single out the night of Friday for night prayer among the nights, and do not single out the day of Friday for fasting among the days, unless it falls within a fast that one of you observes."
-tags: ["ليلة الجمعة", "يوم الجمعة", "النهي", "قيام الليل", "الصيام", "صيام النافلة", "تخصيص العبادة", "البدعة", "اتباع السنة", "الاعتدال"]
+tags: ["ليلة الجمعة", "يوم الجمعة", "النهي", "قيام الليل", "الصيام", "صيام النافلة", "تخصيص العبادة", "اتباع السنة", "الاعتدال"]
 ---
 لا تَختَصُّوا لَيلةَ الجُمُعةِ بقيامٍ مِن بَينِ اللَّيالي، ولا تَخُصُّوا يَومَ الجُمُعةِ بصيامٍ مِن بَينِ الأيَّامِ، إلَّا أن يَكونَ في صَومٍ يَصومُه أحَدُكُم

@@ -12,6 +12,6 @@ takhrij:
   ruling: "صحيح"
   url: "https://dorar.net/h/LrPzXEuf"
 translation: "My face has prostrated to the One who created it and brought forth its hearing and its sight by His might and His power."
-tags: ["سجود التلاوة", "الليل", "قيام الليل", "السجود", "الخلق", "السمع", "البصر", "قدرة الله", "نعمة الخلق", "الخضوع", "الشكر", "تدبر القرآن"]
+tags: ["سجود التلاوة", "الليل", "قيام الليل", "السجود", "الخلق", "السمع", "البصر", "قدرة الله", "نعمة الخلق", "الخضوع"]
 ---
 سَجَدَ وَجْهِي لِلَّذِي خَلَقَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ بِحَوْلِهِ وَقُوَّتِهِ

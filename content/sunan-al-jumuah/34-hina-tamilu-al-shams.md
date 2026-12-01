@@ -10,6 +10,6 @@ takhrij:
   url: "https://dorar.net/h/n00nldzc"
   also: "https://sunnah.com/bukhari:904"
 translation: "The Prophet (peace and blessings be upon him) used to pray the Friday prayer when the sun declined from its zenith."
-tags: ["صلاة الجمعة", "وقت الجمعة", "زوال الشمس", "ميل الشمس", "الظهر", "مواقيت الصلاة", "يوم الجمعة", "اتباع السنة", "الصلاة", "أحكام الصلاة"]
+tags: ["صلاة الجمعة", "وقت الجمعة", "زوال الشمس", "الظهر", "مواقيت الصلاة", "يوم الجمعة", "اتباع السنة", "الصلاة", "أحكام الصلاة"]
 ---
 أنَّ النَّبيَّ ﷺ كان يُصَلِّي الجُمُعةَ حينَ تَميلُ الشَّمسُ

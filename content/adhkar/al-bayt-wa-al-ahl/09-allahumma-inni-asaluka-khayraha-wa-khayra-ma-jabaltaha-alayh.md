@@ -12,6 +12,6 @@ takhrij:
   ruling: "حسن"
   url: "https://dorar.net/h/SV1hAdD7"
 translation: "O Allah, I ask You for her good and the good of the nature You have created her with, and I seek refuge with You from her evil and the evil of the nature You have created her with."
-tags: ["الزواج", "الزوجة", "شراء الخادم", "سؤال الخير", "الاستعاذة", "الاستعاذة من الشر", "الطبع", "الأخلاق", "البركة", "الأسرة", "بداية الحياة الزوجية"]
+tags: ["الزواج", "الزوجة", "شراء الخادم", "سؤال الخير", "الاستعاذة", "الاستعاذة من الشر", "الطبع", "الأخلاق", "البركة", "الأسرة"]
 ---
 اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَمِنْ شَرِّ مَا جَبَلْتَهَا عَلَيْهِ

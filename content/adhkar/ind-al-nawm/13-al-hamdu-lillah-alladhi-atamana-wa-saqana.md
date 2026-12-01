@@ -11,6 +11,6 @@ takhrij:
   ruling: "صحيح"
   url: "https://dorar.net/h/spXxAcD2"
 translation: "Praise be to Allah, who fed us and gave us drink, sufficed us and sheltered us. How many there are who have none to suffice them and none to shelter them."
-tags: ["عند الفراش", "التحميد", "الطعام", "الشراب", "الكفاية", "المأوى", "النعمة", "شكر النعمة", "تذكر المحرومين", "الفقراء", "القناعة", "الرضا", "التواضع"]
+tags: ["عند الفراش", "التحميد", "الطعام", "الشراب", "الكفاية", "المأوى", "النعمة", "شكر النعمة", "تذكر المحرومين", "الفقراء", "القناعة"]
 ---
 الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ

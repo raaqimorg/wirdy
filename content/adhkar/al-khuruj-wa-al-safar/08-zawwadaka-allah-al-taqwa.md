@@ -12,6 +12,6 @@ takhrij:
   ruling: "حسن صحيح"
   url: "https://dorar.net/h/m3Wrkbh1"
 translation: "May Allah provide you with piety as your provision, forgive your sin, and make good easy for you wherever you are."
-tags: ["وداع المسافر", "السفر", "الدعاء للغير", "التقوى", "زاد التقوى", "المغفرة", "الذنوب", "التيسير", "تيسير الخير", "الأخوة"]
+tags: ["وداع المسافر", "السفر", "الدعاء للغير", "التقوى", "زاد التقوى", "المغفرة", "الذنوب", "التيسير", "تيسير الخير"]
 ---
 زَوَّدَكَ اللَّهُ التَّقْوَى، وَغَفَرَ ذَنْبَكَ، وَيَسَّرَ لَكَ الْخَيْرَ حَيْثُمَا كُنْتَ
