@@ -15,5 +15,7 @@ takhrij:
   ruling: "صحيح"
   url: "https://dorar.net/h/4Km0dvFu"
 note: "عند الترمذي (٣٤٤٦) «بسم الله» ثلاثًا، و«سبحانك إني قد ظلمت نفسي»، وصححه الألباني."
+translation: "In the name of Allah. Praise be to Allah. Glory be to the One who has subjected this to us, and we could not have done it ourselves, and to our Lord we will surely return. Praise be to Allah. Allah is the Greatest. Glory be to You; I have wronged myself, so forgive me, for none forgives sins but You."
+tags: ["أذكار الخروج والسفر", "الركوب", "دعاء الركوب", "المركوب", "السيارة", "الدابة", "دعاء", "ذكر", "البسملة", "التحميد", "التسبيح", "التكبير", "التسخير", "نعمة المركب", "الانقلاب إلى الله", "تذكر الآخرة", "ظلم النفس", "الاستغفار", "المغفرة", "التوحيد", "عجب الرب", "فرح الله بالتوبة", "علي بن أبي طالب"]
 ---
 بِسْمِ اللَّهِ، الْحَمْدُ لِلَّهِ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ، سُبْحَانَكَ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ
