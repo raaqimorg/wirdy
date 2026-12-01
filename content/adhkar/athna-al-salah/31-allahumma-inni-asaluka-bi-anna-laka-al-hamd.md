@@ -12,5 +12,7 @@ takhrij:
   ruling: "صحيح"
   url: "https://dorar.net/h/WeBO7GyH"
 note: "سمع النبي ﷺ رجلًا يصلي ثم دعا به، فأقرّه وقال ذلك."
+translation: "O Allah, I ask You by the fact that all praise is Yours. There is no god but You, the Bestower of favors, the Originator of the heavens and the earth. O Possessor of majesty and honor, O Ever-Living, O Sustainer of all."
+tags: ["أذكار أثناء الصلاة", "الذكر والدعاء في الصلاة", "الصلاة", "دعاء", "الاسم الأعظم", "التوسل بأسماء الله", "الحمد", "التوحيد", "المنان", "بديع السماوات والأرض", "ذو الجلال والإكرام", "الحي القيوم", "الأسماء والصفات", "إجابة الدعاء", "العطاء", "الثناء قبل المسألة", "فضل الدعاء"]
 ---
 اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنَّ لَكَ الْحَمْدَ، لَا إِلَهَ إِلَّا أَنْتَ الْمَنَّانُ، بَدِيعُ السَّمَاوَاتِ وَالْأَرْضِ، يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، يَا حَيُّ يَا قَيُّومُ
