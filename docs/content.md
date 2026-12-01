@@ -86,6 +86,8 @@ takhrij:
   source: 'صحيح البخاري ٦٣٠٦'
   ruling: 'صحيح'
   url: 'https://dorar.net/h/1Xe5exzh'
+translation: 'O Allah, You are my Lord. There is no god but You. ...'
+tags: ['أذكار الصباح والمساء', 'سيد الاستغفار', 'الاستغفار', 'التوبة', ...]
 ---
 
 اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، ...
@@ -114,6 +116,8 @@ takhrij:
 - `takhrij.url`: the dorar.net page of that hadith and ruling (`/hadith/sharh/<id>` or `/h/<id>`), never a search page. The page states the occasion and the time, not only the text.
 - When the hadith commands a dhikr without its words, such as «ثم صلّوا عليّ» after the adhan, the takhrij is the command, and `note` names the source of the words.
 - `note`: a wording difference, a dispute, or a common weak addition. The card does not show it.
+- `translation`: the meaning of the whole body in plain English, for a reader who does not read Arabic and for the tags. It follows the text in the file, never another narration: a morning and evening dhikr gives the morning words with the evening ones in brackets («[evening: ...]»), and a قرآن file translates every آية. The same text has the same translation in every section, and a test refuses two. No dashes. The site does not show it yet.
+- `tags`: 10 to 50 Arabic themes, for search and grouping. Each is Arabic words with no tashkil, with «ال» where Arabic uses it, and one spelling for one idea everywhere. In order: the section's title (`OCCASIONS`) and the `group`; the kind (ذكر، دعاء، قرآن، حديث نبوي); the time, place, and count; the words and names the text says (الاستغفار، الحي القيوم); the themes it means without saying them (التوكل، الرجاء); and what the `fadl` promises (الجنة، تكفير السيئات). A context tag, such as a Companion or an event, names only what the hadith of the `takhrij` itself states, never a story from another narration (no «النظر في المرآة» on «اللهم كما حسنت خلقي»). «الدين» means religion; a debt is «الديون». «العين» means the evil eye; the eye itself is «البصر». The schema refuses fewer than 10, more than 50, a repeat, and a mark. The site does not show them yet.
 
 ## The text
 
@@ -160,6 +164,7 @@ A guide shows on one page, under a heading for each `group`. Each hadith also ha
 - A hadith of only his ﷺ words has them alone, with no quotation marks, like a dhikr. A narration (an exchange, an act, or a narrator's gloss) keeps «» around his words, so the reader sees where they start.
 - In a group, the general hadith comes before the particular.
 - `note` records a dispute over a ruling, with its source.
+- `translation` and `tags` follow the rules for a dhikr. The tags start with the guide's heading, its `group`, «حديث نبوي», and the `rawi` in the nominative («أبو هريرة»).
 - `takhrij.url` is the dorar.net page, or one of two other sources that agree, with `takhrij.also` the other. Two sources stand for dorar.net only when they are on two sites and each states the book, the number, and, for al-Albani, his ruling. sunnah.com prints his ruling on Abu Dawud and Mishkat al-Masabih, Shamela in its Sunan editions («[حكم الألباني]»), and usul.ai holds his own books, such as «صحيح وضعيف الجامع الصغير». A usul.ai page counts only for another book than the Shamela page, since both serve the Turath editions. The tests refuse a takhrij without dorar.net and without a second source on another site.
 
 ### الجمعة

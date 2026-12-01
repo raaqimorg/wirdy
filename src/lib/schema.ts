@@ -31,6 +31,26 @@ const order = Schema.Int.check(
   })
 );
 
+const tag = Schema.String.check(
+  Schema.isPattern(/^[\u0621-\u064A]+( [\u0621-\u064A]+)*$/u, {
+    message: 'must be Arabic words with no marks, one space between them',
+  })
+);
+
+const tags = Schema.Array(tag).check(
+  Schema.isMinLength(10),
+  Schema.isMaxLength(50),
+  Schema.makeFilter((values: ReadonlyArray<string>) => new Set(values).size === values.length, {
+    message: 'must not repeat a tag',
+  })
+);
+
+const translation = text.check(
+  Schema.makeFilter((value: string) => !/[\u2013\u2014]/u.test(value), {
+    message: 'must have no dashes',
+  })
+);
+
 const withDefault = <const L extends string | boolean>(literals: Schema.Codec<L>, value: L) =>
   literals.pipe(Schema.withDecodingDefaultKey(Effect.succeed(value)));
 
@@ -60,6 +80,8 @@ export const dhikrFrontmatter = Schema.Struct({
     url: dorarUrl,
   }),
   note: Schema.optionalKey(text),
+  translation: Schema.optionalKey(translation),
+  tags: Schema.optionalKey(tags),
 });
 
 const placeSchema = Schema.Struct({ occasion: Schema.Literals(OCCASION_IDS), order });
@@ -92,6 +114,8 @@ export const hadithFrontmatter = Schema.Struct({
     also: Schema.optionalKey(sourceUrl),
   }),
   note: Schema.optionalKey(text),
+  translation: Schema.optionalKey(translation),
+  tags: Schema.optionalKey(tags),
 });
 
 export const hadithSchema = Schema.Struct({ ...hadithFrontmatter.fields, order });
