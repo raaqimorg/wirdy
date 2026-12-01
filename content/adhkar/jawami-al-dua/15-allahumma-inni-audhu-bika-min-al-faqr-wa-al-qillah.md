@@ -11,6 +11,6 @@ takhrij:
   ruling: "صحيح"
   url: "https://dorar.net/h/voy2SODt"
 translation: "O Allah, I seek refuge with You from poverty, scarcity, and humiliation, and I seek refuge with You from wronging others or being wronged."
-tags: ["الاستعاذة", "الفقر", "الذلة", "العزة", "الكرامة", "الغنى", "الرزق", "الظلم", "المظلوم", "العدل", "حقوق الناس", "الأخلاق"]
+tags: ["الاستعاذة", "الفقر", "الذلة", "الغنى", "الرزق", "الظلم", "المظلوم", "العدل", "حقوق الناس"]
 ---
 اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْفَقْرِ، وَالْقِلَّةِ، وَالذِّلَّةِ، وَأَعُوذُ بِكَ مِنْ أَنْ أَظْلِمَ أَوْ أُظْلَمَ

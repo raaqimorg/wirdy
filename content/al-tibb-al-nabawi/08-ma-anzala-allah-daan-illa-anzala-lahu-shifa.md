@@ -10,6 +10,6 @@ takhrij:
   url: "https://sunnah.com/bukhari:5678"
   also: "https://shamela.ws/book/1681/8497"
 translation: "Allah has not sent down any disease except that He has sent down a cure for it."
-tags: ["الداء", "الدواء", "الشفاء", "التداوي", "الأمل", "حكمة الله", "رحمة الله", "الأخذ بالأسباب", "التفاؤل", "العلاج"]
+tags: ["الداء", "التداوي", "الشفاء", "الأمل", "حكمة الله", "رحمة الله", "الأخذ بالأسباب", "التفاؤل"]
 ---
 مَا أَنْزَلَ اللَّهُ دَاءً إِلاَّ أَنْزَلَ لَهُ شِفَاءً

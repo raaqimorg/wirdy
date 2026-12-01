@@ -11,6 +11,6 @@ takhrij:
   ruling: "حسن"
   url: "https://dorar.net/h/r5yl5kS4"
 translation: "O Allah, I seek refuge with You from hunger, for it is the worst bedfellow, and I seek refuge with You from treachery, for it is the worst inner companion."
-tags: ["الاستعاذة", "الجوع", "الفقر", "الرزق", "الخيانة", "الأمانة", "الأخلاق", "الحاجة", "سوء الخلق", "الاستعاذة من الشر"]
+tags: ["الاستعاذة", "الجوع", "الفقر", "الرزق", "الخيانة", "الأمانة", "سوء الخلق", "الاستعاذة من الشر"]
 ---
 اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْجُوعِ، فَإِنَّهُ بِئْسَ الضَّجِيعُ، وَأَعُوذُ بِكَ مِنَ الْخِيَانَةِ، فَإِنَّهَا بِئْسَتِ الْبِطَانَةُ

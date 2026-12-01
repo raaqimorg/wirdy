@@ -11,6 +11,6 @@ takhrij:
   ruling: "صحيح"
   url: "https://dorar.net/h/C4aH1MIS"
 translation: "O Allah, I seek refuge with You from the loss of Your blessing, the change of the well-being You grant, the suddenness of Your punishment, and all of Your displeasure."
-tags: ["الاستعاذة", "النعمة", "دوام النعمة", "العافية", "عقاب الله", "سخط الله", "رضا الله", "شكر النعمة", "الخوف من الله", "السلامة"]
+tags: ["الاستعاذة", "النعمة", "دوام النعمة", "العافية", "عقاب الله", "سخط الله", "رضا الله", "الخوف من الله", "السلامة"]
 ---
 اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ

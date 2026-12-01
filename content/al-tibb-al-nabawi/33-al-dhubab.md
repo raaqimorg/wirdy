@@ -10,6 +10,6 @@ takhrij:
   url: "https://sunnah.com/bukhari:5782"
   also: "https://shamela.ws/book/1681/8652"
 translation: "If a fly falls into the vessel of one of you, let him dip it in completely, then throw it away, for in one of its wings there is a cure and in the other a disease."
-tags: ["الذباب", "غمس الذباب", "الداء", "الشفاء", "الطهارة", "عدم إضاعة الطعام", "الإيمان بالغيب", "التسليم للنص", "الدواء", "الطعام"]
+tags: ["الذباب", "غمس الذباب", "الداء", "الشفاء", "الطهارة", "عدم إضاعة الطعام", "الإيمان بالغيب", "التسليم للنص", "التداوي", "الطعام"]
 ---
 إِذَا وَقَعَ الذُّبَابُ فِي إِنَاءِ أَحَدِكُمْ، فَلْيَغْمِسْهُ كُلَّهُ، ثُمَّ لْيَطْرَحْهُ، فَإِنَّ فِي أَحَدِ جَنَاحَيْهِ شِفَاءً وَفِي الآخَرِ دَاءً
