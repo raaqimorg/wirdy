@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا وسوس له الشيطان: من خلق الله؟"
-group: "الوسوسة والطيرة"
+group: "الغضب والوسوسة والطيرة"
 takhrij:
   grader: "مسلم"
   source: "صحيح مسلم ١٣٤"
