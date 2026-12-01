@@ -9,5 +9,7 @@ takhrij:
   ruling: "صحيح"
   url: "https://dorar.net/h/QdktVvhp"
   also: "https://sunnah.com/bukhari:934"
+translation: "If you say to your companion on Friday, \"Be silent,\" while the imam is delivering the sermon, you have engaged in idle talk."
+tags: ["سنن الجمعة", "الإنصات", "الإنصات للخطبة", "الخطبة", "يوم الجمعة", "حديث نبوي", "أبو هريرة", "اللغو", "الكلام في الخطبة", "النهي", "حفظ اللسان", "آداب الجمعة", "فوات الأجر", "الفقه"]
 ---
 إذا قُلتَ لصاحِبِكَ يَومَ الجُمُعةِ: أنصِتْ، والإمامُ يَخطُبُ، فقد لَغَوتَ
