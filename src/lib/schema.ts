@@ -47,7 +47,7 @@ export const QURAN_TAGS = 80;
 export const TAG_LIMIT = 50;
 
 const tags = Schema.Array(tag).check(
-  Schema.isMinLength(10),
+  Schema.isMinLength(8),
   Schema.isMaxLength(QURAN_TAGS),
   Schema.makeFilter((values: ReadonlyArray<string>) => new Set(values).size === values.length, {
     message: 'must not repeat a tag',
