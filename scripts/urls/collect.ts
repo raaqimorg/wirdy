@@ -1,3 +1,4 @@
+import { Console, Duration, Effect } from 'effect';
 import { hashOf } from '../../src/lib/offline.ts';
 import { SITE } from '../../src/lib/site.ts';
 
@@ -88,3 +89,28 @@ export const fingerprintProblems = (
   Object.hasOwn(fingerprints, path) && fingerprints[path] !== hashOf(bytes)
     ? [`${path} differs from the build, so the service worker keeps no copy of it`]
     : [];
+
+const failingOf = <E, R>(checks: ReadonlyArray<Effect.Effect<ReadonlyArray<string>, E, R>>) =>
+  Effect.map(
+    Effect.forEach(checks, (check) => Effect.map(check, (problems) => ({ check, problems })), {
+      concurrency: 8,
+    }),
+    (results) => results.filter(({ problems }) => problems.length > 0)
+  );
+
+export const settledProblems = <E, R>(
+  checks: ReadonlyArray<Effect.Effect<ReadonlyArray<string>, E, R>>,
+  rounds: number,
+  pause: Duration.Input
+) =>
+  Effect.gen(function* () {
+    let failing = yield* failingOf(checks);
+    for (let round = 1; round < rounds && failing.length > 0; round += 1) {
+      yield* Console.log(
+        `[urls] ${String(failing.length)} addresses do not answer yet, asking again in ${Duration.format(Duration.fromInputUnsafe(pause))}`
+      );
+      yield* Effect.sleep(pause);
+      failing = yield* failingOf(failing.map(({ check }) => check));
+    }
+    return failing.flatMap(({ problems }) => problems);
+  });

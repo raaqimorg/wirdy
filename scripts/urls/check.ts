@@ -1,11 +1,19 @@
 import { Console, Data, Effect, FileSystem, Path, Schedule, Schema } from 'effect';
 import { argumentsOf, run } from '../run.ts';
 import { manifestOf, readBuilt } from '../../src/lib/offline.ts';
-import { fingerprintProblems, namedIn, redirectsIn, type Redirect } from './collect.ts';
+import {
+  fingerprintProblems,
+  namedIn,
+  redirectsIn,
+  settledProblems,
+  type Redirect,
+} from './collect.ts';
 
 const AGENT = 'wirdy-url-check';
 const READABLE = /\.(?:html|xml|txt|css|js|json|webmanifest)$/u;
 const TIMEOUT = 30_000;
+const ROUNDS = 12;
+const PAUSE = '10 seconds';
 
 class Unreachable extends Data.TaggedError('Unreachable')<{ readonly message: string }> {}
 
@@ -77,35 +85,25 @@ const program = Effect.gen(function* () {
     if (!anchors.has(page)) anchors.set(page, new Set());
   const addresses = [...anchors.keys()].toSorted();
 
-  const reached = yield* Effect.forEach(
-    addresses,
-    (address) =>
-      Effect.map(
-        ask(
-          base,
-          address,
-          isPage(address) || Object.hasOwn(fingerprints, address) ? 'GET' : 'HEAD'
-        ),
-        (answer): ReadonlyArray<string> => {
-          if (answer.status !== 200) return [`${address} answers ${String(answer.status)}`];
-          return [
-            ...fingerprintProblems(fingerprints, address, answer.bytes),
-            ...[...(anchors.get(address) ?? [])]
-              .filter((anchor) => !answer.body.includes(`id="${decodeURIComponent(anchor)}"`))
-              .map((anchor) => `${address}#${anchor} has no such place`),
-          ];
-        }
-      ),
-    { concurrency: 8 }
+  const reached = addresses.map((address) =>
+    Effect.map(
+      ask(base, address, isPage(address) || Object.hasOwn(fingerprints, address) ? 'GET' : 'HEAD'),
+      (answer): ReadonlyArray<string> => {
+        if (answer.status !== 200) return [`${address} answers ${String(answer.status)}`];
+        return [
+          ...fingerprintProblems(fingerprints, address, answer.bytes),
+          ...[...(anchors.get(address) ?? [])]
+            .filter((anchor) => !answer.body.includes(`id="${decodeURIComponent(anchor)}"`))
+            .map((anchor) => `${address}#${anchor} has no such place`),
+        ];
+      }
+    )
   );
-  const followed = yield* Effect.forEach(
-    redirects,
-    (rule) =>
-      Effect.map(ask(base, rule.from, 'GET'), (answer) => problemsOfRedirect(base, rule, answer)),
-    { concurrency: 8 }
+  const followed = redirects.map((rule) =>
+    Effect.map(ask(base, rule.from, 'GET'), (answer) => problemsOfRedirect(base, rule, answer))
   );
 
-  const problems = [...reached.flat(), ...followed.flat()];
+  const problems = yield* settledProblems([...reached, ...followed], ROUNDS, PAUSE);
   const places = [...anchors.values()].reduce((total, set) => total + set.size, 0);
   yield* Console.log(
     `[urls] ${String(addresses.length)} addresses, ${String(places)} places, ${String(redirects.length)} redirects, ${String(Object.keys(fingerprints).length)} fingerprints on ${base}`
