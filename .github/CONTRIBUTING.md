@@ -15,7 +15,7 @@ The work is evidence, not code. [`docs/content.md`](../docs/content.md) is the f
 1. Find the hadith on [dorar.net](https://dorar.net/hadith). It is in al-Bukhari or Muslim, or al-Albani grades it صحيح or حسن.
 2. Check the text, the count, and the time against that page, phrase by phrase.
 3. Search dorar.net for other rulings on the hadith. Record a dispute in `note`.
-4. Add or change the file under `content/adhkar/<occasion>/`, with the dorar.net page in `takhrij.url`.
+4. Add or change the file under `content/adhkar/<occasion>/`, with the dorar.net page in `takhrij.url`, and its `translation` and `tags` as [docs/content.md](../docs/content.md#the-file) describes them.
 5. In the pull request, give each changed dhikr's dorar.net page and what it shows.
 
 ## Making changes

@@ -520,12 +520,13 @@ describe('the frontmatter', () => {
     ['more than fifty tags', Array.from({ length: 51 }, (_, index) => 'ذكر'.repeat(index + 1))],
     ['a repeated tag', [...tags.slice(1), tags[1]]],
     ['a tag with marks', [...tags.slice(1), 'الذِّكر']],
+    ['a tag with a tatweel', [...tags.slice(1), 'الـذكر']],
   ])('refuses %s', (_, value) => {
     expect(issuesOf(decodeDhikr(path, { ...raw, tags: value }))).toContain('tags');
   });
 
   it('refuses a dash in the translation', () => {
-    const translation = 'Glory be to Allah — and praise';
+    const translation = `Glory be to Allah ${String.fromCodePoint(0x2014)} and praise`;
     expect(issuesOf(decodeDhikr(path, { ...raw, translation }))).toContain('translation');
   });
 
@@ -535,9 +536,11 @@ describe('the frontmatter', () => {
   });
 });
 
+const MARKS = new RegExp('[\\u064B-\\u0652\\u0670]', 'gu');
+
 describe('the translations', () => {
   it('give one text one translation in every section', () => {
-    const byText = Map.groupBy(entries, ({ body }) => body.trim().replaceAll(/[ً-ْٰ]/gu, ''));
+    const byText = Map.groupBy(entries, ({ body }) => body.trim().replaceAll(MARKS, ''));
     const split = [...byText.values()]
       .filter((same) => new Set(same.map(({ data }) => data.translation)).size > 1)
       .map((same) => same.map(({ path }) => path));

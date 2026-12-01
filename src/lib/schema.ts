@@ -32,7 +32,7 @@ const order = Schema.Int.check(
 );
 
 const tag = Schema.String.check(
-  Schema.isPattern(/^[\u0621-\u064A]+( [\u0621-\u064A]+)*$/u, {
+  Schema.isPattern(/^[\u0621-\u063F\u0641-\u064A]+( [\u0621-\u063F\u0641-\u064A]+)*$/u, {
     message: 'must be Arabic words with no marks, one space between them',
   })
 );
