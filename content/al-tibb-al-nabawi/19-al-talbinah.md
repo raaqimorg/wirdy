@@ -9,5 +9,7 @@ takhrij:
   ruling: "صحيح"
   url: "https://sunnah.com/bukhari:5689"
   also: "https://shamela.ws/book/1681/8515"
+translation: "Talbinah soothes the heart of the sick person and takes away some of the grief."
+tags: ["الطب النبوي", "أدوية وأغذية أخرى", "حديث نبوي", "عائشة", "التلبينة", "الشعير", "الغذاء", "المريض", "راحة الفؤاد", "القلب", "الحزن", "ذهاب الحزن", "الصحة النفسية", "طعام المريض", "العزاء", "الطب"]
 ---
 إِنَّ التَّلْبِينَةَ تُجِمُّ فُؤَادَ الْمَرِيضِ، وَتَذْهَبُ بِبَعْضِ الْحُزْنِ

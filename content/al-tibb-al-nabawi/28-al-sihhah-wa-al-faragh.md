@@ -9,5 +9,7 @@ takhrij:
   ruling: "صحيح"
   url: "https://sunnah.com/bukhari:6412"
   also: "https://shamela.ws/book/1681/9625"
+translation: "Two blessings in which many people are cheated: health and free time."
+tags: ["الطب النبوي", "العافية", "حديث نبوي", "ابن عباس", "النعمة", "الصحة", "الفراغ", "الغبن", "اغتنام الأوقات", "اغتنام الصحة", "الوقت", "إدارة الوقت", "شكر النعمة", "الغفلة", "المحاسبة"]
 ---
 نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ، الصِّحَّةُ وَالْفَرَاغُ
