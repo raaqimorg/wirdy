@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا ردّه التشاؤم عن حاجته"
-group: "الوسوسة والطيرة"
+group: "الغضب والوسوسة والطيرة"
 takhrij:
   grader: "الألباني"
   source: "السلسلة الصحيحة ٣/٥٤"
