@@ -23,6 +23,8 @@ const base: DhikrData = {
     ruling: 'أخرجه البخاري',
     url: 'https://dorar.net/hadith/sharh/1',
   },
+  translation: 'A dhikr.',
+  tags: [],
 };
 
 async function render(data: DhikrData, body: string, where: Where = LISTED) {

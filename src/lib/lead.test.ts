@@ -20,6 +20,8 @@ const base: Dhikr = {
     ruling: 'صحيح',
     url: 'https://dorar.net/hadith/sharh/1',
   },
+  translation: 'A dhikr.',
+  tags: [],
 };
 
 describe('suwarOf', () => {

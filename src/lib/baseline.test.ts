@@ -25,6 +25,8 @@ const data: Dhikr = {
     ruling: 'صحيح',
     url: 'https://dorar.net/h/abc',
   },
+  translation: 'A dhikr.',
+  tags: [],
 };
 
 const entry: Entry = { id: 'kull-waqt/subhan-allah', data, body: BODY };

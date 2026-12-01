@@ -20,6 +20,8 @@ const dhikr: Dhikr = {
     ruling: 'صحيح',
     url: 'https://dorar.net/h/abc',
   },
+  translation: 'A dhikr.',
+  tags: [],
 };
 
 const prints = (data: Dhikr, body = BODY) =>

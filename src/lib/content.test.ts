@@ -508,8 +508,39 @@ describe('the frontmatter', () => {
     );
   });
 
+  it.each(['translation', 'tags'])('refuses a dhikr without its %s', (key) => {
+    const { [key]: _, ...rest } = raw;
+    expect(issuesOf(decodeDhikr(path, rest))).toContain(key);
+  });
+
+  const tags = raw['tags'] as ReadonlyArray<string>;
+
+  it.each([
+    ['fewer than ten tags', tags.slice(0, 9)],
+    ['more than fifty tags', Array.from({ length: 51 }, (_, index) => 'ذكر'.repeat(index + 1))],
+    ['a repeated tag', [...tags.slice(1), tags[1]]],
+    ['a tag with marks', [...tags.slice(1), 'الذِّكر']],
+  ])('refuses %s', (_, value) => {
+    expect(issuesOf(decodeDhikr(path, { ...raw, tags: value }))).toContain('tags');
+  });
+
+  it('refuses a dash in the translation', () => {
+    const translation = 'Glory be to Allah — and praise';
+    expect(issuesOf(decodeDhikr(path, { ...raw, translation }))).toContain('translation');
+  });
+
   it('gives a hadith its order from the file name', () => {
     const { path: file, raw: frontmatter } = hadiths[0]!;
     expect(Effect.runSync(decodeHadith(file, frontmatter)).order).toBe(Number(file.slice(0, 2)));
+  });
+});
+
+describe('the translations', () => {
+  it('give one text one translation in every section', () => {
+    const byText = Map.groupBy(entries, ({ body }) => body.trim().replaceAll(/[ً-ْٰ]/gu, ''));
+    const split = [...byText.values()]
+      .filter((same) => new Set(same.map(({ data }) => data.translation)).size > 1)
+      .map((same) => same.map(({ path }) => path));
+    expect(split).toEqual([]);
   });
 });

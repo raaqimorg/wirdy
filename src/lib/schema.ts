@@ -80,8 +80,8 @@ export const dhikrFrontmatter = Schema.Struct({
     url: dorarUrl,
   }),
   note: Schema.optionalKey(text),
-  translation: Schema.optionalKey(translation),
-  tags: Schema.optionalKey(tags),
+  translation,
+  tags,
 });
 
 const placeSchema = Schema.Struct({ occasion: Schema.Literals(OCCASION_IDS), order });
@@ -114,8 +114,8 @@ export const hadithFrontmatter = Schema.Struct({
     also: Schema.optionalKey(sourceUrl),
   }),
   note: Schema.optionalKey(text),
-  translation: Schema.optionalKey(translation),
-  tags: Schema.optionalKey(tags),
+  translation,
+  tags,
 });
 
 export const hadithSchema = Schema.Struct({ ...hadithFrontmatter.fields, order });
