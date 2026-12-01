@@ -15,6 +15,8 @@ takhrij:
   source: "صحيح البخاري ٥٠١٧"
   ruling: "صحيح"
   url: "https://dorar.net/h/mFKNy0y3"
+translation: "Say: He is Allah, the One. Allah, the Self-Sufficient on whom all depend. He neither begets nor was begotten, and there is none comparable to Him.\n\nSay: I seek refuge with the Lord of the daybreak, from the evil of what He created, from the evil of darkness when it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies.\n\nSay: I seek refuge with the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer, who whispers in the hearts of mankind, from among the jinn and mankind."
+tags: ["أذكار النوم", "القرآن", "المعوذات", "سورة الإخلاص", "سورة الفلق", "سورة الناس", "تلاوة", "ثلاث مرات", "النفث في الكفين", "مسح الجسد", "الرقية", "الرقية الشرعية", "الاستعاذة", "التوحيد", "الأحد الصمد", "تنزيه الله", "رب الناس", "الشر", "الليل", "السحر", "الحسد", "الوسوسة", "الشيطان", "الجن", "التحصين", "الحفظ", "هدي النبي"]
 ---
 قُلْ هُوَ ٱللَّهُ أَحَدٌ
 ٱللَّهُ ٱلصَّمَدُ
