@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { Effect } from 'effect';
 import { hashOf } from '../../src/lib/offline.ts';
-import { fingerprintProblems, namedIn, redirectsIn } from './collect.ts';
+import { fingerprintProblems, namedIn, redirectsIn, settledProblems } from './collect.ts';
 
 describe('namedIn', () => {
   test('names each link, source, and image of a page, on this site only', () => {
@@ -110,5 +111,32 @@ describe('fingerprintProblems', () => {
 
   test('ignores a file the service worker has no fingerprint for', () => {
     expect(fingerprintProblems(fingerprints, '/og/home.png', built)).toEqual([]);
+  });
+});
+
+const settling = (answers: ReadonlyArray<ReadonlyArray<string>>) => {
+  let asked = 0;
+  const check = Effect.sync(() => {
+    asked += 1;
+    return answers[Math.min(asked, answers.length) - 1] ?? [];
+  });
+  return { check, asked: () => asked };
+};
+
+describe('settledProblems', () => {
+  test('asks again only the checks that failed, until they pass', async () => {
+    const late = settling([['/nawm/ differs'], ['/nawm/ differs'], []]);
+    const ready = settling([[]]);
+    const problems = await Effect.runPromise(settledProblems([late.check, ready.check], 5, 0));
+    expect(problems).toEqual([]);
+    expect(late.asked()).toBe(3);
+    expect(ready.asked()).toBe(1);
+  });
+
+  test('gives the last problems of a check that never passes, after the last round', async () => {
+    const broken = settling([['/nawm/ answers 404']]);
+    const problems = await Effect.runPromise(settledProblems([broken.check], 3, 0));
+    expect(problems).toEqual(['/nawm/ answers 404']);
+    expect(broken.asked()).toBe(3);
   });
 });
