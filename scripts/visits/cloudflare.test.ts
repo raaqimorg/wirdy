@@ -275,11 +275,20 @@ describe('tapsQueryOf', () => {
     for (const alias of ['day0', 'day1']) {
       expect(query).toContain(` ${alias}: httpRequestsAdaptive(limit: 10000, filter: {`);
     }
-    expect(query).not.toContain('httpRequestsAdaptiveGroups');
-    expect(query).toContain('{ clientIP clientRequestQuery sampleInterval }');
+    expect(query).toContain('{ clientIP clientRequestQuery }');
     expect(query).toContain(
       `{ clientRequestPath: "${TAPS_PATH}" }, { edgeResponseStatus_in: [200, 304] }`
     );
+  });
+
+  test('asks the sample of each day from the grouped requests, since the raw requests have no sampleInterval', () => {
+    for (const alias of ['day0', 'day1']) {
+      expect(query).toContain(` ${alias}Sampling: httpRequestsAdaptiveGroups(limit: 1, filter: {`);
+    }
+    expect(query.match(/\{ avg \{ sampleInterval \} \}/gu)).toHaveLength(2);
+    for (const raw of query.matchAll(/httpRequestsAdaptive\(limit[^)]*\) \{ ([^}]*) \}/gu)) {
+      expect(raw[1]).not.toContain('sampleInterval');
+    }
   });
 
   test('counts only phones, where the button shows', () => {
@@ -289,17 +298,17 @@ describe('tapsQueryOf', () => {
   });
 
   test('counts only readers, not bots, and asks which of them are on server networks', () => {
-    expect(query.match(/verifiedBotCategory: ""/gu)).toHaveLength(4);
-    expect(query.match(/userAgent_like: "Mozilla\/5\.0 \(%"/gu)).toHaveLength(4);
+    expect(query.match(/verifiedBotCategory: ""/gu)).toHaveLength(6);
+    expect(query.match(/userAgent_like: "Mozilla\/5\.0 \(%"/gu)).toHaveLength(6);
     expect(query).toContain(' day0Servers: httpRequestsAdaptive(limit: 10000, filter: {');
     expect(query.match(/clientAsn_in: \[/gu)).toHaveLength(2);
   });
 
-  test('asks two things a day, so ten days stay within the 50 Cloudflare takes at once', () => {
+  test('asks three things a day, so ten days stay within the 50 Cloudflare takes at once', () => {
     const ten = Object.fromEntries(
       Array.from({ length: 10 }, (_, index) => [`day${String(index)}`, days.day0])
     );
-    expect(tapsQueryOf(ten).match(/: httpRequestsAdaptive/gu)).toHaveLength(20);
+    expect(tapsQueryOf(ten).match(/: httpRequestsAdaptive/gu)).toHaveLength(30);
   });
 });
 
@@ -309,29 +318,43 @@ describe('decodeTaps', () => {
     day1: span('2026-11-26T21:00:00Z', '2026-11-27T21:00:00Z'),
   };
 
-  test('sums the taps of every day by section, each send weighed by its sample, and leaves out server networks and what no page sends', async () => {
+  test("sums the taps of every day by section, each send weighed by its day's sample, and leaves out server networks and what no page sends", async () => {
     expect(await Effect.runPromise(decodeTaps(await fixture('taps'), days))).toEqual([
-      { key: '/al-sabah-wa-al-masa/', count: 33 + 150 },
-      { key: '/ind-al-nawm/', count: 150 + 7 },
+      { key: '/al-sabah-wa-al-masa/', count: (33 + 100) * 2 },
+      { key: '/ind-al-nawm/', count: 100 * 2 + 7 },
     ]);
   });
 
-  test('fails when a day or its servers are missing from the answer', async () => {
-    expect(await failureOf(decodeTaps(zoneWith({ day0: [], day0Servers: [] }), days))).toContain(
-      'no day1'
-    );
+  test('fails when a day, its servers, or its sample are missing from the answer', async () => {
+    const whole = { day0: [], day0Servers: [], day0Sampling: [] };
+    const day1 = { day1: [], day1Servers: [], day1Sampling: [] };
+    expect(await failureOf(decodeTaps(zoneWith(whole), days))).toContain('no day1');
     expect(
-      await failureOf(decodeTaps(zoneWith({ day0: [], day1: [], day1Servers: [] }), days))
+      await failureOf(decodeTaps(zoneWith({ ...day1, day0: [], day0Sampling: [] }), days))
     ).toContain('no day0Servers');
+    expect(
+      await failureOf(decodeTaps(zoneWith({ ...day1, day0: [], day0Servers: [] }), days))
+    ).toContain('no day0Sampling');
   });
 
   test('fails when a day has another shape', async () => {
     const answer = zoneWith({
-      day0: [{ clientIP: '192.0.2.1', clientRequestQuery: '?n=3' }],
+      day0: [{ clientIP: '192.0.2.1' }],
       day0Servers: [],
+      day0Sampling: [],
       day1: [],
       day1Servers: [],
+      day1Sampling: [],
     });
     expect(await failureOf(decodeTaps(answer, days))).toContain('day0');
+    const sampling = zoneWith({
+      day0: [],
+      day0Servers: [],
+      day0Sampling: [{ avg: {} }],
+      day1: [],
+      day1Servers: [],
+      day1Sampling: [],
+    });
+    expect(await failureOf(decodeTaps(sampling, days))).toContain('day0Sampling');
   });
 });

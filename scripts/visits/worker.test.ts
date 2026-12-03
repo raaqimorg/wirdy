@@ -16,12 +16,10 @@ const SENDS = [
   {
     clientIP: '192.0.2.1',
     clientRequestQuery: '?n=1&p=%2Fal-sabah-wa-al-masa%2F',
-    sampleInterval: 1,
   },
   {
     clientIP: '192.0.2.2',
     clientRequestQuery: '?n=2&p=%2Find-al-nawm%2Fayat-al-kursi%2F',
-    sampleInterval: 1.5,
   },
 ];
 
@@ -45,8 +43,10 @@ const windowsAsked = (query: string): ReadonlyArray<Asked> =>
   ].map(([, from, to]) => ({ from: from ?? '', to: to ?? '' }));
 
 const rowsOf = (alias: string, query: string): ReadonlyArray<unknown> => {
-  if (query.includes(TAPS_PATH))
-    return alias.endsWith('Servers') || answer === 'no taps' ? [] : SENDS;
+  if (query.includes(TAPS_PATH)) {
+    if (alias.endsWith('Servers') || answer === 'no taps') return [];
+    return alias.endsWith('Sampling') ? [{ avg: { sampleInterval: 2 } }] : SENDS;
+  }
   if (alias === 'pages') return [{ sum: { visits: 3 }, dimensions: { clientRequestPath: '/' } }];
   if (['shares', 'posters', 'failures'].includes(alias)) return [{ count: 0 }];
   if (alias === 'missing' || /(?:Servers|Tagged|FromQafiyah|Traced)$/u.test(alias)) return [];
@@ -115,7 +115,7 @@ describe('the hourly report', () => {
     ]);
     expect(sent).toHaveLength(1);
     expect(tapsLineOf(sent[0]!.text)).toBe(
-      '📿 ضغطوا زر العدّ ٤ مرات: عند النوم ٣، الصباح والمساء ١'
+      '📿 ضغطوا زر العدّ ٦ مرات: عند النوم ٤، الصباح والمساء ٢'
     );
   });
 
@@ -154,7 +154,7 @@ describe('the daily report', () => {
     expect(tapQueries).toEqual([days('2026-12-02T18:00:00.000Z', 1)]);
     expect(sent).toHaveLength(1);
     expect(tapsLineOf(sent[0]!.text)).toBe(
-      '📿 ضغطوا زر العدّ ٤ مرات: عند النوم ٣، الصباح والمساء ١'
+      '📿 ضغطوا زر العدّ ٦ مرات: عند النوم ٤، الصباح والمساء ٢'
     );
   });
 
@@ -174,7 +174,7 @@ describe('the weekly report', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.text).toContain('📅');
     expect(tapsLineOf(sent[0]!.text)).toBe(
-      '📿 ضغطوا زر العدّ ٢٨ مرة: عند النوم ٢١، الصباح والمساء ٧'
+      '📿 ضغطوا زر العدّ ٤٢ مرة: عند النوم ٢٨، الصباح والمساء ١٤'
     );
   });
 });
@@ -187,7 +187,7 @@ describe('the monthly report', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.text).toContain('🗓');
     expect(tapsLineOf(sent[0]!.text)).toBe(
-      '📿 ضغطوا زر العدّ ١١٢ مرة: عند النوم ٨٤، الصباح والمساء ٢٨'
+      '📿 ضغطوا زر العدّ ١٦٨ مرة: عند النوم ١١٢، الصباح والمساء ٥٦'
     );
   });
 });
