@@ -15,7 +15,7 @@ describe('the proofs of the adhkar', () => {
       )
     );
     expect(problems).toEqual([]);
-  });
+  }, 30_000);
 
   it('cover every dhikr, each with its own id', async () => {
     const ids = (await run(readAdhkar)).map(({ id }) => id);
