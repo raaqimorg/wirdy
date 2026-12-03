@@ -1,5 +1,5 @@
 import { Config, Console, Effect, Option } from 'effect';
-import { readersByDayOf, readersOf, signalsOf } from './cloudflare.ts';
+import { readersByDayOf, readersOf, signalsOf, tapsByDayOf } from './cloudflare.ts';
 import {
   alertText,
   dayText,
@@ -14,7 +14,7 @@ import {
   weekText,
   windowsOf,
 } from './report.ts';
-import type { Period, Window } from './report.ts';
+import type { Period, Tally, Window } from './report.ts';
 import { sendMessage } from './telegram.ts';
 
 type Settings = Effect.Success<typeof settingsFromEnv>;
@@ -33,11 +33,18 @@ const settingsFromEnv = Effect.gen(function* () {
   return { analytics, chat, name };
 });
 
+const tapsIn = (given: Settings, window: Window) =>
+  tapsByDayOf(given.analytics, window).pipe(
+    Effect.map(Option.some),
+    Effect.tapError((error) => Console.error(error.message)),
+    Effect.orElseSucceed(() => Option.none<ReadonlyArray<Tally>>())
+  );
+
 const sendDay = (given: Settings, day: Period, forced: boolean) =>
   Effect.gen(function* () {
     const readers = yield* readersOf(given.analytics, { day: day.window, before: day.before });
     const signals = yield* signalsOf(given.analytics, day.window);
-    const details = detailsOf(readers.day, signals);
+    const details = detailsOf(readers.day, signals, yield* tapsIn(given, day.window));
     const text = dayText(readers.day.length, readers.before.length, details, given.name);
     yield* sendMessage(given.chat, text, forced);
     yield* Option.match(alertText(details), {
@@ -51,7 +58,8 @@ const sendWeek = (given: Settings, week: Period, forced: boolean) =>
     const readers = yield* readersByDayOf(given.analytics, week.window);
     const before = yield* readersByDayOf(given.analytics, week.before);
     const signals = yield* signalsOf(given.analytics, week.window);
-    const text = weekText(readers.length, before.length, detailsOf(readers, signals), given.name);
+    const details = detailsOf(readers, signals, yield* tapsIn(given, week.window));
+    const text = weekText(readers.length, before.length, details, given.name);
     yield* sendMessage(given.chat, text, forced);
   });
 
@@ -59,7 +67,7 @@ const sendMonth = (given: Settings, month: Window, forced: boolean) =>
   Effect.gen(function* () {
     const readers = yield* readersByDayOf(given.analytics, month);
     const signals = yield* signalsOf(given.analytics, month);
-    const details = detailsOf(readers, signals);
+    const details = detailsOf(readers, signals, yield* tapsIn(given, month));
     const text = monthText(readers.length, monthLabel(month), details, given.name);
     yield* sendMessage(given.chat, text, forced);
   });
@@ -74,7 +82,12 @@ const sendHour = (given: Settings, now: Date, forced: boolean) =>
   Effect.gen(function* () {
     const windows = windowsOf(now);
     const totals = totalsOf(yield* readersOf(given.analytics, windows));
-    yield* sendMessage(given.chat, reportText(totals, given.name), isSilent(totals.hour, forced));
+    const taps = yield* tapsIn(given, windows.hour);
+    yield* sendMessage(
+      given.chat,
+      reportText(totals, taps, given.name),
+      isSilent(totals.hour, forced)
+    );
   });
 
 export const sendVisits = (now: Date, forced: boolean) =>

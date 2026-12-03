@@ -4,10 +4,13 @@ import {
   SERVER_NETWORKS,
   decodeReaders,
   decodeSignals,
+  decodeTaps,
   readersQueryOf,
   signalsQueryOf,
+  tapsQueryOf,
 } from './cloudflare.ts';
 import { QAFIYAH_PATH } from './report.ts';
+import { TAPS_PATH } from '../../src/lib/site.ts';
 
 const failureOf = <A>(effect: Effect.Effect<A, Error>): Promise<string> =>
   Effect.runPromise(Effect.map(Effect.flip(effect), (error) => error.message));
@@ -258,5 +261,77 @@ describe('decodeSignals', () => {
 
   test('fails when a part is missing from the answer', async () => {
     expect(await failureOf(decodeSignals(zoneWith({})))).toContain('no pages');
+  });
+});
+
+describe('tapsQueryOf', () => {
+  const days = {
+    day0: span('2026-11-25T21:00:00Z', '2026-11-26T21:00:00Z'),
+    day1: span('2026-11-26T21:00:00Z', '2026-11-27T21:00:00Z'),
+  };
+  const query = tapsQueryOf(days);
+
+  test('asks each send of the taps each day, from the raw requests, which alone give the query on the free plan', () => {
+    for (const alias of ['day0', 'day1']) {
+      expect(query).toContain(` ${alias}: httpRequestsAdaptive(limit: 10000, filter: {`);
+    }
+    expect(query).not.toContain('httpRequestsAdaptiveGroups');
+    expect(query).toContain('{ clientIP clientRequestQuery sampleInterval }');
+    expect(query).toContain(
+      `{ clientRequestPath: "${TAPS_PATH}" }, { edgeResponseStatus_in: [200, 304] }`
+    );
+  });
+
+  test('counts only phones, where the button shows', () => {
+    expect(query).toContain(
+      '{ OR: [{ userAgent_like: "%iPhone%" }, { userAgent_like: "%Android%" }] }'
+    );
+  });
+
+  test('counts only readers, not bots, and asks which of them are on server networks', () => {
+    expect(query.match(/verifiedBotCategory: ""/gu)).toHaveLength(4);
+    expect(query.match(/userAgent_like: "Mozilla\/5\.0 \(%"/gu)).toHaveLength(4);
+    expect(query).toContain(' day0Servers: httpRequestsAdaptive(limit: 10000, filter: {');
+    expect(query.match(/clientAsn_in: \[/gu)).toHaveLength(2);
+  });
+
+  test('asks two things a day, so ten days stay within the 50 Cloudflare takes at once', () => {
+    const ten = Object.fromEntries(
+      Array.from({ length: 10 }, (_, index) => [`day${String(index)}`, days.day0])
+    );
+    expect(tapsQueryOf(ten).match(/: httpRequestsAdaptive/gu)).toHaveLength(20);
+  });
+});
+
+describe('decodeTaps', () => {
+  const days = {
+    day0: span('2026-11-25T21:00:00Z', '2026-11-26T21:00:00Z'),
+    day1: span('2026-11-26T21:00:00Z', '2026-11-27T21:00:00Z'),
+  };
+
+  test('sums the taps of every day by section, each send weighed by its sample, and leaves out server networks and what no page sends', async () => {
+    expect(await Effect.runPromise(decodeTaps(await fixture('taps'), days))).toEqual([
+      { key: '/al-sabah-wa-al-masa/', count: 33 + 150 },
+      { key: '/ind-al-nawm/', count: 150 + 7 },
+    ]);
+  });
+
+  test('fails when a day or its servers are missing from the answer', async () => {
+    expect(await failureOf(decodeTaps(zoneWith({ day0: [], day0Servers: [] }), days))).toContain(
+      'no day1'
+    );
+    expect(
+      await failureOf(decodeTaps(zoneWith({ day0: [], day1: [], day1Servers: [] }), days))
+    ).toContain('no day0Servers');
+  });
+
+  test('fails when a day has another shape', async () => {
+    const answer = zoneWith({
+      day0: [{ clientIP: '192.0.2.1', clientRequestQuery: '?n=3' }],
+      day0Servers: [],
+      day1: [],
+      day1Servers: [],
+    });
+    expect(await failureOf(decodeTaps(answer, days))).toContain('day0');
   });
 });

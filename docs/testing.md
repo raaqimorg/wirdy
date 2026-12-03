@@ -4,11 +4,11 @@ What to test, where a test goes, and which suite runs it. Read it before you wri
 
 ## The suites
 
-| Suite   | Command                | Runner | What it covers                                                                    |
-| ------- | ---------------------- | ------ | --------------------------------------------------------------------------------- |
-| Unit    | `bun run test`         | Vitest | `src/**/*.test.ts`: functions, content, proofs, a component                       |
-| Scripts | `bun run test:scripts` | Bun    | `scripts/**/*.test.ts`: the git guards, the image gallery, promo, and drift rules |
-| Build   | `bun run test:build`   | Vitest | `src/build.test.ts`: builds the site and checks the shipped HTML                  |
+| Suite   | Command                | Runner | What it covers                                                                       |
+| ------- | ---------------------- | ------ | ------------------------------------------------------------------------------------ |
+| Unit    | `bun run test`         | Vitest | `src/**/*.test.ts`: functions, content, proofs, a component                          |
+| Scripts | `bun run test:scripts` | Bun    | `scripts/**/*.test.ts`: the git guards, the visits Worker, the gallery, promo, drift |
+| Build   | `bun run test:build`   | Vitest | `src/build.test.ts`: builds the site and checks the shipped HTML                     |
 
 - `bun run ci` runs all three after the format, lint, and type checks. GitHub Actions runs `bun run ci`.
 - The `pre-push` hook runs `bun run lint` and `bun run test`.
@@ -27,7 +27,7 @@ What to test, where a test goes, and which suite runs it. Read it before you wri
 - Run a module script in a happy-dom `Window` in Node, as `src/scripts/search.test.ts` does. Vitest's own happy-dom environment compiles `.astro` for the browser, so the container API cannot render there.
 - Run a built page's inline script in a happy-dom `Window`, as `openedAt` in `src/build.test.ts` does, to test what it does, not only that its words ship.
 - Test a git guard in `scripts/check/`, in a temporary repository, as `commit-identity.test.ts` does.
-- Mock nothing the repo owns. Read a saved page from `src/lib/fixtures/` instead of the network.
+- Mock nothing the repo owns. Read a saved page from `src/lib/fixtures/` instead of the network. A script that calls another service, as the visits Worker calls Cloudflare and Telegram, is run end to end with `fetch` answered by a stand-in for that service, as `scripts/visits/worker.test.ts` does.
 
 ## How to write one
 

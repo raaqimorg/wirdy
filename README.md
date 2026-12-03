@@ -42,6 +42,7 @@ Wirdy is an open-source site of the adhkar of the day and the night: the morning
 
 - **One page for the morning and the evening.** The page shows the form that is due, and a switch shows the other.
 - **The source of every dhikr.** Each card shows its takhrij. The copy button copies the words with it, so a dhikr never travels without its source.
+- **A counter under the thumb.** On a phone, a button at the bottom right counts each repetition and shows the count, with a reset beside it. When the reader leaves the page, it sends the number of taps and the page's path, and nothing else, to an empty file of the site, so the owner sees how often it is used.
 - **Search on every page.** It reads Arabic as people type it, finds a dhikr by the name it is known by («سيد الاستغفار», «تاج الذكر»), and groups the results by section.
 - **Offline.** The home page, its sections, and search stay on the phone, and each other page stays once it opens.
 - **Images to share.** Each dhikr has a card, and each section has posters in five formats.
@@ -99,7 +100,7 @@ flowchart LR
 | [`src/scripts/`](src/scripts)                                  | The search module and the service worker                                           | TypeScript, JavaScript         |
 | [`scripts/`](scripts)                                          | The image generators, the proof tools, the visit reports, and the git guards       | Bun, Effect, headless Chromium |
 
-Each page has one inline script, for the morning and evening switch, the theme, the menus, copying, and sharing. Search is the one module script. [`docs/exceptions.md`](docs/exceptions.md) lists every choice that differs from the usual way, and why.
+Each page has one inline script, for the morning and evening switch, the theme, the menus, copying, sharing, and the counter. Search is the one module script. [`docs/exceptions.md`](docs/exceptions.md) lists every choice that differs from the usual way, and why.
 
 ## Contributing
 

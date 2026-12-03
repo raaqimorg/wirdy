@@ -2,15 +2,17 @@
 import Paper from './Paper.astro';
 import Banner from '../components/Banner.astro';
 import Bar from '../components/Bar.astro';
+import Counter from '../components/Counter.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import type { ComponentProps } from 'astro/types';
 
 interface Props extends ComponentProps<typeof Paper> {
   color: string;
   banner: ComponentProps<typeof Banner>;
+  counter?: boolean | undefined;
 }
 
-const { color, banner, ...paper } = Astro.props;
+const { color, banner, counter = false, ...paper } = Astro.props;
 ---
 
 <Paper {...paper} tone={color}>
@@ -24,5 +26,6 @@ const { color, banner, ...paper } = Astro.props;
     </main>
     <slot name="after" />
     <SiteFooter />
+    {counter && <Counter />}
   </div>
 </Paper>

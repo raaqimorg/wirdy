@@ -287,6 +287,71 @@ const structuredData = {
             said.textContent = '';
           });
         }
+        const DIGITS = '٠١٢٣٤٥٦٧٨٩';
+        const MOST = 9999;
+        let count = 0;
+        let taps = 0;
+        function send() {
+          if (!taps) return;
+          fetch(`/adad.txt?n=${taps}&p=${encodeURIComponent(location.pathname)}`, {
+            keepalive: true,
+            cache: 'no-store',
+          }).catch(function () {});
+          taps = 0;
+        }
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'hidden') send();
+        });
+        window.addEventListener('pagehide', send);
+        let written = '';
+        function digit(text, roll) {
+          const span = document.createElement('span');
+          span.textContent = text;
+          if (roll) span.dataset.roll = roll;
+          return span;
+        }
+        function tally() {
+          if (count) root.dataset.count = 'on';
+          else delete root.dataset.count;
+          const before = written;
+          written = count
+            ? String(count).replaceAll(/\d/gu, function (each) {
+                return DIGITS[each];
+              })
+            : '';
+          const said = document.querySelector('[data-count-said]');
+          const shown = document.querySelector('[data-count-digits]');
+          if (!said || !shown) return;
+          said.textContent = written;
+          shown.textContent = '';
+          const shift = written.length - before.length;
+          for (let i = 0; i < written.length; i += 1) {
+            const was = before[i - shift];
+            const slot = document.createElement('span');
+            if (was === written[i]) slot.append(digit(written[i]));
+            else if (was) slot.append(digit(was, 'out'), digit(written[i], 'in'));
+            else slot.append(digit(written[i], 'in'));
+            shown.append(slot);
+          }
+        }
+        window.addEventListener('pageshow', function (event) {
+          if (!event.persisted) return;
+          count = 0;
+          tally();
+        });
+        document.addEventListener('click', function (event) {
+          const add = event.target.closest('[data-count-add]');
+          if (add) {
+            if (count === MOST) return;
+            count += 1;
+            taps += 1;
+            if (taps === MOST) send();
+            if (navigator.vibrate) navigator.vibrate(10);
+          } else if (event.target.closest('[data-count-reset]')) count = 0;
+          else return;
+          tally();
+        });
+
         document.addEventListener('click', function (event) {
           const form = event.target.closest('[data-wird-form]');
           if (form && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
@@ -546,7 +611,8 @@ const structuredData = {
         [data-wird-switch],
         [data-copy],
         [data-search-open],
-        [data-sheet-open] {
+        [data-sheet-open],
+        [data-counter] {
           display: none !important;
         }
       </style>

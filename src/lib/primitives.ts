@@ -45,6 +45,8 @@ export const surfaceStyle = Schema.Struct({
     'stage',
     'cover',
     'tile',
+    'disc',
+    'pill',
     'wash',
     'overlay',
     'fill',

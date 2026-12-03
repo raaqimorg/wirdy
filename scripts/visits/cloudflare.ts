@@ -1,6 +1,15 @@
 import { Array, Data, Effect, Option, Record, Redacted, Schedule, Schema } from 'effect';
-import { QAFIYAH_PATH, daysOf, toCount, uniqueReadersOf, windowReadersOf } from './report.ts';
+import {
+  QAFIYAH_PATH,
+  daysOf,
+  sumsOf,
+  tapsOf,
+  toCount,
+  uniqueReadersOf,
+  windowReadersOf,
+} from './report.ts';
 import type { Reader, Readers, Seen, Signals, Tally, Window } from './report.ts';
+import { TAPS_PATH } from '../../src/lib/site.ts';
 
 export class AnalyticsFailed extends Data.TaggedError('AnalyticsFailed')<{
   readonly message: string;
@@ -101,10 +110,13 @@ const VISITS = 'sum { visits }';
 const queryOf = (parts: ReadonlyArray<string>) =>
   `query ($zone: string!) { viewer { zones(filter: { zoneTag: $zone }) { ${parts.join(' ')} } } }`;
 
+const ON_SERVERS = `clientAsn_in: [${Object.keys(SERVER_NETWORKS)
+  .map((asn) => `"${asn}"`)
+  .join(', ')}]`;
+
+const TAPPED = `{ clientRequestPath: "${TAPS_PATH}" }, { edgeResponseStatus_in: [200, 304] }, { OR: [{ userAgent_like: "%iPhone%" }, { userAgent_like: "%Android%" }] }`;
+
 export function readersQueryOf<K extends string>(windows: Readonly<Record<K, Window>>): string {
-  const networks = `clientAsn_in: [${Object.keys(SERVER_NETWORKS)
-    .map((asn) => `"${asn}"`)
-    .join(', ')}]`;
   return queryOf(
     Record.collect(windows, (key, window) => [
       groups(
@@ -112,7 +124,7 @@ export function readersQueryOf<K extends string>(windows: Readonly<Record<K, Win
         `limit: ${String(PAGE_SIZE)}, filter: ${readerFilterOf(window, [OPENED])}`,
         'count dimensions { clientIP userAgent clientCountryName }'
       ),
-      events(`${key}Servers`, readerFilterOf(window, [OPENED], [networks]), 'clientIP'),
+      events(`${key}Servers`, readerFilterOf(window, [OPENED], [ON_SERVERS]), 'clientIP'),
       events(
         `${key}Tagged`,
         readerFilterOf(
@@ -132,6 +144,15 @@ export function readersQueryOf<K extends string>(windows: Readonly<Record<K, Win
         `limit: ${String(PAGE_SIZE)}, filter: ${readerFilterOf(window, [SITE_FILE])}`,
         'count dimensions { clientIP userAgent }'
       ),
+    ]).flat()
+  );
+}
+
+export function tapsQueryOf<K extends string>(windows: Readonly<Record<K, Window>>): string {
+  return queryOf(
+    Record.collect(windows, (key, window) => [
+      events(key, readerFilterOf(window, [TAPPED]), 'clientIP clientRequestQuery sampleInterval'),
+      events(`${key}Servers`, readerFilterOf(window, [TAPPED], [ON_SERVERS]), 'clientIP'),
     ]).flat()
   );
 }
@@ -204,6 +225,12 @@ const pathsSchema = Schema.Struct({
 const missingSchema = Schema.Struct({
   count: Schema.Number,
   dimensions: Schema.Struct({ clientRequestPath: Schema.String }),
+});
+
+const sentSchema = Schema.Struct({
+  clientIP: Schema.String,
+  clientRequestQuery: Schema.String,
+  sampleInterval: Schema.Number,
 });
 
 type Zone = Readonly<Record<string, ReadonlyArray<unknown>>>;
@@ -287,6 +314,30 @@ export const decodeReaders = <K extends string>(
     return readers;
   });
 
+export const decodeTaps = <K extends string>(json: unknown, windows: Readonly<Record<K, Window>>) =>
+  Effect.gen(function* () {
+    const zone = yield* zoneOf(json);
+    const days = yield* Effect.forEach(Record.keys(windows), (key) =>
+      Effect.gen(function* () {
+        const sent = yield* rowsOf(zone, key, sentSchema);
+        const servers = new Set(
+          (yield* rowsOf(zone, `${key}Servers`, serverSchema)).map((row) => row.clientIP)
+        );
+        return Array.getSomes(
+          sent
+            .filter((row) => !servers.has(row.clientIP))
+            .map((row) =>
+              Option.map(tapsOf(row.clientRequestQuery), (tally): Tally => ({
+                key: tally.key,
+                count: tally.count * row.sampleInterval,
+              }))
+            )
+        );
+      })
+    );
+    return sumsOf(days.flat());
+  });
+
 export const decodeSignals = (json: unknown) =>
   Effect.gen(function* () {
     const zone = yield* zoneOf(json);
@@ -353,3 +404,14 @@ export const readersByDayOf = (analytics: Analytics, window: Window) =>
 
 export const signalsOf = (analytics: Analytics, window: Window) =>
   Effect.flatMap(post(analytics, signalsQueryOf(window)), decodeSignals);
+
+export const tapsByDayOf = (analytics: Analytics, window: Window) =>
+  Effect.map(
+    Effect.forEach(Array.chunksOf(daysOf(window), DAYS_A_QUERY), (days) => {
+      const windows = Object.fromEntries(days.map((day, index) => [`day${String(index)}`, day]));
+      return Effect.flatMap(post(analytics, tapsQueryOf(windows)), (json) =>
+        decodeTaps(json, windows)
+      );
+    }),
+    (parts) => sumsOf(parts.flat())
+  );

@@ -9,6 +9,7 @@ export type IconName =
   | 'link'
   | 'open'
   | 'out'
+  | 'reset'
   | 'save'
   | 'search'
   | 'sections'
@@ -50,5 +51,6 @@ export const ICONS: Readonly<Record<IconName, Icon>> = {
       'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
     ],
   },
+  reset: { paths: ['M4 12a8 8 0 1 0 8-8 8.6 8.6 0 0 0-6 2.4L4 8.5', 'M4 4v4.5h4.5'] },
   save: { paths: ['M12 4v10M8 10l4 4 4-4M4 15v5h16v-5'] },
 };

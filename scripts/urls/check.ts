@@ -1,6 +1,7 @@
 import { Console, Data, Effect, FileSystem, Path, Schedule, Schema } from 'effect';
 import { argumentsOf, run } from '../run.ts';
 import { manifestOf, readBuilt } from '../../src/lib/offline.ts';
+import { TAPS_PATH } from '../../src/lib/site.ts';
 import {
   fingerprintProblems,
   namedIn,
@@ -83,6 +84,7 @@ const program = Effect.gen(function* () {
   for (const rule of redirects) if (!anchors.has(rule.to)) anchors.set(rule.to, new Set());
   for (const page of Object.keys(fingerprints))
     if (!anchors.has(page)) anchors.set(page, new Set());
+  if (!anchors.has(TAPS_PATH)) anchors.set(TAPS_PATH, new Set());
   const addresses = [...anchors.keys()].toSorted();
 
   const reached = addresses.map((address) =>
