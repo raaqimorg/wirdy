@@ -151,8 +151,13 @@ export function readersQueryOf<K extends string>(windows: Readonly<Record<K, Win
 export function tapsQueryOf<K extends string>(windows: Readonly<Record<K, Window>>): string {
   return queryOf(
     Record.collect(windows, (key, window) => [
-      events(key, readerFilterOf(window, [TAPPED]), 'clientIP clientRequestQuery sampleInterval'),
+      events(key, readerFilterOf(window, [TAPPED]), 'clientIP clientRequestQuery'),
       events(`${key}Servers`, readerFilterOf(window, [TAPPED], [ON_SERVERS]), 'clientIP'),
+      groups(
+        `${key}Sampling`,
+        `limit: 1, filter: ${readerFilterOf(window, [TAPPED])}`,
+        'avg { sampleInterval }'
+      ),
     ]).flat()
   );
 }
@@ -230,7 +235,9 @@ const missingSchema = Schema.Struct({
 const sentSchema = Schema.Struct({
   clientIP: Schema.String,
   clientRequestQuery: Schema.String,
-  sampleInterval: Schema.Number,
+});
+const samplingSchema = Schema.Struct({
+  avg: Schema.Struct({ sampleInterval: Schema.Number }),
 });
 
 type Zone = Readonly<Record<string, ReadonlyArray<unknown>>>;
@@ -323,13 +330,15 @@ export const decodeTaps = <K extends string>(json: unknown, windows: Readonly<Re
         const servers = new Set(
           (yield* rowsOf(zone, `${key}Servers`, serverSchema)).map((row) => row.clientIP)
         );
+        const sampling = yield* rowsOf(zone, `${key}Sampling`, samplingSchema);
+        const interval = sampling[0]?.avg.sampleInterval ?? 1;
         return Array.getSomes(
           sent
             .filter((row) => !servers.has(row.clientIP))
             .map((row) =>
               Option.map(tapsOf(row.clientRequestQuery), (tally): Tally => ({
                 key: tally.key,
-                count: tally.count * row.sampleInterval,
+                count: tally.count * interval,
               }))
             )
         );
