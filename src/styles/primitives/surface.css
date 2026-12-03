@@ -108,6 +108,19 @@
   border-end-end-radius: var(--radius-large);
 }
 
+.surface--disc {
+  color: var(--color-eggshell);
+  background: var(--tone-fill);
+  border-radius: var(--radius-full);
+}
+
+.surface--pill {
+  color: var(--tone-text);
+  background: var(--color-panel);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 var(--border-hairline) var(--color-line);
+}
+
 .surface--tile {
   background: var(--tone-fill);
   border-radius: var(--radius-medium);

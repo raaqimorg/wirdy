@@ -74,6 +74,7 @@ export type Details = {
   readonly sources: ReadonlyArray<Tally>;
   readonly shares: number;
   readonly posters: number;
+  readonly taps: Option.Option<ReadonlyArray<Tally>>;
   readonly missing: ReadonlyArray<Tally>;
   readonly failures: number;
 };
@@ -359,13 +360,27 @@ const tallyOf = (keys: ReadonlyArray<string>): ReadonlyArray<Tally> => {
     .toSorted((one, other) => other.count - one.count);
 };
 
-export function detailsOf(readers: ReadonlyArray<Reader>, signals: Signals): Details {
+export function sumsOf(tallies: ReadonlyArray<Tally>): ReadonlyArray<Tally> {
+  const sums = new Map<string, number>();
+  for (const tally of tallies) sums.set(tally.key, (sums.get(tally.key) ?? 0) + tally.count);
+  return [...sums]
+    .map(([key, count]): Tally => ({ key, count: toCount(count) }))
+    .filter((tally) => tally.count > 0)
+    .toSorted((one, other) => other.count - one.count);
+}
+
+export function detailsOf(
+  readers: ReadonlyArray<Reader>,
+  signals: Signals,
+  taps: Option.Option<ReadonlyArray<Tally>>
+): Details {
   return {
     countries: tallyOf(readers.map((reader) => reader.country)),
     pages: signals.pages,
     sources: tallyOf(Array.getSomes(readers.map((reader) => reader.source))),
     shares: signals.shares,
     posters: signals.posters,
+    taps,
     missing: signals.missing,
     failures: signals.failures,
   };
@@ -442,7 +457,44 @@ export const COUNTRY_LIMIT = 100;
 
 export const QAFIYAH_PATH = '/qafiyah';
 
+const COUNTED = new Set<string>(OCCASION_IDS);
+
+const onlyOf = (params: URLSearchParams, name: string) => {
+  const all = params.getAll(name);
+  return all.length === 1 ? Option.fromUndefinedOr(all[0]) : Option.none();
+};
+
+export function tapsOf(query: string): Option.Option<Tally> {
+  const params = new URLSearchParams(query);
+  const taps = Option.filter(onlyOf(params, 'n'), (n) => /^[1-9]\d{0,3}$/u.test(n));
+  const page = Option.flatMap(onlyOf(params, 'p'), (path) => {
+    const match = /^\/([a-z-]+)\/(?:[a-z0-9-]+\/)?$/u.exec(path);
+    const occasion = match?.[1];
+    return occasion !== undefined && COUNTED.has(occasion)
+      ? Option.some(`/${occasion}/`)
+      : Option.none();
+  });
+  return Option.flatMap(taps, (n) => Option.map(page, (key): Tally => ({ key, count: Number(n) })));
+}
+
 const BROWSER_NAME = 'متصفح';
+
+export function tapsLine(taps: Option.Option<ReadonlyArray<Tally>>): Option.Option<string> {
+  return Option.match(taps, {
+    onNone: () => Option.some('📿 تعذّر عدّ ضغطات زر العدّ'),
+    onSome: (tallies) => {
+      const pages = topOf(tallies, pageLabel, PAGE_NAMES.size);
+      const total = pages.reduce((sum, tally) => sum + tally.count, 0);
+      return total === 0
+        ? Option.none()
+        : Option.some(
+            `📿 ضغطوا زر العدّ ${timesAccusativeLabel(total)}: ${pages
+              .map((tally) => `${escaped(tally.key)} ${toArabicDigits(tally.count)}`)
+              .join('، ')}`
+          );
+    },
+  });
+}
 
 const summaryLines = (details: Details, total: number) =>
   Array.getSomes([
@@ -458,6 +510,7 @@ const summaryLines = (details: Details, total: number) =>
     details.posters > 0
       ? Option.some(`🖼 فتح الملصق ${timesAccusativeLabel(details.posters)}`)
       : Option.none(),
+    tapsLine(details.taps),
   ]);
 
 const BLESSING = 'كتب الله أجرك\n\nهنيئا لك هذا الأجر';
@@ -517,11 +570,16 @@ export function monthText(
   );
 }
 
-export function reportText(totals: Totals, name: Option.Option<string>): string {
+export function reportText(
+  totals: Totals,
+  taps: Option.Option<ReadonlyArray<Tally>>,
+  name: Option.Option<string>
+): string {
   const counts = `${bold(rememberersLabel(totals.hour))} في آخر ساعة`;
   const notes = Array.getSomes([
     comparisonLine(totals.hour, totals.hourBefore, 'أمس في مثل هذه الساعة'),
     sourceLine(totals.hour, totals.hourFromX),
+    tapsLine(taps),
   ]);
   return messageOf([`${bold(titleOf(name))} 🌻`, [counts, ...notes].join('\n')], []);
 }

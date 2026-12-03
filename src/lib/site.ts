@@ -18,6 +18,8 @@ export const SITE = {
   repo: 'https://github.com/raaqimorg/wirdy',
 } as const;
 
+export const TAPS_PATH = '/adad.txt';
+
 export const RAAQIM = {
   name: 'Raaqim',
   arabic: 'راقم',

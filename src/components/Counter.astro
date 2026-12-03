@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import { surfaceClassOf, textClassOf } from '../lib/primitives';
+import { classes as css } from '../styles/components/counter.classes';
+---
+
+<div class={css.counter} data-counter>
+  <div class={css.counter__dock}>
+    <button
+      class:list={[css.counter__count, ...surfaceClassOf({ kind: 'disc' })]}
+      type="button"
+      aria-label="عُدّ"
+      data-hover="self"
+      data-count-add
+    >
+      <svg class={css.counter__bead} viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="12"></circle>
+      </svg>
+      <span
+        class:list={[css.counter__number, ...textClassOf({ variant: 'title', ink: 'current' })]}
+        dir="ltr"
+        aria-hidden="true"
+        data-count-digits
+      ></span>
+    </button>
+    <button
+      class:list={[css.counter__reset, ...surfaceClassOf({ kind: 'pill' })]}
+      type="button"
+      aria-label="صفّر العدد"
+      data-count-reset
+    >
+      <Icon name="reset" />
+    </button>
+  </div>
+  <span class="visually-hidden" role="status" data-count-said></span>
+</div>

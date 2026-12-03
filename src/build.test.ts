@@ -5,12 +5,14 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { Window } from 'happy-dom';
+import { Option } from 'effect';
 import { OCCASIONS, OCCASION_IDS } from './lib/occasions';
 import { adhkarLabel } from './lib/arabic';
 import { homeCardFile } from './lib/card';
 import { ICON_VERSION, markSvg } from './lib/mark';
 import { PALETTE } from './lib/palette';
-import { GUIDE_IDS, GUIDES, isGuide, RAAQIM, SECTION_IDS, SITE } from './lib/site';
+import { GUIDE_IDS, GUIDES, isGuide, RAAQIM, SECTION_IDS, SITE, TAPS_PATH } from './lib/site';
+import { tapsOf } from '../scripts/visits/report';
 
 let html = '';
 let notFound = '';
@@ -69,6 +71,27 @@ const openedAt = async (path: string, query: string) => {
   await page.happyDOM.waitUntilComplete();
   return page;
 };
+const leftAfter = async (path: string, taps: number) => {
+  const page = await openedAt(path, '');
+  const urls: string[] = [];
+  page.fetch = (url: unknown) => {
+    urls.push(String(url));
+    return Promise.resolve(new page.Response(''));
+  };
+  const button = page.document.querySelector('[data-count-add]');
+  if (taps > 0) {
+    if (!(button instanceof page.HTMLElement)) throw new TypeError(`no button on ${path}`);
+    for (let tap = 0; tap < taps; tap += 1) button.click();
+  }
+  page.dispatchEvent(new page.Event('pagehide'));
+  page.dispatchEvent(Object.assign(new page.Event('pageshow'), { persisted: true }));
+  page.dispatchEvent(new page.Event('pagehide'));
+  await page.happyDOM.close();
+  return { urls, hasButton: button !== null };
+};
+
+const sentFrom = (n: number) => `${TAPS_PATH}?n=${String(n)}&p=%2Fal-sabah-wa-al-masa%2F`;
+
 const pngSize = (file: string) => {
   const png = readFileSync(join(DIST, file));
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
@@ -388,7 +411,128 @@ describe('built site', () => {
     const head = html.match(/<head>([\s\S]*?)<\/head>/u)![1]!;
     expect(head).toMatch(/<script>[\s\S]*?localStorage\.getItem\('theme'\)[\s\S]*?<\/script>/u);
     expect(head).toMatch(
-      /<noscript><style>\s*\[data-theme-toggle\],\s*\[data-wird-switch\],\s*\[data-copy\],\s*\[data-search-open\],\s*\[data-sheet-open\]\s*\{\s*display: none !important;\s*\}\s*<\/style><\/noscript>/u
+      /<noscript><style>\s*\[data-theme-toggle\],\s*\[data-wird-switch\],\s*\[data-copy\],\s*\[data-search-open\],\s*\[data-sheet-open\],\s*\[data-counter\]\s*\{\s*display: none !important;\s*\}\s*<\/style><\/noscript>/u
+    );
+  });
+
+  it('puts the counter on each occasion page and each dhikr page, and on no other page', () => {
+    for (const path of [...sectionPages, 'ind-al-nawm/ayat-al-kursi']) {
+      const page = own(path);
+      expect(page.match(/ data-count-add/gu)).toHaveLength(1);
+      expect(page.match(/ data-count-reset/gu)).toHaveLength(1);
+      expect(barOf(page)).not.toContain('data-count');
+    }
+    for (const page of [html, notFound, ...guidePages.map((path) => own(path)), own(hadiths[0]!)]) {
+      expect(page).not.toMatch(/ data-count/u);
+    }
+  });
+
+  it('counts each tap on the page up to ٩٩٩٩, keeps nothing, and starts again at zero on reset', async () => {
+    const page = await openedAt('al-sabah-wa-al-masa', '');
+    const { document, localStorage } = page;
+    const root = document.documentElement;
+    page.fetch = () => Promise.resolve(new page.Response(''));
+    const press = (name: string) => {
+      const button = document.querySelector(`[data-count-${name}]`);
+      if (!(button instanceof page.HTMLElement)) throw new TypeError(`no ${name} button`);
+      button.click();
+    };
+    const shown = () => document.querySelector('[data-count-said]')?.textContent;
+    expect(root.dataset['count']).toBeUndefined();
+    for (let tap = 0; tap < 12; tap += 1) press('add');
+    expect([root.dataset['count'], shown(), localStorage.length]).toEqual(['on', '١٢', 0]);
+    press('reset');
+    expect([root.dataset['count'], shown()]).toEqual([undefined, '']);
+    for (let tap = 0; tap < 10; tap += 1) press('add');
+    const rolled = (roll: string) =>
+      [...document.querySelectorAll(`[data-count-digits] [data-roll="${roll}"]`)].map(
+        (digit) => digit.textContent
+      );
+    expect([shown(), rolled('out'), rolled('in')]).toEqual(['١٠', ['٩'], ['١', '٠']]);
+    press('add');
+    expect([shown(), rolled('out'), rolled('in')]).toEqual(['١١', ['٠'], ['١']]);
+    for (let tap = 0; tap < 9999; tap += 1) press('add');
+    expect(shown()).toBe('٩٩٩٩');
+    await page.happyDOM.close();
+  });
+
+  it('sends the taps of a page and its path once, when the reader leaves it or hides it, and nothing more', async () => {
+    const page = await openedAt('al-sabah-wa-al-masa', '');
+    const { document } = page;
+    const sent: Array<[string, unknown]> = [];
+    page.fetch = (url: unknown, options?: unknown) => {
+      sent.push([String(url), options]);
+      return Promise.reject(new Error('offline'));
+    };
+    let state = 'visible';
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+    const press = (name: string, times = 1) => {
+      const button = document.querySelector(`[data-count-${name}]`);
+      if (!(button instanceof page.HTMLElement)) throw new TypeError(`no ${name} button`);
+      for (let tap = 0; tap < times; tap += 1) button.click();
+    };
+    const hide = () => {
+      state = 'hidden';
+      document.dispatchEvent(new page.Event('visibilitychange'));
+      state = 'visible';
+      document.dispatchEvent(new page.Event('visibilitychange'));
+    };
+    const leave = () => page.dispatchEvent(new page.Event('pagehide'));
+    hide();
+    leave();
+    expect(sent).toEqual([]);
+    press('add', 12);
+    press('reset');
+    press('add', 11);
+    expect(sent).toEqual([]);
+    hide();
+    expect(sent).toEqual([[sentFrom(23), { keepalive: true, cache: 'no-store' }]]);
+    hide();
+    leave();
+    press('reset');
+    expect(sent).toHaveLength(1);
+    press('add', 2);
+    leave();
+    hide();
+    expect(sent.map(([url]) => url)).toEqual([sentFrom(23), sentFrom(2)]);
+    press('add', 9999);
+    expect(sent).toHaveLength(2);
+    press('reset');
+    press('add', 5);
+    expect(sent.map(([url]) => url).slice(2)).toEqual([sentFrom(9999)]);
+    hide();
+    expect(sent.map(([url]) => url).slice(2)).toEqual([sentFrom(9999), sentFrom(3)]);
+    for (const [url] of sent) {
+      expect(tapsOf(new URL(url, SITE.url).search)).toEqual(
+        Option.some({
+          key: '/al-sabah-wa-al-masa/',
+          count: Number(new URL(url, SITE.url).searchParams.get('n')),
+        })
+      );
+    }
+    await page.happyDOM.close();
+  });
+
+  it('sends from a dhikr page its own path, counted for its section, and nothing from a page with no button', async () => {
+    const dhikr = await leftAfter('ind-al-nawm/ayat-al-kursi', 3);
+    expect(dhikr.urls).toEqual([`${TAPS_PATH}?n=3&p=%2Find-al-nawm%2Fayat-al-kursi%2F`]);
+    expect(tapsOf(new URL(dhikr.urls[0]!, SITE.url).search)).toEqual(
+      Option.some({ key: '/ind-al-nawm/', count: 3 })
+    );
+    const others = ['', 'sunan-al-jumuah', 'al-tibb-al-nabawi', 'bila-ittisal'];
+    const left = await Promise.all(others.map((path) => leftAfter(path, 0)));
+    expect(left).toEqual(others.map(() => ({ urls: [], hasButton: false })));
+  });
+
+  it('serves an empty file for the taps, kept by no cache, the service worker, or the sitemap', () => {
+    expect(readFileSync(join(DIST, TAPS_PATH), 'utf8')).toBe('');
+    const headers = readFileSync(join(DIST, '_headers'), 'utf8');
+    expect(headers).toContain(`\n${TAPS_PATH}\n  Cache-Control: no-store\n`);
+    expect(readFileSync(join(DIST, 'service-worker.js'), 'utf8')).not.toContain(TAPS_PATH);
+    expect(readFileSync(join(DIST, 'sitemap.xml'), 'utf8')).not.toContain(TAPS_PATH);
+    expect(readFileSync(join(DIST, '_redirects'), 'utf8')).not.toContain(TAPS_PATH);
+    expect(pages['al-sabah-wa-al-masa']).toContain(
+      `fetch(\`${TAPS_PATH}?n=\${taps}&p=\${encodeURIComponent(location.pathname)}\``
     );
   });
 

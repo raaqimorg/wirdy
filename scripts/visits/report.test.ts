@@ -24,7 +24,10 @@ import {
   platformOf,
   reportText,
   sourceLine,
+  sumsOf,
   tagOf,
+  tapsLine,
+  tapsOf,
   timesAccusativeLabel,
   toCount,
   totalsOf,
@@ -33,6 +36,7 @@ import {
   windowReadersOf,
   windowsOf,
 } from './report.ts';
+import { TAPS_PATH } from '../../src/lib/site.ts';
 import type { Details, Reader, Signals, Sightings, SourceId, Totals } from './report.ts';
 
 const at = (iso: string) => new Date(iso);
@@ -55,6 +59,7 @@ const summaryWith = (given: Partial<Details>): Details => ({
   sources: [],
   shares: 0,
   posters: 0,
+  taps: Option.some([]),
   missing: [],
   failures: 0,
   ...given,
@@ -194,6 +199,110 @@ describe('countryLabel', () => {
   );
 });
 
+describe('tapsOf', () => {
+  const MORNING = '%2Fal-sabah-wa-al-masa%2F';
+
+  test('reads the taps a page sent, under its section', () => {
+    expect(tapsOf(`?n=1&p=${MORNING}`)).toEqual(
+      Option.some({ key: '/al-sabah-wa-al-masa/', count: 1 })
+    );
+    expect(tapsOf('?n=23&p=/ind-al-nawm/ayat-al-kursi/')).toEqual(
+      Option.some({ key: '/ind-al-nawm/', count: 23 })
+    );
+    expect(tapsOf(`n=9999&p=${MORNING}`)).toEqual(
+      Option.some({ key: '/al-sabah-wa-al-masa/', count: 9999 })
+    );
+  });
+
+  test('counts nothing a page of the site never sends', () => {
+    for (const n of [
+      '',
+      '0',
+      '007',
+      '10000',
+      '99999999999999999999',
+      '-3',
+      '2.5',
+      '1e3',
+      '%D9%A3',
+      '+3',
+      'Infinity',
+      'NaN',
+      '0x10',
+    ]) {
+      expect([n, tapsOf(`?n=${n}&p=${MORNING}`)]).toEqual([n, Option.none()]);
+    }
+    for (const query of ['', '?', `?p=${MORNING}`, `?n=3&n=4&p=${MORNING}`, `?m=3&p=${MORNING}`]) {
+      expect([query, tapsOf(query)]).toEqual([query, Option.none()]);
+    }
+  });
+
+  test('counts only a page with the button: an occasion or one of its adhkar', () => {
+    for (const page of [
+      '',
+      '/',
+      '/sunan-al-jumuah/',
+      '/al-tibb-al-nabawi/x/',
+      '/nothing/',
+      '/al-sabah-wa-al-masa',
+      '/al-sabah-wa-al-masa/a/b/',
+      'https://example.com/al-sabah-wa-al-masa/',
+      '//al-sabah-wa-al-masa/',
+      '/AL-SABAH-WA-AL-MASA/',
+    ]) {
+      expect([page, tapsOf(`?n=3&p=${encodeURIComponent(page)}`)]).toEqual([page, Option.none()]);
+    }
+    expect(tapsOf(`?n=3&p=${MORNING}&p=%2Find-al-nawm%2F`)).toEqual(Option.none());
+  });
+
+  test('is a file of the site, not a page', () => {
+    expect(TAPS_PATH).toBe('/adad.txt');
+    expect(Option.isNone(pageLabel(TAPS_PATH))).toBe(true);
+  });
+});
+
+describe('sumsOf', () => {
+  test('sums each key across the parts, rounds what a sample weighed, and puts the most first', () => {
+    expect(
+      sumsOf([
+        { key: '/ind-al-nawm/', count: 4.5 },
+        { key: '/al-sabah-wa-al-masa/', count: 10 },
+        { key: '/ind-al-nawm/', count: 7.5 },
+        { key: '/al-sabah-wa-al-masa/', count: 1 },
+      ])
+    ).toEqual([
+      { key: '/ind-al-nawm/', count: 12 },
+      { key: '/al-sabah-wa-al-masa/', count: 11 },
+    ]);
+  });
+
+  test('leaves out a key that sums to nothing', () => {
+    expect(sumsOf([{ key: '/ind-al-nawm/', count: 0.4 }])).toEqual([]);
+    expect(sumsOf([])).toEqual([]);
+  });
+});
+
+describe('tapsLine', () => {
+  test('gives the sum of every page, then each section', () => {
+    expect(
+      tapsLine(
+        Option.some([
+          { key: '/al-sabah-wa-al-masa/', count: 900 },
+          { key: '/ind-al-nawm/', count: 300 },
+          { key: '/bad-al-salah/', count: 140 },
+        ])
+      )
+    ).toEqual(
+      Option.some('📿 ضغطوا زر العدّ ١٣٤٠ مرة: الصباح والمساء ٩٠٠، عند النوم ٣٠٠، بعد الصلاة ١٤٠')
+    );
+  });
+
+  test('leaves out a day with no taps, and says so when Cloudflare could not count them', () => {
+    expect(tapsLine(Option.some([]))).toEqual(Option.none());
+    expect(tapsLine(Option.none())).toEqual(Option.some('📿 تعذّر عدّ ضغطات زر العدّ'));
+  });
+});
+
 describe('pageLabel', () => {
   test('names the home page', () => {
     expect(Option.getOrNull(pageLabel('/'))).toBe('الرئيسية');
@@ -237,62 +346,83 @@ describe('sourceLine', () => {
 });
 
 describe('reportText', () => {
+  test('gives the taps of the hour under the readers, and leaves out an hour with none', () => {
+    const taps = Option.some([
+      { key: '/al-sabah-wa-al-masa/', count: 40 },
+      { key: '/ind-al-nawm/', count: 16 },
+    ]);
+    expect(reportText(totalsWith({ hour: 18, hourBefore: 7 }), taps, first)).toBe(
+      '<b>الأولى</b> 🌻\n\n<b>١٨ ذاكرا</b> في آخر ساعة\n↑ أمس في مثل هذه الساعة: ٧ ذاكرين\n📿 ضغطوا زر العدّ ٥٦ مرة: الصباح والمساء ٤٠، عند النوم ١٦\nكتب الله أجرك\n\nهنيئا لك هذا الأجر'
+    );
+    expect(reportText(totalsWith({ hour: 18 }), Option.none(), first)).toContain(
+      '\n📿 تعذّر عدّ ضغطات زر العدّ\n'
+    );
+  });
+
   test('gives the last hour, and the same hour a day before', () => {
-    expect(reportText(totalsWith({ hour: 18, hourBefore: 7 }), first)).toBe(
+    expect(reportText(totalsWith({ hour: 18, hourBefore: 7 }), Option.some([]), first)).toBe(
       '<b>الأولى</b> 🌻\n\n<b>١٨ ذاكرا</b> في آخر ساعة\n↑ أمس في مثل هذه الساعة: ٧ ذاكرين\nكتب الله أجرك\n\nهنيئا لك هذا الأجر'
     );
   });
 
   test('gives no count of the day, which the daily summary gives', () => {
-    const text = reportText(totalsWith({ hour: 18, hourBefore: 7 }), first);
+    const text = reportText(totalsWith({ hour: 18, hourBefore: 7 }), Option.some([]), first);
     expect(text).not.toContain('اليوم');
     expect(text).not.toContain('أول أمس');
   });
 
   test('points down for an hour quieter than the day before, and not at all for an equal one', () => {
-    expect(reportText(totalsWith({ hour: 1, hourBefore: 2 }), first)).toContain(
+    expect(reportText(totalsWith({ hour: 1, hourBefore: 2 }), Option.some([]), first)).toContain(
       '\n↓ أمس في مثل هذه الساعة: ذاكران\n'
     );
-    expect(reportText(totalsWith({ hour: 4, hourBefore: 4 }), first)).toContain(
+    expect(reportText(totalsWith({ hour: 4, hourBefore: 4 }), Option.some([]), first)).toContain(
       '\nأمس في مثل هذه الساعة: ٤ ذاكرين\n'
     );
   });
 
   test('compares a quiet hour with a busy one a day before', () => {
-    expect(reportText(totalsWith({ hourBefore: 1 }), first)).toContain(
+    expect(reportText(totalsWith({ hourBefore: 1 }), Option.some([]), first)).toContain(
       '<b>لا أحد</b> في آخر ساعة\n↓ أمس في مثل هذه الساعة: ذاكر واحد\n'
     );
   });
 
   test('leaves out the comparison when both hours had no one', () => {
-    expect(reportText(totalsWith({}), first)).toBe(
+    expect(reportText(totalsWith({}), Option.some([]), first)).toBe(
       '<b>الأولى</b> 🌻\n\n<b>لا أحد</b> في آخر ساعة\nكتب الله أجرك\n\nهنيئا لك هذا الأجر'
     );
   });
 
   test('names one and two in words', () => {
-    expect(reportText(totalsWith({ hour: 1 }), first)).toContain('<b>ذاكر واحد</b> في آخر ساعة\n');
-    expect(reportText(totalsWith({ hour: 2 }), first)).toContain('<b>ذاكران</b> في آخر ساعة\n');
+    expect(reportText(totalsWith({ hour: 1 }), Option.some([]), first)).toContain(
+      '<b>ذاكر واحد</b> في آخر ساعة\n'
+    );
+    expect(reportText(totalsWith({ hour: 2 }), Option.some([]), first)).toContain(
+      '<b>ذاكران</b> في آخر ساعة\n'
+    );
   });
 
   test('says when most of the hour came from X', () => {
-    expect(reportText(totalsWith({ hour: 63, hourFromX: 40 }), first)).toContain(
+    expect(reportText(totalsWith({ hour: 63, hourFromX: 40 }), Option.some([]), first)).toContain(
       '\n↑ أمس في مثل هذه الساعة: لا أحد\nأغلبهم من إكس\nكتب الله أجرك'
     );
   });
 
   test('uses the site name when no name is set', () => {
-    expect(reportText(totalsWith({ hour: 1 }), Option.none())).toMatch(/^<b>وردي<\/b> 🌻/u);
+    expect(reportText(totalsWith({ hour: 1 }), Option.some([]), Option.none())).toMatch(
+      /^<b>وردي<\/b> 🌻/u
+    );
   });
 
   test('escapes a name that looks like markup', () => {
-    expect(reportText(totalsWith({ hour: 1 }), Option.some('<i>&'))).toContain(
+    expect(reportText(totalsWith({ hour: 1 }), Option.some([]), Option.some('<i>&'))).toContain(
       '<b>&lt;i&gt;&amp;</b>'
     );
   });
 
   test('carries no diacritics', () => {
-    expect(reportText(totalsWith({ hour: 18, hourBefore: 2 }), Option.none())).not.toMatch(/[ً-ْ]/u);
+    expect(
+      reportText(totalsWith({ hour: 18, hourBefore: 2 }), Option.some([]), Option.none())
+    ).not.toMatch(/[ً-ْ]/u);
   });
 });
 
@@ -405,6 +535,10 @@ describe('dayText', () => {
       ],
       shares: 4,
       posters: 22,
+      taps: Option.some([
+        { key: '/al-sabah-wa-al-masa/', count: 900 },
+        { key: '/ind-al-nawm/', count: 440 },
+      ]),
     });
     expect(dayText(224, 301, details, first)).toBe(
       [
@@ -418,10 +552,21 @@ describe('dayText', () => {
         '🔗 إكس ٨٧، إنستغرام ٩، متصفح ١٢٨',
         '📨 شاركوه ٤ مرات',
         '🖼 فتح الملصق ٢٢ مرة',
+        '📿 ضغطوا زر العدّ ١٣٤٠ مرة: الصباح والمساء ٩٠٠، عند النوم ٤٤٠',
         'كتب الله أجرك',
         '',
         'هنيئا لك هذا الأجر',
       ].join('\n')
+    );
+  });
+
+  test('names the taps of the button once someone taps it, and says so when Cloudflare could not count them', () => {
+    expect(dayText(5, 0, summaryWith({}), first)).not.toContain('📿');
+    expect(
+      dayText(5, 0, summaryWith({ taps: Option.some([{ key: '/ind-al-nawm/', count: 1 }]) }), first)
+    ).toContain('\n📿 ضغطوا زر العدّ مرة واحدة: عند النوم ١\n');
+    expect(dayText(5, 0, summaryWith({ taps: Option.none() }), first)).toContain(
+      '\n📿 تعذّر عدّ ضغطات زر العدّ\n'
     );
   });
 
@@ -698,7 +843,7 @@ describe('detailsOf', () => {
       readerAt('192.0.2.2'),
       readerAt('192.0.2.3', SAFARI, 'EG'),
     ];
-    expect(detailsOf(readers, signalsWith({})).countries).toEqual([
+    expect(detailsOf(readers, signalsWith({}), Option.some([])).countries).toEqual([
       { key: 'SA', count: 2 },
       { key: 'EG', count: 1 },
     ]);
@@ -710,10 +855,12 @@ describe('detailsOf', () => {
       readerAt('192.0.2.2', SAFARI, 'SA', Option.some('إكس')),
       readerAt('192.0.2.3'),
     ];
-    expect(detailsOf(readers, signalsWith({})).sources).toEqual([{ key: 'إكس', count: 2 }]);
+    expect(detailsOf(readers, signalsWith({}), Option.some([])).sources).toEqual([
+      { key: 'إكس', count: 2 },
+    ]);
   });
 
-  test('keeps the pages, shares, posters, and problems as Cloudflare gave them', () => {
+  test('keeps the pages, shares, posters, taps, and problems as Cloudflare gave them', () => {
     const signals = signalsWith({
       pages: [{ key: '/', count: 4 }],
       shares: 3,
@@ -721,12 +868,13 @@ describe('detailsOf', () => {
       missing: [{ key: '/karb/', count: 3 }],
       failures: 1,
     });
-    expect(detailsOf([], signals)).toEqual({
+    expect(detailsOf([], signals, Option.some([{ key: '/ind-al-nawm/', count: 23 }]))).toEqual({
       countries: [],
       pages: [{ key: '/', count: 4 }],
       sources: [],
       shares: 3,
       posters: 2,
+      taps: Option.some([{ key: '/ind-al-nawm/', count: 23 }]),
       missing: [{ key: '/karb/', count: 3 }],
       failures: 1,
     });

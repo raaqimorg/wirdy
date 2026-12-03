@@ -1,0 +1,58 @@
+{
+  "data": {
+    "viewer": {
+      "zones": [
+        {
+          "day0": [
+            {
+              "clientIP": "192.0.2.1",
+              "clientRequestQuery": "?n=33&p=%2Fal-sabah-wa-al-masa%2F",
+              "sampleInterval": 1
+            },
+            {
+              "clientIP": "192.0.2.2",
+              "clientRequestQuery": "?n=100&p=%2Fal-sabah-wa-al-masa%2Fayat-al-kursi%2F",
+              "sampleInterval": 1.5
+            },
+            {
+              "clientIP": "192.0.2.2",
+              "clientRequestQuery": "?n=100&p=%2Find-al-nawm%2F",
+              "sampleInterval": 1.5
+            },
+            {
+              "clientIP": "192.0.2.3",
+              "clientRequestQuery": "?n=abc&p=%2Find-al-nawm%2F",
+              "sampleInterval": 1
+            },
+            {
+              "clientIP": "192.0.2.3",
+              "clientRequestQuery": "?n=10000&p=%2Find-al-nawm%2F",
+              "sampleInterval": 1
+            },
+            {
+              "clientIP": "192.0.2.3",
+              "clientRequestQuery": "?n=5&p=%2Fsunan-al-jumuah%2F",
+              "sampleInterval": 1
+            },
+            { "clientIP": "192.0.2.4", "clientRequestQuery": "?n=5", "sampleInterval": 1 },
+            {
+              "clientIP": "203.0.113.9",
+              "clientRequestQuery": "?n=9999&p=%2Find-al-nawm%2F",
+              "sampleInterval": 1
+            }
+          ],
+          "day0Servers": [{ "clientIP": "203.0.113.9" }],
+          "day1": [
+            {
+              "clientIP": "192.0.2.1",
+              "clientRequestQuery": "?n=7&p=%2Find-al-nawm%2F",
+              "sampleInterval": 1
+            }
+          ],
+          "day1Servers": []
+        }
+      ]
+    }
+  },
+  "errors": null
+}

@@ -1,0 +1,126 @@
+.counter {
+  display: none;
+  height: calc(var(--size-counter) + var(--space-10) + var(--space-6));
+}
+
+.counter__dock {
+  position: fixed;
+  inset-block-end: calc(var(--space-10) + env(safe-area-inset-bottom));
+  inset-inline-start: calc(var(--space-gutter) + var(--space-2));
+  z-index: var(--layer-bar);
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.counter__count,
+.counter__reset {
+  display: grid;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.counter__count {
+  position: relative;
+  width: var(--size-counter);
+  height: var(--size-counter);
+  transition: scale var(--duration-enter) var(--spring-bouncy);
+}
+
+.counter__count::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-4) * -1);
+}
+
+.counter__count:active {
+  scale: 0.9;
+  transition: none;
+}
+
+.counter__count > * {
+  grid-area: 1 / 1;
+}
+
+.counter__bead {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+  animation:
+    counter-bead-land var(--duration-enter) var(--spring-bouncy),
+    fade var(--duration-press) var(--ease-out);
+}
+
+@keyframes counter-bead-land {
+  from {
+    scale: 0.6;
+    translate: 0 -130%;
+  }
+}
+
+.counter__reset {
+  --icon-size: var(--size-icon-bar);
+  --ring-color: var(--tone-text);
+
+  width: var(--size-touch);
+  height: var(--size-touch);
+}
+
+.counter__number,
+:root[data-count="on"] .counter__bead,
+:root:not([data-count="on"]) .counter__reset {
+  display: none;
+}
+
+:root[data-count="on"] .counter__number {
+  display: block;
+}
+
+.counter__number > * {
+  display: inline-grid;
+  overflow: clip;
+}
+
+.counter__number > * > * {
+  grid-area: 1 / 1;
+}
+
+[data-roll="in"] {
+  animation: counter-roll-in var(--duration-enter) var(--spring-bouncy);
+}
+
+[data-roll="out"] {
+  animation: counter-roll-out var(--duration-enter) var(--spring-bouncy) forwards;
+}
+
+@keyframes counter-roll-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur-roll));
+    translate: 0 100%;
+  }
+}
+
+@keyframes counter-roll-out {
+  to {
+    opacity: 0;
+    filter: blur(var(--blur-roll));
+    translate: 0 -100%;
+  }
+}
+
+@media (not ((hover: hover) and (pointer: fine))) and ((not (min-width: 40rem)) or (max-height: 30rem)) {
+  :root:has(.counter) {
+    scroll-padding-block-end: calc(
+      var(--size-counter) + var(--space-10) + var(--space-4) + env(safe-area-inset-bottom)
+    );
+  }
+
+  .counter {
+    display: block;
+  }
+}

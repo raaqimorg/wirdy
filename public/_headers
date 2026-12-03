@@ -13,6 +13,9 @@
 /search/index.json
   Cache-Control: no-cache
 
+/adad.txt
+  Cache-Control: no-store
+
 /favicon*
   Cache-Control: public, max-age=604800
 
