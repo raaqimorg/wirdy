@@ -9,8 +9,7 @@
   inset-inline-start: calc(var(--space-gutter) + var(--space-2));
   z-index: var(--layer-bar);
   display: flex;
-  gap: var(--space-4);
-  align-items: center;
+  align-items: end;
 }
 
 .counter__count,
@@ -35,6 +34,7 @@
   content: "";
   position: absolute;
   inset: calc(var(--space-4) * -1);
+  border-radius: var(--radius-full);
 }
 
 .counter__count:active {
@@ -68,6 +68,7 @@
 
   width: var(--size-touch);
   height: var(--size-touch);
+  margin-block-end: calc(var(--space-2) - var(--space-10));
 }
 
 .counter__number,
