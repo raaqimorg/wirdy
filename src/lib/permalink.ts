@@ -25,6 +25,7 @@ export function hadithAnchor(guide: Guide, slug: string): string {
 export const CANONICAL_PAGES: ReadonlyArray<string> = [
   '/al-adhan-wa-al-masjid/allahumma-inni-asaluka-min-fadlik/',
   '/al-adhan-wa-al-masjid/subhanaka-allahumma-wa-bihamdika/',
+  '/al-mawt-wa-al-janaiz/dua-al-musibah/',
   '/al-nas-wa-al-majalis/al-hamdu-lillah-ala-kulli-hal/',
   '/al-sabah-wa-al-masa/al-muawwidhat/',
   '/al-sabah-wa-al-masa/al-tahlil-ashran/',

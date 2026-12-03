@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "يدعو الضيف لأهل الطعام"
-group: "الضيف والمضيف"
+group: "الدعاء لمن أطعمك"
 takhrij:
   grader: "مسلم"
   source: "صحيح مسلم ٢٠٤٢"

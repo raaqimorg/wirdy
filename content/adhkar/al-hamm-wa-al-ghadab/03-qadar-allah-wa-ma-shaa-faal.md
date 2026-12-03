@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا أصابه ما يكره"
-group: "ما يسر وما يكره"
+group: "ما يحب وما يكره"
 takhrij:
   grader: "مسلم"
   source: "صحيح مسلم ٢٦٦٤"

@@ -6,7 +6,7 @@ mode: "both"
 quran: false
 when: "إذا عزّى من أصيب"
 how: "ويأمره بالصبر والاحتساب"
-group: "المصيبة والتعزية"
+group: "بعد الوفاة"
 takhrij:
   grader: "البخاري"
   source: "صحيح البخاري ١٢٨٤"

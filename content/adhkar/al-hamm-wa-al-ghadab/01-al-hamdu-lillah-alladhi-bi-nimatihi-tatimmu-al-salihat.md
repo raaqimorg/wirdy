@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا رأى ما يحب"
-group: "ما يسر وما يكره"
+group: "ما يحب وما يكره"
 takhrij:
   grader: "الألباني"
   source: "صحيح الجامع ٤٧٢٧"

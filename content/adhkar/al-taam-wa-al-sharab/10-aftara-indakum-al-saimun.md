@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا أكل عند قوم"
-group: "الضيف والمضيف"
+group: "الدعاء لمن أطعمك"
 takhrij:
   grader: "الألباني"
   source: "صحيح أبي داود ٣٨٥٤"

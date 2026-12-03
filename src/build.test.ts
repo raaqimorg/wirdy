@@ -1218,7 +1218,7 @@ describe('built site', () => {
 
   it('puts the group under the name when the card already says the moment', () => {
     expect(own('al-sabah-wa-al-masa/audhu-bi-kalimat-allah-al-tammat')).toMatch(
-      /<h1 class="banner__title[^"]*">\s*أعوذ بكلمات الله التامات\s*<\/h1>\s*<p class="banner__lede[^"]*">الحفظ<\/p>/u
+      /<h1 class="banner__title[^"]*">\s*أعوذ بكلمات الله التامات\s*<\/h1>\s*<p class="banner__lede[^"]*">ما يكرر<\/p>/u
     );
     expect(own('al-sabah-wa-al-masa/ayat-al-kursi')).not.toContain('text--body text--muted');
   });

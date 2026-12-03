@@ -113,6 +113,24 @@ describe('the group links', () => {
   });
 });
 
+describe('the adhkar said more than once in الصباح والمساء', () => {
+  const page = byOccasion('al-sabah-wa-al-masa').toSorted(
+    (one, other) => one.data.order - other.data.order
+  );
+  const counted = page.filter(({ data }) => data.count > 1 || data.counts !== undefined);
+
+  it('close the page in «ما يكرر», and nothing else is in it', () => {
+    expect(counted.length).toBeGreaterThan(0);
+    expect(page.slice(-counted.length)).toEqual(counted);
+    expect(page.filter(({ data }) => data.group === 'ما يكرر')).toEqual(counted);
+  });
+
+  it('go from the fewest repetitions to the most', () => {
+    const counts = counted.map(({ data }) => data.count);
+    expect(counts).toEqual(counts.toSorted((one, other) => one - other));
+  });
+});
+
 describe.each(entries)('$path', ({ path, raw, body, data }) => {
   it('has valid frontmatter', () => {
     expect(issuesOf(decodeDhikr(path, raw))).toBeUndefined();

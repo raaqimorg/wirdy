@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا فزع في النوم"
-group: "ما يعرض في الليل"
+group: "الفزع والرؤيا المكروهة"
 fadl: "فإنها لن تضرّه"
 takhrij:
   grader: "الألباني"
