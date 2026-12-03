@@ -27,6 +27,7 @@
   position: relative;
   width: var(--size-counter);
   height: var(--size-counter);
+  z-index: var(--layer-raised);
   transition: scale var(--duration-enter) var(--spring-bouncy);
 }
 
@@ -65,15 +66,39 @@
 .counter__reset {
   --icon-size: var(--size-icon-bar);
   --ring-color: var(--tone-text);
+  --reset-tucked-x: calc((var(--size-counter) + var(--size-touch)) / 2);
+  --reset-tucked-y: calc(
+    (var(--size-touch) - var(--size-counter)) / 2 - var(--space-10) + var(--space-2)
+  );
 
   width: var(--size-touch);
   height: var(--size-touch);
   margin-block-end: calc(var(--space-2) - var(--space-10));
+  transition-property: translate, scale, opacity, display;
+  transition-duration: var(--duration-enter);
+  transition-timing-function: var(--spring-bouncy);
+  transition-behavior: allow-discrete;
+}
+
+:root:not([data-count="on"]) .counter__reset {
+  display: none;
+  translate: var(--reset-tucked-x) var(--reset-tucked-y);
+  scale: 0.4;
+  opacity: 0;
+  transition-duration: var(--duration-release);
+  transition-timing-function: var(--ease-out);
+}
+
+@starting-style {
+  :root[data-count="on"] .counter__reset {
+    translate: var(--reset-tucked-x) var(--reset-tucked-y);
+    scale: 0.4;
+    opacity: 0;
+  }
 }
 
 .counter__number,
-:root[data-count="on"] .counter__bead,
-:root:not([data-count="on"]) .counter__reset {
+:root[data-count="on"] .counter__bead {
   display: none;
 }
 
