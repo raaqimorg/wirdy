@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا مات له أحد"
-group: "الاحتضار والموت"
+group: "بعد الوفاة"
 takhrij:
   grader: "مسلم"
   source: "صحيح مسلم ٩١٩"

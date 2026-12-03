@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا استيقظ من الليل"
-group: "ما يعرض في الليل"
+group: "التعار من الليل"
 fadl: "استُجيب له، فإن توضأ وصلّى قُبلت صلاته"
 takhrij:
   grader: "البخاري"

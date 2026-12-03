@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "عند الوفاة"
-group: "الاحتضار والموت"
+group: "الاحتضار"
 takhrij:
   grader: "الألباني"
   source: "صحيح الترمذي ٣٤٩٦"

@@ -6,7 +6,7 @@ mode: "both"
 quran: false
 when: "عند سكرات الموت"
 how: "يُدخل يديه في الماء فيمسح بهما وجهه"
-group: "الاحتضار والموت"
+group: "الاحتضار"
 takhrij:
   grader: "البخاري"
   source: "صحيح البخاري ٦٥١٠"

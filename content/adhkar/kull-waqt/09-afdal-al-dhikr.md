@@ -5,7 +5,7 @@ names: ["كلمة التوحيد"]
 count: 1
 mode: "both"
 quran: false
-group: "التهليل"
+group: "التوحيد"
 fadl: "أفضل الذكر"
 takhrij:
   grader: "الألباني"

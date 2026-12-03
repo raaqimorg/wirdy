@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا تقلّب في فراشه من الليل"
-group: "ما يعرض في الليل"
+group: "التعار من الليل"
 takhrij:
   grader: "الألباني"
   source: "صحيح الجامع ٤٦٩٣"

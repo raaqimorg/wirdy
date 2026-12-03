@@ -5,7 +5,7 @@ names: ["التهليل عشرًا"]
 count: 10
 mode: "both"
 quran: false
-group: "التهليل"
+group: "التوحيد"
 fadl: "كان كمن أعتق أربعة أنفس من ولد إسماعيل"
 takhrij:
   grader: "مسلم"
