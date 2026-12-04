@@ -17,7 +17,8 @@ interface Props {
   description: string;
   image?: string | undefined;
   imageSize?: [width: number, height: number] | undefined;
-  crumbs?: { name: string; path: string }[] | undefined;
+  collection?: boolean | undefined;
+  partOf?: { name: string; path: string } | undefined;
   canonical?: string | undefined;
   noindex?: boolean | undefined;
   faces?: ('naskh' | 'quran')[] | undefined;
@@ -29,7 +30,8 @@ const {
   description,
   image = `/${homeCardFile()}`,
   imageSize: [imageWidth, imageHeight] = [2400, 1260],
-  crumbs = [],
+  collection = false,
+  partOf,
   canonical = Astro.url.pathname,
   noindex = false,
   faces = ['naskh'],
@@ -59,13 +61,13 @@ const structuredData = {
       inLanguage: 'ar',
     },
     {
-      '@type': 'WebPage',
+      '@type': collection ? 'CollectionPage' : 'WebPage',
       '@id': pageUrl.href,
       url: pageUrl.href,
       name: title,
       description,
       inLanguage: 'ar',
-      isPartOf: { '@id': siteId },
+      isPartOf: { '@id': partOf === undefined ? siteId : new URL(partOf.path, Astro.site).href },
       primaryImageOfPage: {
         '@type': 'ImageObject',
         url: ogImage.href,
@@ -73,18 +75,31 @@ const structuredData = {
         height: imageHeight,
       },
     },
-    ...(crumbs.length > 0
+    ...(partOf === undefined
+      ? []
+      : [
+          {
+            '@type': 'CollectionPage',
+            '@id': new URL(partOf.path, Astro.site).href,
+            url: new URL(partOf.path, Astro.site).href,
+            name: partOf.name,
+            inLanguage: 'ar',
+            isPartOf: { '@id': siteId },
+          },
+        ]),
+    ...(collection
       ? [
           {
             '@type': 'BreadcrumbList',
-            itemListElement: [{ name: siteName, path: '/' }, ...crumbs].map(
-              ({ name, path }, index) => ({
-                '@type': 'ListItem',
-                position: index + 1,
-                name,
-                item: new URL(path, Astro.site).href,
-              })
-            ),
+            itemListElement: [
+              { name: siteName, path: '/' },
+              { name: topic, path: canonical },
+            ].map(({ name, path }, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name,
+              item: new URL(path, Astro.site).href,
+            })),
           },
         ]
       : []),

@@ -1,33 +1,68 @@
+import { NodeServices } from '@effect/platform-node';
 import type { APIRoute } from 'astro';
-import { Effect } from 'effect';
+import { Effect, Option } from 'effect';
 import { OCCASIONS } from '../lib/occasions';
-import { adhkarCanonicals, hadithsOf } from '../lib/collection';
-import { hadithPath, slugOf } from '../lib/permalink';
+import { adhkarCanonicals, adhkarOf, hadithsOf } from '../lib/collection';
+import { dhikrPath, hadithPath, slugOf } from '../lib/permalink';
+import { lastRevisionOf, readRevisions } from '../lib/revisions';
 import { GUIDE_IDS, GUIDES } from '../lib/site';
+
+type Listed = { readonly path: string; readonly files: ReadonlyArray<string> };
 
 const sitemap = (site: URL | undefined) =>
   Effect.map(
     Effect.all([
       adhkarCanonicals,
+      Effect.forEach(OCCASIONS, (occasion) =>
+        Effect.map(adhkarOf(occasion.id), (entries) => ({ occasion, entries }))
+      ),
       Effect.forEach(GUIDE_IDS, (guide) =>
         Effect.map(hadithsOf(guide), (entries) => ({ guide, entries }))
       ),
+      readRevisions,
     ]),
-    ([adhkar, guides]) => {
-      const paths = [
-        '/',
-        ...OCCASIONS.map(({ path }) => path),
-        ...[...adhkar].flatMap(([path, canonical]) => (path === canonical ? [path] : [])),
-        ...guides.flatMap(({ guide, entries }) => [
-          GUIDES[guide].path,
-          ...entries.map((entry) => hadithPath(guide, slugOf(entry.id))),
-        ]),
+    ([canonicals, occasions, guides, revisions]) => {
+      const sections: ReadonlyArray<Listed> = [
+        ...occasions.map(({ occasion, entries }) => ({
+          path: occasion.path,
+          files: entries.map(({ id }) => `content/adhkar/${id}.md`),
+        })),
+        ...guides.map(({ guide, entries }) => ({
+          path: GUIDES[guide].path,
+          files: entries.map(({ id }) => `content/${guide}/${id}.md`),
+        })),
       ];
-      const urls = paths
-        .map(
-          (path) => `  <url>
-    <loc>${new URL(path, site).href}</loc>
-  </url>`
+      const pages: ReadonlyArray<Listed> = [
+        { path: '/', files: sections.flatMap(({ files }) => files) },
+        ...sections,
+        ...occasions.flatMap(({ occasion, entries }) =>
+          entries.flatMap(({ id }) => {
+            const path = dhikrPath(occasion.id, slugOf(id));
+            return canonicals.get(path) === path
+              ? [{ path, files: [`content/adhkar/${id}.md`] }]
+              : [];
+          })
+        ),
+        ...guides.flatMap(({ guide, entries }) =>
+          entries.map(({ id }) => ({
+            path: hadithPath(guide, slugOf(id)),
+            files: [`content/${guide}/${id}.md`],
+          }))
+        ),
+      ];
+      const urls = pages
+        .map(({ path, files }) =>
+          [
+            '  <url>',
+            `    <loc>${new URL(path, site).href}</loc>`,
+            ...Option.toArray(
+              Option.map(
+                lastRevisionOf(revisions, files),
+                (date) => `    <lastmod>${date}</lastmod>`
+              )
+            ),
+            '  </url>',
+          ].join('\n')
         )
         .join('\n');
       return `<?xml version="1.0" encoding="UTF-8"?>
@@ -36,7 +71,7 @@ ${urls}
 </urlset>
 `;
     }
-  );
+  ).pipe(Effect.provide(NodeServices.layer));
 
 export const GET: APIRoute = async ({ site }) =>
   new Response(await Effect.runPromise(sitemap(site)), {

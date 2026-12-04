@@ -70,10 +70,7 @@ const links = [
   canonical={canonical}
   image={image}
   faces={data.quran ? ['naskh', 'quran'] : ['naskh']}
-  crumbs={[
-    { name: occasion.title, path: occasion.path },
-    { name: title, path },
-  ]}
+  partOf={{ name: occasion.title, path: occasion.path }}
   color={occasion.color}
   banner={
     card.evening === null

@@ -40,10 +40,7 @@ const links = [
   description={hadithDescriptionOf(data, body)}
   image={image}
   faces={['naskh']}
-  crumbs={[
-    { name: title, path: GUIDES[guide].path },
-    { name: data.title, path },
-  ]}
+  partOf={{ name: title, path: GUIDES[guide].path }}
   color={color}
   banner={{
     where: 'entry',

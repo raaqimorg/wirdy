@@ -283,6 +283,15 @@ When a reader presses a link to a page of the site, or holds the mouse on it for
 - `scripts/verification/capture.js` runs in the browser on the site itself, because dorar.net and sunnah.com refuse scripted requests. It reads one page every 3 seconds, and one button copies all of them, because a download opens a dialog for each file.
 - oxfmt ignores `src/lib/fixtures`, because a captured text stays as its page gave it.
 
+## The sitemap dates come from git
+
+`src/pages/sitemap.xml.ts` runs `git log` and `git ls-files` once during the build to date each page by the last change to its content (`src/lib/revisions.ts`). Google and Bing read `lastmod` to know which pages to fetch again, and the owner chose it (2026-12-04).
+
+- The ordinary way is no `lastmod`, or the build date on every page. The build date changes on each deploy, so the search engines would learn to ignore it.
+- It dates the content file, not the page template, so a design change does not mark every page changed.
+- A file that is new or changed and not committed is dated the day of the build. With no git at all, the sitemap has no dates.
+- GitHub Actions checks out one commit, so its build dates every page that day. The deploy builds on the owner's machine, with the whole history.
+
 ## A scheduled job sends the owner the visits
 
 A Cloudflare Worker, `scripts/visits/worker.ts`, runs on a Cron Trigger every hour. At fixed hours in Riyadh it also sends the day, and on fixed days of the month the week and the month. It reads the readers, their countries, the pages they opened first, where they came from, and the missing pages from Cloudflare's GraphQL Analytics API, and sends them to the owner's Telegram group ([`development.md`](development.md#the-visit-reports)). The owner asked for it, to see that people read.
