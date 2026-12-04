@@ -78,10 +78,20 @@
 }
 
 @media (min-width: 40rem) and (max-width: 63.99rem) and (max-height: 30rem) {
-  .occasion-card--lead .occasion-card__stage,
-  .occasion-card--row .occasion-card__stage {
-    height: 8.5rem;
-    aspect-ratio: auto;
+  .occasion-card--lead .occasion-card__face {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .occasion-card--lead .occasion-card__stage {
+    flex: none;
+    width: calc((100% - 2 * var(--space-3)) / 3);
+    aspect-ratio: 2 / 1;
+  }
+
+  .occasion-card--lead .occasion-card__body {
+    flex: 1;
+    align-content: center;
   }
 }
 
