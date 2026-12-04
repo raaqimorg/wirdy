@@ -95,7 +95,7 @@
   }
 }
 
-@media (max-width: 40rem) {
+@media (not (min-width: 40rem)) {
   .occasion-card--lead .occasion-card__stage {
     height: auto;
     aspect-ratio: 2 / 1;
