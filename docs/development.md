@@ -12,33 +12,34 @@ The icon, card, poster, drift, and promo scripts need a Chromium browser (Brave,
 
 ## Commands
 
-| Command                    | What it does                                                          |
-| -------------------------- | --------------------------------------------------------------------- |
-| `bun run dev`              | Serves the site locally.                                              |
-| `bun run build`            | Builds the site into `dist/`.                                         |
-| `bun run preview`          | Serves the built site.                                                |
-| `bun run ci`               | The full gate: format, lint, types, and the three test suites.        |
-| `bun run format`           | Formats the code (oxfmt, and Prettier for `.astro`).                  |
-| `bun run lint`             | Generates the Astro types, then runs oxlint and stylelint.            |
-| `bun run check`            | Runs `astro check`, the type check.                                   |
-| `bun run classes`          | Writes the class map of each stylesheet in `src/styles/components/`.  |
-| `bun run test`             | Runs the unit tests ([`testing.md`](testing.md)).                     |
-| `bun run verification`     | Lists the proven adhkar, and what the others lack.                    |
-| `bun run icons`            | Draws the favicons from `src/lib/mark.ts`.                            |
-| `bun run opengraph`        | Draws the cards of the home page and each section.                    |
-| `bun run opengraph:adhkar` | Draws each missing dhikr card, and deletes stale ones.                |
-| `bun run posters`          | Draws each missing section poster, and deletes stale ones.            |
-| `bun run readme:banner`    | Draws the README banner, light and dark, and points the README at it. |
-| `bun run drift`            | Saves every page state as a baseline, and the census of drift.        |
-| `bun run drift:check`      | Captures the states again and lists what changed.                     |
-| `bun run gallery`          | Serves every image in `public/` on one page, at `localhost:4400`.     |
-| `bun run promo:check <f>`  | Names what in a promo film breaks its rules.                          |
-| `bun run promo:sheet <f>`  | Draws a promo film's contact sheet into `out/sheet.png`.              |
-| `bun run promo:render <f>` | Renders a promo film to `out/<slug>.mp4` (`--draft`: half).           |
-| `bun run promo:clip`       | Turns a simulator recording into a clip a film can seek.              |
-| `bun run visits`           | Sends the owner the visits of the last hour on Telegram.              |
-| `bun run visits:deploy`    | Deploys the Worker that sends the visits every hour.                  |
-| `bun run urls:check <url>` | Fetches every address the build names from `<url>`.                   |
+| Command                    | What it does                                                            |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `bun run dev`              | Serves the site locally.                                                |
+| `bun run build`            | Builds the site into `dist/`.                                           |
+| `bun run preview`          | Serves the built site.                                                  |
+| `bun run ci`               | The full gate: format, lint, types, and the three test suites.          |
+| `bun run format`           | Formats the code (oxfmt, and Prettier for `.astro`).                    |
+| `bun run lint`             | Generates the Astro types, then runs oxlint and stylelint.              |
+| `bun run check`            | Runs `astro check`, the type check.                                     |
+| `bun run classes`          | Writes the class map of each stylesheet in `src/styles/components/`.    |
+| `bun run test`             | Runs the unit tests ([`testing.md`](testing.md)).                       |
+| `bun run verification`     | Lists the proven adhkar, and what the others lack.                      |
+| `bun run icons`            | Draws the favicons from `src/lib/mark.ts`.                              |
+| `bun run opengraph`        | Draws the cards of the home page and each section.                      |
+| `bun run opengraph:adhkar` | Draws each missing dhikr card, and deletes stale ones.                  |
+| `bun run posters`          | Draws each missing section poster, and deletes stale ones.              |
+| `bun run readme:banner`    | Draws the README banner, light and dark, and points the README at it.   |
+| `bun run drift`            | Saves every page state as a baseline, and the census of drift.          |
+| `bun run drift:check`      | Captures the states again and lists what changed.                       |
+| `bun run gallery`          | Serves every image in `public/` on one page, at `localhost:4400`.       |
+| `bun run promo:check <f>`  | Names what in a promo film breaks its rules.                            |
+| `bun run promo:sheet <f>`  | Draws a promo film's contact sheet into `out/sheet.png`.                |
+| `bun run promo:render <f>` | Renders a promo film to `out/<slug>.mp4` (`--draft`: half).             |
+| `bun run promo:clip`       | Turns a simulator recording into a clip a film can seek.                |
+| `bun run visits`           | Sends the owner the visits of the last hour on Telegram.                |
+| `bun run visits:deploy`    | Deploys the Worker that sends the visits every hour.                    |
+| `bun run urls:check <url>` | Fetches every address the build names from `<url>`.                     |
+| `bun run seo:check`        | Names a page in the sitemap whose search result would show its section. |
 
 The `verification:*` scripts write a dhikr's proof. The `verifying-a-dhikr` skill (`.claude/skills/verifying-a-dhikr/SKILL.md`) says when to run each.
 
@@ -47,6 +48,8 @@ The `drift` scripts build the site, open every state in `scripts/drift/states.ts
 The `promo:*` scripts make a promo film from `promo/<slug>/` (`<f>` is that folder). The `making-a-promo` skill (`.claude/skills/making-a-promo/SKILL.md`) is the procedure, and its `template/` is the film to start from.
 
 `urls:check` reads `dist/` and fetches, from the base it is given, every address the site names: each page, image, card, poster, font, and file in a link, a source, the structured data, the poster menu, the sitemap, `llms.txt`, the manifest, the search index, the service worker, and the file the counter sends its taps to (`/adad.txt`). A page must answer 200 and hold every place a link names in it (`#slug`); each page and the search index must hash to its fingerprint in the build, or the service worker keeps no copy of it ([`exceptions.md`](exceptions.md#a-service-worker-keeps-the-sections-on-the-device)); any other file answers a `HEAD`; each plain rule in `_redirects` must answer its status with its target. It names itself `wirdy-url-check`, so the visits never count it. An address that fails is asked again every 10 seconds, up to 12 rounds, since the edge serves a new upload a few seconds after Wrangler reports it done; the check fails only on what still fails after the last round. `bun run deploy` runs it on `https://wirdy.site` once the upload is done, and fails if one address does not answer; to try it first, serve the build with `bunx wrangler pages dev dist --port 8788` and run `bun run urls:check http://localhost:8788`.
+
+`seo:check` reads `dist/` and holds every page in the sitemap to the search face: a title, a description, one `h1`, itself as canonical, no `noindex`, a link to it from another page, a title no other page has, and, for a dhikr or a hadith, no section name in its title, its description, or a `BreadcrumbList` (which Google shows under a desktop result), since a searcher looks for the dhikr, not its section. The `auditing-wirdy-search` skill (`.claude/skills/auditing-wirdy-search/SKILL.md`) is the whole search audit, and runs it.
 
 Never run `bun run deploy`, `bun run visits:deploy`, or a `wrangler` command that changes the live site or the Worker, unless the owner asks for that deploy.
 
