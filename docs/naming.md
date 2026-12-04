@@ -17,7 +17,7 @@ The names of folders, files, functions, types, constants, tests, and scripts. Re
 - `src/layouts/`: the page shells.
 - `src/pages/`: the routes. Astro maps each file to a URL.
 - `src/styles/`: the tokens, the base styles, and `components/`, one stylesheet per component.
-- `src/scripts/`: the search module script and the service worker.
+- `src/scripts/`: the search module script, the service worker, and the screen badge the dev server shows.
 - `src/styles/primitives/`: one stylesheet per primitive, imported by `index.css` before the components.
 - `scripts/<topic>/`: the Bun scripts (`check`, `classes`, `drift`, `gallery`, `icons`, `opengraph`, `posters`, `promo`, `urls`, `verification`, `visits`).
 - `src/lib/fixtures/`: the saved pages the tests read.

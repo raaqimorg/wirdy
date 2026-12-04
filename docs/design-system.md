@@ -122,7 +122,7 @@ Under the words, the foot has a control and fields, not labels: «التخريج
 
 Above a set of cards, a title is `body`, bold, `ink-muted`: a group's title, and in a choice the title of each wording («الصيغة الأولى»). The note of a choice («تكفي واحدة منها») is `note`, medium, `ink-muted`.
 
-The section cards are rows on a phone, under a large first card. Each counts what its page holds, and «الصباح والمساء» counts its morning list. On a tablet they sit in two even columns under the first card, which spans both, and a card left alone at the end spans both too; each color takes a proportion (3:1 for the first card, 2:1 for the rest) rather than a height, so it never flattens into a strip. Under `30rem` tall, a phone on its side, they sit in three columns at 2:1, and the first card lies on its side across the row, its color as wide as one column and its title beside it. On a wide screen they sit in four columns, and in each row one card spans two: the first, then the last, then the middle.
+The section cards are rows on a phone, under a large first card. Each counts what its page holds, and «الصباح والمساء» counts its morning list. On a tablet they sit in two even columns under the first card, which spans both; each color takes a proportion (3:1 for the first card, 2:1 for the rest) rather than a height, so it never flattens into a strip. Under `30rem` tall, a phone on its side, they sit in three columns at 2:1, and the first card lies on its side across the row, its color as wide as one column and its title beside it. On a wide screen they sit in four columns, and in each row one card spans two: the first, then the last, then the middle.
 
 ## Breakpoints
 

@@ -4,15 +4,14 @@
   gap: var(--space-3);
 }
 
-@media (max-width: 40rem) {
+@media (not (min-width: 40rem)) {
   .card-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 63.99rem) {
-  .card-grid--featured > li:first-child,
-  .card-grid--featured > li:last-child:nth-child(even) {
+  .card-grid--featured > li:first-child {
     grid-column: 1 / -1;
   }
 }
@@ -20,10 +19,6 @@
 @media (min-width: 40rem) and (max-width: 63.99rem) and (max-height: 30rem) {
   .card-grid--featured {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .card-grid--featured > li:last-child:nth-child(even) {
-    grid-column: auto;
   }
 }
 
