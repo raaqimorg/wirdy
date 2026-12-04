@@ -10,6 +10,14 @@ export default defineConfig({
   site: SITE.url,
   integrations: [
     {
+      name: 'wirdy:screen-badge',
+      hooks: {
+        'astro:config:setup': ({ command, injectScript }) => {
+          if (command === 'dev') injectScript('page', `import '/src/scripts/screen-badge.js';`);
+        },
+      },
+    },
+    {
       name: 'wirdy:service-worker',
       hooks: {
         'astro:build:done': async ({ dir }) => {

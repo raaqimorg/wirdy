@@ -128,6 +128,8 @@ The section cards are rows on a phone, under a large first card. Each counts wha
 
 Three widths. The base rules are for a phone. From `40rem`, a tablet, the switch, the tools, the action buttons, and the group index take their wide arrangement. From `64rem` is a wide screen. `63.99rem` is only for what must stop right before it. One height: under `30rem` tall the top of a page shrinks.
 
+Under `bun run dev`, a badge in the bottom left corner names the breakpoint that applies, `phone`, `tablet`, or `wide`, with `+ short` under `30rem` tall, and the window's size in pixels. It ships on no page ([`exceptions.md`](exceptions.md#a-badge-names-the-breakpoint-in-development)).
+
 What depends on the pointer asks the pointer, not the width. Search on a wide screen shows the «Esc» hint only with a mouse (`hover: hover` and `pointer: fine`), and «إلغاء» everywhere else, so the two never show together and a touch screen always has a way out.
 
 ## States
