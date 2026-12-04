@@ -65,6 +65,26 @@
   }
 }
 
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .occasion-card--lead .occasion-card__stage,
+  .occasion-card--row .occasion-card__stage {
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
+
+  .occasion-card--lead .occasion-card__stage {
+    aspect-ratio: 3 / 1;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) and (max-height: 30rem) {
+  .occasion-card--lead .occasion-card__stage,
+  .occasion-card--row .occasion-card__stage {
+    height: 8.5rem;
+    aspect-ratio: auto;
+  }
+}
+
 @media (max-width: 40rem) {
   .occasion-card--lead .occasion-card__stage {
     height: auto;

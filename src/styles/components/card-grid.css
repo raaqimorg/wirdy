@@ -4,17 +4,16 @@
   gap: var(--space-3);
 }
 
-.card-grid__wide {
-  grid-column: span 2;
-}
-
 @media (max-width: 40rem) {
   .card-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .card-grid__wide {
-    grid-column: auto;
+@media (max-width: 63.99rem) {
+  .card-grid--featured > li:first-child,
+  .card-grid--featured > li:last-child:nth-child(even) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -30,6 +29,10 @@
 
   .card-grid--compact {
     container-type: inline-size;
+  }
+
+  .card-grid__wide {
+    grid-column: span 2;
   }
 }
 
