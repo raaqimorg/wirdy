@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { guide } = Astro.props;
-const { heading, title, color, path, topics } = GUIDES[guide];
+const { heading, title, color, topics } = GUIDES[guide];
 const entries = await Effect.runPromise(hadithsOf(guide));
 const runs = runsByGroup(entries);
 const poster = hadithPosterOf(guide, entries);
@@ -37,7 +37,7 @@ const description = `${title}: ${label} صحيحة عن النبي ﷺ ${topics}
   title={title}
   description={description}
   image={`/${sectionCardFile({ id: guide, title, color, note: label })}`}
-  crumbs={[{ name: title, path }]}
+  collection
   color={color}
   banner={{ where: 'section', forms: 'one', title: heading, emblem: guide, kicker: label }}
 >

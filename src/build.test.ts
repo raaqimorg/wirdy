@@ -53,6 +53,16 @@ const graphOf = (page: string) =>
   JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/u)![1]!)[
     '@graph'
   ] as { '@type': string; [key: string]: unknown }[];
+const expectPartOf = (page: string, section: string) => {
+  const graph = graphOf(page);
+  const canonical = page.match(/<link rel="canonical" href="([^"]+)"/u)![1];
+  expect(graph.some((node) => node['@type'] === 'BreadcrumbList')).toBe(false);
+  expect(graph.find((node) => node['@id'] === canonical)!['isPartOf']).toEqual({ '@id': section });
+  expect(graph.find((node) => node['@id'] === section)).toMatchObject({
+    '@type': 'CollectionPage',
+    url: section,
+  });
+};
 const metaOf = (page: string, attr: string, name: string) =>
   page.match(
     new RegExp(`<meta ${attr}="${name.replaceAll(/[+]/gu, '\\$&')}" content="([^"]*)"`, 'u')
@@ -1002,7 +1012,8 @@ describe('built site', () => {
         Number(metaOf(page, 'property', 'og:image:height')),
       ]);
       if (metaOf(page, 'name', 'robots') === 'noindex') continue;
-      const webPage = graphOf(page).find((node) => node['@type'] === 'WebPage')!;
+      const canonical = page.match(/<link rel="canonical" href="([^"]+)"/u)![1];
+      const webPage = graphOf(page).find((node) => node['@id'] === canonical)!;
       expect(webPage['name']).toBe(title);
       expect(webPage['description']).toBe(description);
       expect((webPage['primaryImageOfPage'] as { url: string }).url).toBe(image);
@@ -1097,10 +1108,11 @@ describe('built site', () => {
       const block = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/u);
       const graph = JSON.parse(block![1]!)['@graph'];
       const website = graph.find((node: { '@type': string }) => node['@type'] === 'WebSite');
-      const webpage = graph.find((node: { '@type': string }) => node['@type'] === 'WebPage');
+      const canonical = page.match(/<link rel="canonical" href="([^"]+)"/u)![1];
+      const webpage = graph.find((node: { '@id': string }) => node['@id'] === canonical);
       expect(website.name).toBe('وِردي');
       expect(website.inLanguage).toBe('ar');
-      expect(webpage.url).toBe(page.match(/<link rel="canonical" href="([^"]+)"/u)![1]);
+      expect(webpage.url).toBe(canonical);
       expect(webpage.name).toBe(page.match(/<title>([^<]+)<\/title>/u)![1]);
       expect(webpage.primaryImageOfPage.url).toBe(metaOf(page, 'property', 'og:image'));
     }
@@ -1109,6 +1121,9 @@ describe('built site', () => {
   it('gives each occasion page a breadcrumb from the home page, and the home page none', () => {
     expect(graphOf(html).some((node) => node['@type'] === 'BreadcrumbList')).toBe(false);
     for (const { id, path, title } of OCCASIONS) {
+      expect(
+        graphOf(pages[id]!).find((node) => node['@id'] === `https://wirdy.site${path}`)
+      ).toMatchObject({ '@type': 'CollectionPage' });
       const crumbs = graphOf(pages[id]!).find((node) => node['@type'] === 'BreadcrumbList')!;
       expect(crumbs['itemListElement']).toEqual([
         { '@type': 'ListItem', position: 1, name: 'وِردي', item: 'https://wirdy.site/' },
@@ -1160,6 +1175,15 @@ describe('built site', () => {
     expect(sitemap.match(/<loc>/gu)).toHaveLength(
       OCCASION_IDS.length + 1 + guidePages.length + headlines.size + hadiths.length
     );
+  });
+
+  it('dates each page in the sitemap by the last change to its content, the home page by the newest', () => {
+    const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+    const urls = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/gu)].map(([, url]) => url!);
+    const dates = urls.map((url) => url.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/u)?.[1]);
+    expect(dates.every((date) => date !== undefined)).toBe(true);
+    const home = dates[urls.findIndex((url) => url.includes('<loc>https://wirdy.site/</loc>'))]!;
+    expect(dates.every((date) => date! <= home)).toBe(true);
   });
 
   it('ships an llms.txt that links every section and Raaqim, and robots.txt points to it', () => {
@@ -1256,7 +1280,7 @@ describe('built site', () => {
     }
   });
 
-  it('gives each dhikr a page with its own card, breadcrumbs, and a way to its place', () => {
+  it('gives each dhikr a page with its own card, a link to its section, and a way to its place', () => {
     const places = contentFiles.map((f) => pageOf(f));
     expect(places).toHaveLength(expected);
     const images = new Set<string>();
@@ -1276,8 +1300,7 @@ describe('built site', () => {
       );
       expect(page.match(/<h1[ >]/gu)).toHaveLength(1);
       expect(page).toContain(`href="/${slug.split('/')[0]}/#${name}"`);
-      const crumbs = graphOf(page).find((node) => node['@type'] === 'BreadcrumbList')!;
-      expect(crumbs['itemListElement']).toHaveLength(3);
+      expectPartOf(page, `https://wirdy.site/${slug.split('/')[0]}/`);
       expect(page).not.toContain('class="crumbs"');
       expect(page.match(/data-share-title=/gu)).toHaveLength(1);
       expect(page.match(/ data-copy=/gu)).toHaveLength(1);
@@ -1294,7 +1317,7 @@ describe('built site', () => {
   });
 
   it.each(GUIDE_IDS)(
-    'gives each hadith of %s a page with breadcrumbs, its place, and its neighbours',
+    'gives each hadith of %s a page tied to its guide, its place, and its neighbours',
     (guide) => {
       const base = GUIDES[guide].path;
       const list = own(base.slice(1, -1));
@@ -1306,12 +1329,7 @@ describe('built site', () => {
         expect(page.match(/<h1[ >]/gu)).toHaveLength(1);
         expect(page.match(/<li class="entry entry--single[ "]/gu)).toHaveLength(1);
         expect(page).toContain(`href="${base}#${slug}"`);
-        const crumbs = graphOf(page).find((node) => node['@type'] === 'BreadcrumbList')!;
-        expect((crumbs['itemListElement'] as { item: string }[]).map(({ item }) => item)).toEqual([
-          'https://wirdy.site/',
-          `https://wirdy.site${base}`,
-          `https://wirdy.site${path}`,
-        ]);
+        expectPartOf(page, `https://wirdy.site${base}`);
         const links = [
           ...page.match(/<nav class="neighbours"[\s\S]*?<\/nav>/u)![0].matchAll(/href="([^"]+)"/gu),
         ].map((link) => link[1]);
@@ -1350,8 +1368,6 @@ describe('built site', () => {
       /<h1 class="banner__title[^"]*">\s*اللهم إني أعوذ برضاك\s*<\/h1>\s*<p class="banner__lede[^"]*">في السجود/u
     );
     expect(page).toContain(`data-share-title="${full}"`);
-    const crumbs = graphOf(page).find((node) => node['@type'] === 'BreadcrumbList')!;
-    expect((crumbs['itemListElement'] as { name: string }[]).at(-1)!.name).toBe(full);
     expect(pages['athna-al-salah']).toContain(`aria-label="نسخ: ${full}"`);
     expect(pages['athna-al-salah']).toContain(`aria-label="صفحة الذكر: ${full}"`);
     expect(pages['athna-al-salah']).toContain(`<h3 class="visually-hidden">${full}</h3>`);
@@ -1415,10 +1431,8 @@ describe('built site', () => {
     );
   });
 
-  it('leaves out sitemap dates that would only repeat the build date', () => {
-    const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
-    expect(sitemap).not.toContain('<lastmod>');
-    expect(sitemap).not.toContain('<changefreq>');
+  it('leaves out a change frequency that search engines ignore', () => {
+    expect(readFileSync(join(DIST, 'sitemap.xml'), 'utf8')).not.toContain('<changefreq>');
   });
 
   it('ships a 404 page that search engines skip and that leads to every occasion', () => {

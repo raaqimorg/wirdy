@@ -23,7 +23,7 @@ export function getStaticPaths() {
   }));
 }
 
-const { id, path, heading, title, color } = Astro.props.occasion;
+const { id, heading, title, color } = Astro.props.occasion;
 const entries = await Effect.runPromise(adhkarOf(id));
 const runs = runsByGroup(entries);
 const groups = runs.flatMap(({ group }) => Option.toArray(group));
@@ -44,7 +44,7 @@ const description = `${title}: ${label} مما ثبت عن النبي ﷺ، با
   title={title}
   description={description}
   image={`/${sectionCardFile({ id, title, color, note: adhkarLabel(entries.filter(({ data }) => listed(data.mode)).length) })}`}
-  crumbs={[{ name: title, path }]}
+  collection
   faces={hasQuran ? ['naskh', 'quran'] : ['naskh']}
   color={color}
   banner={
