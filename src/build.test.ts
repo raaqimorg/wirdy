@@ -1656,6 +1656,13 @@ describe('built site', () => {
     expect(shipped.match(/<script[^>]* src="(?!\/_astro\/)[^"]*"/gu) ?? []).toEqual([]);
   });
 
+  it('ships the screen badge on no page and in no file, since only the dev server shows it', () => {
+    const shipped = readdirSync(DIST, { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.(?:html|js|css)$/u.test(file))
+      .filter((file) => readFileSync(join(DIST, file), 'utf8').includes('screen-badge'));
+    expect(shipped).toEqual([]);
+  });
+
   it('opens search over every page, from one index that holds every dhikr and hadith', () => {
     expect(existsSync(join(DIST, 'bahth'))).toBe(false);
     const indexes = new Set<string>();

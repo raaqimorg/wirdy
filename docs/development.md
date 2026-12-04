@@ -14,7 +14,7 @@ The icon, card, poster, drift, and promo scripts need a Chromium browser (Brave,
 
 | Command                    | What it does                                                            |
 | -------------------------- | ----------------------------------------------------------------------- |
-| `bun run dev`              | Serves the site locally.                                                |
+| `bun run dev`              | Serves the site locally, with a badge that names the breakpoint.        |
 | `bun run build`            | Builds the site into `dist/`.                                           |
 | `bun run preview`          | Serves the built site.                                                  |
 | `bun run ci`               | The full gate: format, lint, types, and the three test suites.          |

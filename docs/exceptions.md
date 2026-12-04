@@ -56,8 +56,16 @@ Every TypeScript module uses [Effect](https://effect.website): `Effect` for work
 - Astro reads a collection schema only as zod. `src/content.config.ts` wraps each Effect `Schema` in `z.unknown().transform(...)`: Effect is the one source, zod the bridge.
 - The decoders refuse unknown fields (`STRICT` in `src/lib/schema.ts`), as zod's `strictObject` did. A record decodes to the same JSON, key for key, so fingerprints and cards do not change.
 - The search module carries the Effect runtime and `Schema`: about 30 KB gzipped, against 2 KB before. `components/SearchSheet.astro` loads it on every page, and the browser keeps it for a year.
-- Three files stay plain JavaScript. The inline script in `src/layouts/Paper.astro` runs before the first paint, `src/scripts/service-worker.js` runs as the service worker, and `scripts/verification/capture.js` is pasted into the browser on dorar.net or sunnah.com. None can import a module.
+- Four files stay plain JavaScript. The inline script in `src/layouts/Paper.astro` runs before the first paint, `src/scripts/service-worker.js` runs as the service worker, `scripts/verification/capture.js` is pasted into the browser on dorar.net or sunnah.com, and `src/scripts/screen-badge.js` runs only under the dev server. The first three cannot import a module, and the badge is never built.
 - A test runs the Effect at its edge (`Effect.runSync`, or `Effect.runPromise` with the Node services), so its assertions stay plain ([`testing.md`](testing.md#how-to-write-one)).
+
+## A badge names the breakpoint in development
+
+Under `bun run dev`, `src/scripts/screen-badge.js` puts a badge in the bottom left corner of every page: the breakpoint that applies (`phone`, `tablet` from `40rem`, `wide` from `64rem`, and `+ short` under `30rem` tall) and the window's size in pixels, as `tailwindcss-debug-screens` does for Tailwind.
+
+- The ordinary way is CSS: a `body::after` whose `content` each breakpoint's media query changes. Here every rule ships in the one stylesheet, the build test refuses a rule no built page uses, and stylelint refuses `px` and raw colors, so a CSS badge would ship to every reader or break the guards.
+- An integration in `astro.config.ts` injects the script only when the command is `dev`. It draws in a shadow root, so no site class or style reaches it, takes no pointer events, and is hidden from assistive technology.
+- `src/build.test.ts` checks that no built file names it, and `src/scripts/screen-badge.test.ts` that its widths are the ones `.stylelintrc.json` allows and its height the one the banner shrinks at.
 
 ## The `{{morning|evening}}` markers
 
