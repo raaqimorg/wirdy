@@ -44,6 +44,56 @@ describe('takhrijLine', () => {
     ).toBe('حسّنه الألباني في صحيح الترمذي (٣٤٣٣) دون زيادة «وما تأخر»');
   });
 
+  it('names any other grader with the verb of his ruling', () => {
+    expect(
+      takhrijLine({
+        grader: 'شعيب الأرناؤوط',
+        source: 'تخريج سنن أبي داود ٥٠٦٩',
+        ruling: 'حسن',
+        url,
+      })
+    ).toBe('حسّنه شعيب الأرناؤوط في تخريج سنن أبي داود (٥٠٦٩)');
+    expect(
+      takhrijLine({ grader: 'الألباني', source: 'ضعيف أبي داود ٥٠٦٩', ruling: 'ضعيف', url })
+    ).toBe('ضعّفه الألباني في ضعيف أبي داود (٥٠٦٩)');
+  });
+
+  it('quotes the words of any other grader', () => {
+    expect(takhrijLine({ grader: 'النووي', source: 'الأذكار ١١٠', ruling: 'إسناده جيد', url })).toBe(
+      'قال النووي في الأذكار (١١٠): إسناده جيد'
+    );
+    expect(
+      takhrijLine({
+        grader: 'ابن حجر العسقلاني',
+        source: 'نتائج الأفكار ٢/٣٧٥',
+        ruling: 'حسن غريب',
+        url,
+      })
+    ).toBe('قال ابن حجر العسقلاني في نتائج الأفكار (٢/٣٧٥): حسن غريب');
+  });
+
+  it('drops the name of the grader from the end of his book', () => {
+    expect(
+      takhrijLine({ grader: 'النووي', source: 'الأذكار للنووي ١١٠', ruling: 'إسناده جيد', url })
+    ).toBe('قال النووي في الأذكار (١١٠): إسناده جيد');
+    expect(
+      takhrijLine({
+        grader: 'ابن باز',
+        source: 'مجموع فتاوى ابن باز ٢٦/٢٩',
+        ruling: 'إسناده حسن',
+        url,
+      })
+    ).toBe('قال ابن باز في مجموع فتاوى ابن باز (٢٦/٢٩): إسناده حسن');
+    expect(
+      takhrijLine({
+        grader: 'ابن باز',
+        source: 'حاشية بلوغ المرام لابن باز ٧٧١',
+        ruling: 'حسن',
+        url,
+      })
+    ).toBe('حسّنه ابن باز في حاشية بلوغ المرام (٧٧١)');
+  });
+
   it('quotes any other ruling as al-Albani wrote it', () => {
     expect(
       takhrijLine({

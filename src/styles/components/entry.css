@@ -101,6 +101,7 @@
 }
 
 .entry__row dd {
+  grid-column: -2 / -1;
   text-wrap: pretty;
 }
 

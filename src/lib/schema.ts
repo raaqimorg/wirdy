@@ -24,6 +24,17 @@ const ruling = text.check(
   })
 );
 
+const accepting = text.check(
+  Schema.isPattern(/صحيح|حسن|جيد|ثابت|قوي|لا بأس/u, { message: 'must accept the hadith' }),
+  Schema.makeFilter((value: string) => !WEAK.test(value), {
+    message: 'must carry no ruling of weakness',
+  })
+);
+
+const rulings = Schema.Array(
+  Schema.Struct({ grader: text, source: text, ruling: accepting, url: dorarUrl })
+).check(Schema.isMinLength(1));
+
 const group = Schema.Literals(GROUPS);
 
 const order = Schema.Int.check(
@@ -83,11 +94,12 @@ export const dhikrFrontmatter = Schema.Struct({
   form: Schema.optionalKey(Schema.Literals(FORMS)),
   fadl: Schema.optionalKey(text),
   takhrij: Schema.Struct({
-    grader: Schema.Literals(['البخاري', 'مسلم', 'الألباني']),
+    grader: text,
     source: text,
     ruling,
     url: dorarUrl,
   }),
+  rulings: Schema.optionalKey(rulings),
   note: Schema.optionalKey(text),
   translation,
   tags,
@@ -100,6 +112,7 @@ export const dhikrSchema = Schema.Struct({ ...dhikrFrontmatter.fields, ...placeS
 export type Dhikr = typeof dhikrSchema.Type;
 export type Mode = Dhikr['mode'];
 export type Takhrij = Dhikr['takhrij'];
+export type Ruling = NonNullable<Dhikr['rulings']>[number];
 
 const SOURCE =
   /^https:\/\/(dorar\.net\/(hadith\/sharh|h)\/[A-Za-z0-9]+|sunnah\.com\/[a-z]+:[0-9]+[a-z]?|shamela\.ws\/book\/[0-9]+\/[0-9]+|usul\.ai\/t\/[a-z0-9-]+\/[0-9]+)$/u;

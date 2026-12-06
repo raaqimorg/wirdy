@@ -332,6 +332,46 @@ describe('the takhrij', () => {
   });
 });
 
+describe('the other rulings', () => {
+  const url = 'https://dorar.net/h/other';
+  const shown = { grader: 'النووي', source: 'الأذكار ١١٠', ruling: 'إسناده جيد', url };
+  const kept = { grader: 'النووي', book: 'الأذكار', number: '110', ruling: 'إسناده جيد', url };
+  const data: Dhikr = { ...dhikr, rulings: [shown] };
+
+  it('are each kept in the record as dorar.net shows them', () => {
+    const proof = { ...proofOf(data, BODY), rulings: [kept] };
+    expect(status(proof, data).state).toBe('proven');
+  });
+
+  it('may be a dorar.net page among the sources', () => {
+    const accepted = {
+      ...dorar,
+      url,
+      grader: 'النووي',
+      book: 'الأذكار',
+      number: '110',
+      ruling: 'إسناده جيد',
+    };
+    const proof = proofOf(data, BODY, [...SOURCES, accepted]);
+    expect(status(proof, data).problems).not.toContain(`rulings: ${url} is not in the record`);
+  });
+
+  it('are unproven when the record lacks one', () => {
+    expect(status(proofOf(data, BODY), data).problems).toContain(
+      `rulings: ${url} is not in the record`
+    );
+  });
+
+  it.each([
+    ['grader', { grader: 'ابن باز' }],
+    ['number', { number: '111' }],
+    ['ruling', { ruling: 'حسن' }],
+  ])('are unproven when the %s differs', (_, change) => {
+    const proof = { ...proofOf(data, BODY), rulings: [{ ...kept, ...change }] };
+    expect(status(proof, data).state).toBe('unproven');
+  });
+});
+
 describe('hdith.com and sunnah.com', () => {
   it('are both looked up', () => {
     expect(status(without('hdith')).problems).toEqual(['hdith is not looked up']);

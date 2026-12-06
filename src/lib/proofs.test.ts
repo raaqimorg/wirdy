@@ -2,6 +2,7 @@ import { NodeServices } from '@effect/platform-node';
 import { Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
 import { baselineProblems } from './baseline';
+import GRADERS from './graders.json';
 import { readAdhkar, readProofs } from './records';
 
 const run = <A, E>(effect: Effect.Effect<A, E, NodeServices.NodeServices>) =>
@@ -21,6 +22,42 @@ describe('the proofs of the adhkar', () => {
     const ids = (await run(readAdhkar)).map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.length).toBeGreaterThan(0);
+  });
+
+  it('let in a hadith beyond the two Sahihs and al-Albani on two explicit graders, one of them early', async () => {
+    const early = new Set(GRADERS.filter(({ died }) => died < 1301).map(({ name }) => name));
+    const adhkar = await run(readAdhkar);
+    const others = adhkar.filter(
+      ({ data }) => !['البخاري', 'مسلم', 'الألباني'].includes(data.takhrij.grader)
+    );
+    expect(others.length).toBeGreaterThan(0);
+    for (const { id, data } of others) {
+      const graders = new Set([
+        data.takhrij.grader,
+        ...(data.rulings ?? []).map(({ grader }) => grader),
+      ]);
+      expect({ id, two: graders.size >= 2 }).toEqual({ id, two: true });
+      expect({ id, early: [...graders].some((grader) => early.has(grader)) }).toEqual({
+        id,
+        early: true,
+      });
+    }
+  });
+
+  it('keep no dhikr that al-Albani grades ضعيف جدا, منكر, موضوع, or لا أصل له', async () => {
+    const proofs = await run(readProofs);
+    const severe = Object.entries(proofs).flatMap(([id, proof]) =>
+      [
+        ...proof.rulings,
+        ...proof.sources.flatMap((source) => (source.state === 'present' ? [source] : [])),
+      ]
+        .filter(
+          ({ grader, ruling }) =>
+            grader === 'الألباني' && /ضعيف جد|منكر|موضوع|لا أصل/u.test(ruling ?? '')
+        )
+        .map(({ url, ruling }) => `${id}: ${ruling ?? ''} ${url}`)
+    );
+    expect(severe).toEqual([]);
   });
 
   it('number each قرآن آية as its Tanzil source does', async () => {

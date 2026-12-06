@@ -8,6 +8,9 @@ A dhikr goes in when dorar.net, or two other sources that agree, show one of the
 
 1. It is in Sahih al-Bukhari or Sahih Muslim.
 2. al-Albani grades it صحيح or حسن.
+3. Two graders call it صحيح or حسن in their own words, and at least one of them is early: he died before the 14th century AH and is in `src/lib/graders.json`. This holds when al-Albani grades it ضعيف.
+
+Only a grader's own words on this hadith count: «صحيح», «حسن», «إسناده جيد», «ثابت», «لا بأس به», and the like. Silence does not count, nor «أخرجه في صحيحه», nor «غريب» alone, nor a ruling dorar.net infers from an author's stated method or his symbols («حسن كما قال في المقدمة», the symbols of al-Suyuti), nor a ruling on a mursal chain or on a Companion's own words, nor Ibn al-Qayyim's own judgment in زاد المعاد.
 
 A Companion's dhikr goes in only when the same hadith shows that the Prophet ﷺ heard and approved it, such as «لقد سأل الله باسمه الأعظم». The approval is in the hadith, not inferred from silence, and the hadith passes the same rule.
 
@@ -15,13 +18,16 @@ The rule covers the count, the time, and each phrase. A count, time, or phrase t
 
 ## What stays out
 
-- A dhikr that al-Albani grades ضعيف, ضعيف جدا, منكر, موضوع, or لا أصل له, even when another scholar accepts it. Examples: «رضيت بالله ربا» three times, «اللهم إني أصبحت أشهدك», «اللهم ما أصبح بي من نعمة», and «حسبي الله» seven times morning and evening.
+- A dhikr that al-Albani grades ضعيف جدا, منكر, موضوع, or لا أصل له in any of his books, whoever accepts it. Example: «حسبي الله» seven times morning and evening («منكر» and «موضوع»). A test refuses a proof that keeps such a ruling of his.
+- A dhikr that al-Albani grades ضعيف, with fewer than two explicit graders who accept it. Example: «الحمد لله الذي كساني ما أواري به عورتي», which Ibn Hajar alone calls حسن.
 - A count that no sound narration states. A stated number counts, as a command or as what the Prophet ﷺ did, such as «وإني لأستغفر الله في اليوم مائة مرة».
 - A phrase that al-Albani excludes from a ruling he otherwise accepts. Example: «يحيي ويميت» in the tahlil said 100 times a day.
 
 ## When scholars disagree
 
 When al-Albani accepts a dhikr and another major grader weakens it, or al-Albani has two rulings that disagree, the dhikr stays. `note` records the dispute and its source. The card does not show it.
+
+A dhikr in by the third rule cites an early grader in `takhrij` and the other graders who accept it in `rulings`, and the card lists each of them with its link. al-Albani's ruling against it stays in the proof, not on the card.
 
 When al-Albani changed his ruling (dorar.net shows «تراجع الشيخ»), the later ruling decides. Example: the tahlil ten times after Fajr (weakened, then accepted) is in; the ten salawat morning and evening (accepted, then weakened) is out.
 
@@ -111,10 +117,11 @@ tags: ['أذكار الصباح والمساء', 'سيد الاستغفار', '�
 - `group`: a short Arabic heading from `GROUP_SLUGS`, such as «الطعام والشراب». Adhkar in a row with one `group` show under it. Use it for one situation in an occasion, or for alternatives. A page where every dhikr has a group opens with links to its groups.
 - `form`: the number of an alternative, from 1. Adhkar of one group and one `form` are said together, and one form is enough. The page shows them in one card, under «الصيغة الأولى» and so on, with «تكفي واحدة منها». Each keeps its own file, link, and page.
 - `fadl`: the virtue in the words of the same hadith, such as «كفته من كل شيء». Give the whole virtue the hadith states, every reward in it, with no «…»: the card shows it in its own row under the text, muted, so a long one costs the reader nothing. Stop where the virtue ends, and leave out the story around it. A virtue of more than about 200 letters goes to the owner first. Leave it out when the hadith states none. It never brings in a second source.
-- `takhrij.grader`: `البخاري`, `مسلم`, or `الألباني`: the reason the dhikr is in. The schema refuses any other grader.
+- `takhrij.grader`: the reason the dhikr is in, as dorar.net names him: `البخاري`, `مسلم`, or `الألباني`, or under the third rule an early grader in `src/lib/graders.json`.
 - `takhrij.source`: the book and number as dorar.net shows them (الصفحة أو الرقم), in Arabic numerals.
 - `takhrij.ruling`: the ruling as dorar.net shows it (خلاصة حكم المحدث), with the scholar when the book is not al-Bukhari or Muslim. The schema refuses a ruling without صحيح or حسن, and one with ضعيف, موضوع, منكر, لا أصل, or شاذ.
 - `takhrij.url`: the dorar.net page of that hadith and ruling (`/hadith/sharh/<id>` or `/h/<id>`), never a search page. The page states the occasion and the time, not only the text.
+- `rulings`: under the third rule, the other graders who accept the hadith, each with `grader`, `source`, `ruling`, and `url` as in `takhrij`. The schema refuses a ruling that does not accept it, and `src/lib/proofs.test.ts` refuses fewer than two graders with `takhrij`, or none of them early. Each must match a ruling or a dorar.net page in the proof.
 - When the hadith commands a dhikr without its words, such as «ثم صلّوا عليّ» after the adhan, the takhrij is the command, and `note` names the source of the words.
 - `note`: a wording difference, a dispute, or a common weak addition. The card does not show it.
 - `translation`: the meaning of the whole body in plain English, for a reader who does not read Arabic and for the tags. It follows the text in the file, never another narration: a morning and evening dhikr gives the morning words with the evening ones in brackets («[evening: ...]»), and a قرآن file translates every آية. The same text has the same translation in every section, and a test refuses two. No dashes. The site does not show it yet.
@@ -132,7 +139,7 @@ tags: ['أذكار الصباح والمساء', 'سيد الاستغفار', '�
 1. Open the `takhrij.url` page on dorar.net.
 2. Check the text against its hadith, phrase by phrase.
 3. Check that the page states the occasion, the count, and the time.
-4. Check that the book is al-Bukhari or Muslim, or the scholar is al-Albani with صحيح or حسن. Copy the book, number, and ruling exactly.
+4. Check that the book is al-Bukhari or Muslim, or the scholar is al-Albani with صحيح or حسن, or that two graders accept it under the third rule. Copy the book, number, and ruling exactly.
 5. Search dorar.net for other rulings on the hadith. Record a dispute in `note`.
 
 ## The proof
@@ -143,7 +150,7 @@ tags: ['أذكار الصباح والمساء', 'سيد الاستغفار', '�
 - A dhikr needs dorar.net and Shamela. Look up hdith.com and sunnah.com, and where they have the book, at least one carries the text. A page not found is `absent`, with the searches tried.
 - `claims`: what the card states (`text`, `count`, `moment`, `manner`, `fadl`, `takhrij`), each with the exact words of a source. The count, moment, and fadl are in the cited dorar.net page. «كل وقت» and «جوامع الدعاء» state no moment (`TIMELESS` in `src/lib/occasions.ts`), so a dhikr there claims one only with a `when` or a `context`, and moving a dhikr between them keeps its proof.
 - `differences`: a phrase a source lacks, with the reason. `commanded`: the hadith commands it, and another source gives the words. `carried`: the hadith gives one form and says the other is the same. `narration`: editions or narrations differ. `reported`: the hadith reports he said it, and another source gives the words. A Quran text, and a `commanded` or `reported` text, needs words of its own hadith on each Shamela, hdith.com, and sunnah.com page, so a page of another hadith never passes. Every one of those pages holds words the proof cites. When two sources disagree on a ruling or a wording, ask the owner.
-- `rulings`: the other rulings on dorar.net.
+- `rulings`: the other rulings on dorar.net, kept with `bun run verification:ruling`. They hold the graders of a card's `rulings`, and al-Albani's rulings on a hadith that the third rule lets in.
 
 A proof ends when what it proves changes. A change of order, title, names, group, form, ayat, or note ends nothing. Every dhikr is proven: `src/lib/proofs.test.ts` refuses a dhikr with no proof, a dhikr that changed since its proof, and a record whose dhikr is gone. A new dhikr comes with its record in the same change.
 

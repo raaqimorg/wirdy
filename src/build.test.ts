@@ -26,6 +26,12 @@ const contentFiles = readdirSync(ADHKAR, { recursive: true, encoding: 'utf8' }).
   f.endsWith('.md')
 );
 const expected = contentFiles.length;
+const takhrijLinks = contentFiles
+  .map(
+    (f) =>
+      readFileSync(join(ADHKAR, f), 'utf8').match(/^ +url: "https:\/\/dorar\.net\//gmu)?.length ?? 0
+  )
+  .reduce((sum, count) => sum + count, 0);
 const headlines = new Set(
   contentFiles.map((f) => readFileSync(join(ADHKAR, f), 'utf8').match(/^headline: (.+)$/mu)![1])
 );
@@ -774,7 +780,7 @@ describe('built site', () => {
     const links = (all.match(/<a class="takhrij"[^>]*>[\s\S]*?<\/a>/gu) ?? []).filter(
       (link) => !link.includes('href="https://tanzil.net/"')
     );
-    expect(links.length).toBe(expected);
+    expect(links.length).toBe(takhrijLinks);
     for (const link of links) expect(link).toMatch(/^<a [^>]*><span class="takhrij__text">/u);
     expect(css).toMatch(/\.takhrij\{[^}]*min-height:var\(--size-touch\)/u);
     expect(css).toMatch(/\.takhrij\{[^}]*overflow-wrap:anywhere/u);
@@ -784,7 +790,7 @@ describe('built site', () => {
     const values = (
       all.match(/<a class="takhrij"[^>]*><span class="takhrij__text">[^<]*<\/span>/gu) ?? []
     ).filter((value) => !value.includes('href="https://tanzil.net/"'));
-    expect(values.length).toBe(expected);
+    expect(values.length).toBe(takhrijLinks);
     for (const value of values) expect(value).not.toContain('·');
   });
 
@@ -821,7 +827,7 @@ describe('built site', () => {
       Object.values(pages)
         .join('')
         .match(/href="https:\/\/dorar\.net\/(hadith\/sharh|h)\/[A-Za-z0-9]+"/gu) ?? [];
-    expect(links.length).toBe(expected);
+    expect(links.length).toBe(takhrijLinks);
   });
 
   it('declares one canonical URL per page, matching og:url', () => {

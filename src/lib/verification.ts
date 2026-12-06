@@ -266,6 +266,39 @@ function takhrijProblems({ takhrij }: Dhikr, found: Option.Option<Present>): Rea
   return problems;
 }
 
+type Graded = {
+  grader?: string | undefined;
+  book: string;
+  number: string;
+  ruling?: string | undefined;
+  url: string;
+};
+
+function rulingsProblems({ rulings = [] }: Dhikr, proof: Proof): ReadonlyArray<string> {
+  const kept: ReadonlyArray<Graded> = [
+    ...proof.rulings,
+    ...proof.sources.filter(
+      (source): source is Present => source.state === 'present' && source.site === 'dorar'
+    ),
+  ];
+  return rulings.flatMap(({ grader, source, ruling, url }) =>
+    Option.match(
+      Array.findFirst(kept, (other) => other.url === url),
+      {
+        onNone: () => [`rulings: ${url} is not in the record`],
+        onSome: (other) =>
+          other.grader === grader &&
+          latinDigits(`${other.book} ${other.number}`) === latinDigits(source) &&
+          normalize(other.ruling ?? '') === normalize(ruling)
+            ? []
+            : [
+                `rulings: ${url} is «${other.grader ?? ''}, ${other.book} ${other.number}: ${other.ruling ?? ''}» in the record`,
+              ],
+      }
+    )
+  );
+}
+
 const UNRECORDED: Status = { state: 'unproven', problems: ['has no record'] };
 
 function statusOfProof(data: Dhikr, body: string, forms: Forms, proof: Proof): Status {
@@ -288,6 +321,7 @@ function statusOfProof(data: Dhikr, body: string, forms: Forms, proof: Proof): S
     ...claimProblems(data, proof, cited),
     ...differenceProblems(forms, proof),
     ...takhrijProblems(data, cited),
+    ...rulingsProblems(data, proof),
   ];
 
   if (broken.length > 0) return { state: 'unproven', problems: [...changed, ...broken] };

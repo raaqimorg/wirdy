@@ -15,11 +15,11 @@
   <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-blue.svg"></a>
 </p>
 
-Wirdy is an open-source site of the adhkar of the day and the night: the morning and the evening, sleep, prayer, food, travel, worry, and illness. Every dhikr is in Sahih al-Bukhari or Sahih Muslim, or al-Albani grades it صحيح or حسن. Every dhikr carries its takhrij, linked to its page on [dorar.net](https://dorar.net/hadith), and a proof in this repo of the pages that show it. Read it at [wirdy.site](https://wirdy.site). It has no ads, no accounts, and no tracking.
+Wirdy is an open-source site of the adhkar of the day and the night: the morning and the evening, sleep, prayer, food, travel, worry, and illness. Every dhikr is in Sahih al-Bukhari or Sahih Muslim, or graded صحيح or حسن by al-Albani or by two other scholars. Every dhikr carries its takhrij, linked to its page on [dorar.net](https://dorar.net/hadith), and a proof in this repo of the pages that show it. Read it at [wirdy.site](https://wirdy.site). It has no ads, no accounts, and no tracking.
 
 | Sections | Adhkar | Proofs | Source pages read | Guides | Hadiths |
 | -------: | -----: | -----: | ----------------: | -----: | ------: |
-|       17 |    289 |    289 |             1,184 |      2 |      82 |
+|       17 |    290 |    290 |             1,189 |      2 |      82 |
 
 <sub>Counted from <code>content/</code> and <code>verification/</code>. A test keeps this table equal to them.</sub>
 
@@ -53,7 +53,7 @@ Wirdy is an open-source site of the adhkar of the day and the night: the morning
 
 [`docs/content.md`](docs/content.md) is the full standard. In short:
 
-1. A dhikr is in Sahih al-Bukhari or Sahih Muslim, or al-Albani grades it صحيح or حسن. A dhikr that al-Albani grades ضعيف or worse never goes in.
+1. A dhikr is in Sahih al-Bukhari or Sahih Muslim, or al-Albani grades it صحيح or حسن, or two scholars call it صحيح or حسن in their own words, one of them early. A dhikr that al-Albani grades ضعيف جدا, منكر, or موضوع never goes in.
 2. Its text, count, time, and virtue match the hadith, phrase by phrase.
 3. Its proof, `verification/<section>/<slug>.json`, holds the words of each claim, cut from the pages that show it: dorar.net for the ruling, Shamela for the wording in the books, hdith.com and sunnah.com for the primary collections, and Tanzil for the Quran.
 4. `bun run test` refuses a dhikr with no proof, and a dhikr that changed after its proof.

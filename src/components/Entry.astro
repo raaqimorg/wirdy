@@ -17,6 +17,7 @@ type Where =
 
 type Props = Where & {
   takhrij: Dhikr['takhrij'];
+  rulings?: Dhikr['rulings'];
   id: string;
   title: string;
   count?: string | undefined;
@@ -29,7 +30,7 @@ type Props = Where & {
 };
 
 const props = Astro.props;
-const { takhrij, id, title, count, moment, how, rawi, fadl, text, time } = props;
+const { takhrij, rulings = [], id, title, count, moment, how, rawi, fadl, text, time } = props;
 const single = props.where === 'page';
 const Heading = props.where === 'page' ? undefined : props.heading;
 const name = props.where === 'page' ? undefined : props.name;
@@ -113,6 +114,11 @@ const fold = single ? {} : { class: css.entry__more };
           <dd class:list={value}>
             <Takhrij href={takhrij.url} text={takhrijLine(takhrij)} />
           </dd>
+          {rulings.map((other) => (
+            <dd class:list={value}>
+              <Takhrij href={other.url} text={takhrijLine(other)} />
+            </dd>
+          ))}
         </div>
         {text === 'quran' && (
           <div class={css.entry__row}>
