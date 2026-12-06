@@ -8,7 +8,7 @@ group: "العلم والعمل"
 takhrij:
   grader: "الألباني"
   source: "صحيح الترمذي ٣٥٩٩"
-  ruling: "صحيح دون قوله: \"والحمد لله\""
+  ruling: "صحيح دون قوله: والحمد لله"
   url: "https://dorar.net/h/QBb2XxgZ"
 note: "صحّحه الألباني دون ما بعده في رواية الترمذي: «الحمد لله على كل حال، وأعوذ بالله من حال أهل النار»، وضعّف الحديث بزيادة الحمد (ضعيف الجامع ١١٨٣)."
 translation: "O Allah, benefit me by what You have taught me, teach me what will benefit me, and increase me in knowledge."

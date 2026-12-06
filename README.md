@@ -19,7 +19,7 @@ Wirdy is an open-source site of the adhkar of the day and the night: the morning
 
 | Sections | Adhkar | Proofs | Source pages read | Guides | Hadiths |
 | -------: | -----: | -----: | ----------------: | -----: | ------: |
-|       17 |    275 |    275 |             1,125 |      2 |      82 |
+|       17 |    289 |    289 |             1,184 |      2 |      82 |
 
 <sub>Counted from <code>content/</code> and <code>verification/</code>. A test keeps this table equal to them.</sub>
 

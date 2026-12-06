@@ -11,6 +11,7 @@ takhrij:
   source: "صحيح البخاري ٥٤٥٨"
   ruling: "صحيح"
   url: "https://dorar.net/h/QjqvZtvI"
+note: "وفي رواية للبخاري (٥٤٥٩): «الحمد لله الذي كفانا وأروانا، غير مكفي ولا مكفور»."
 translation: "Praise be to Allah, abundant, good, and blessed praise; praise that is never enough, never to be abandoned, and never dispensed with, our Lord."
 tags: ["بعد الطعام", "رفع المائدة", "التحميد", "الحمد الكثير", "البركة", "الثناء على الله", "دوام الحمد", "الافتقار إلى الله", "شكر النعمة", "الطعام", "آداب الطعام"]
 ---

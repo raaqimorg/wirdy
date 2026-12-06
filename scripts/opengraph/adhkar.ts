@@ -74,6 +74,7 @@ body{--tone:${card.color};--tone-text:color-mix(in oklab,var(--tone),${PALETTE.i
 .text i.end{font-family:"Hafs";margin-inline-start:.15em}
 .phrase{display:flex;align-items:center;justify-content:space-between;gap:28px}
 .phrase b{flex:none;min-width:max(84px,1.4em);padding:.1em .4em .22em;font:700 max(28px,.5em)/1.35 "Plex";text-align:center;color:${PALETTE.eggshell};background:var(--tone);border-radius:99px}
+.dense .phrase b{min-width:64px;font-size:24px;line-height:1.25}
 .evening{font-size:max(32px,min(.6em,44px));line-height:1.7;color:${PALETTE.inkMuted}}
 .evening b{font:700 26px/1 "Plex";color:var(--tone-text)}
 .foot{flex:none;display:flex;align-items:center;gap:14px;height:78px;margin:0 56px;padding-bottom:4px;font-size:23px;color:${PALETTE.inkMuted};border-top:2px solid color-mix(in oklab,${PALETTE.inkMuted},transparent 80%)}
@@ -89,6 +90,7 @@ body{--tone:${card.color};--tone-text:color-mix(in oklab,var(--tone),${PALETTE.i
 <script>
 const [band,names,title,box,text,foot]=['.top','.names','.title','.box','.text','.foot'].map((name)=>document.querySelector(name));
 const titleFits=()=>title.scrollWidth<=title.clientWidth&&names.offsetHeight<=band.clientHeight;
+const textFits=()=>text.scrollHeight<=box.clientHeight-14&&text.scrollWidth<=box.clientWidth;
 const fit=(element,largest,smallest,fits)=>{
   for(let size=largest;size>=smallest;size--){element.style.fontSize=size+'px';if(fits())return true}
   return false;
@@ -97,7 +99,7 @@ document.fonts.ready.then(()=>{
   if(title.querySelector('.context')&&!fit(title,48,48,titleFits))title.classList.add('stacked');
   const fits=[
     fit(title,48,36,titleFits),
-    fit(text,92,31,()=>text.scrollHeight<=box.clientHeight-14&&text.scrollWidth<=box.clientWidth),
+    fit(text,92,31,textFits)||(document.body.classList.add('dense'),fit(text,30,24,textFits)),
     foot.scrollWidth<=foot.clientWidth,
   ];
   if(fits.every(Boolean))document.body.classList.remove('unfit');

@@ -161,7 +161,7 @@ A colored banner has round bottom corners, and the sticky bar above it is square
 
 - A changed card gets a new name, so an app with the old image cached fetches the new one, and a test fails when a card was not redrawn. Run `bun run opengraph:adhkar`. It draws only changed cards.
 - Raise `TEMPLATE` in `src/lib/card.ts` when only the drawing changes.
-- The card mirrors the page: a band in the occasion's color with the name, its context (lighter, on the name's line when it fits, under it otherwise), and the count; the words in ink on the panel; a muted foot. The words take the largest size that fits. A text that does not fit gets a red outline, and a build test refuses it.
+- The card mirrors the page: a band in the occasion's color with the name, its context (lighter, on the name's line when it fits, under it otherwise), and the count; the words in ink on the panel; a muted foot. The words take the largest size that fits. A list too long for the smallest size, such as the seven phrases of «عشرًا عشرًا», takes a smaller count pill and goes smaller still (`dense`), so a card that already fits never changes. A text that does not fit gets a red outline, and a build test refuses it.
 - A long text stops at a clause end, and قرآن at an آية end (`src/lib/excerpt.ts`). CSS line clamping cut the Quran marks and could end a card on «لا إله».
 - The card carries the moment, count, and takhrij, because an image travels without its page. A قرآن card says «النص: tanzil.net» in its foot.
 
