@@ -32,7 +32,7 @@ bun run verification # the proven adhkar, and what the others lack (add an id fo
 
 - Never add a dhikr, or change its text, count, or ruling, from memory. Cite a dorar.net page you opened in this session, or two agreeing pages on two other sites you opened in this session ([`docs/content.md`](docs/content.md#what-goes-in)). Use the `verifying-a-dhikr` skill.
 - Never add a dhikr without its proof: `bun run test` refuses a dhikr with no record. Never write a source text in a record by hand: capture it from its page.
-- Never add a dhikr that al-Albani grades ضعيف جدا, منكر, موضوع, or لا أصل له. One he grades ضعيف goes in only when two graders call it صحيح or حسن in their own words, one of them early ([`docs/content.md`](docs/content.md#what-goes-in)).
+- Never add a dhikr that al-Albani grades ضعيف جدا, منكر, موضوع, or لا أصل له. One he grades ضعيف goes in only when two graders call it صحيح or حسن in their own words, one of them early, and never al-Hakim, صدر الدين المناوي, or شعيب الأرناؤوط ([`docs/content.md`](docs/content.md#what-goes-in)).
 - Never deploy unless the user asks for that deploy: `bun run deploy`, `bun run visits:deploy`, or any `wrangler` command that changes the live site or the Worker. One approval covers one deploy.
 - Never start subagents, workflows, or other multi-agent tooling unless the user asks in that request.
 - Code has no comments ([`docs/code-conventions.md`](docs/code-conventions.md#comments)).

@@ -13,10 +13,6 @@ takhrij:
   ruling: "حسن"
   url: "https://dorar.net/h/fAtE1q9I"
 rulings:
-  - grader: "شعيب الأرناؤوط"
-    source: "تخريج زاد المعاد ٢/٣٤٨"
-    ruling: "إسناده صحيح"
-    url: "https://dorar.net/h/He9RohAO"
   - grader: "ابن باز"
     source: "مجموع فتاوى ابن باز ٢٦/٣٥"
     ruling: "إسناده حسن"

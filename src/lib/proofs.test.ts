@@ -24,8 +24,25 @@ describe('the proofs of the adhkar', () => {
     expect(ids.length).toBeGreaterThan(0);
   });
 
+  it('cite no grader whose ruling does not count', async () => {
+    const uncounted = new Set(
+      GRADERS.filter((grader) => 'counted' in grader && !grader.counted).map(({ name }) => name)
+    );
+    expect(uncounted.size).toBeGreaterThan(0);
+    const cited = (await run(readAdhkar)).flatMap(({ id, data }) =>
+      [data.takhrij.grader, ...(data.rulings ?? []).map(({ grader }) => grader)]
+        .filter((grader) => uncounted.has(grader))
+        .map((grader) => `${id}: ${grader}`)
+    );
+    expect(cited).toEqual([]);
+  });
+
   it('let in a hadith beyond the two Sahihs and al-Albani on two explicit graders, one of them early', async () => {
-    const early = new Set(GRADERS.filter(({ died }) => died < 1301).map(({ name }) => name));
+    const early = new Set(
+      GRADERS.filter((grader) => grader.died < 1301 && !('counted' in grader)).map(
+        ({ name }) => name
+      )
+    );
     const adhkar = await run(readAdhkar);
     const others = adhkar.filter(
       ({ data }) => !['البخاري', 'مسلم', 'الألباني'].includes(data.takhrij.grader)

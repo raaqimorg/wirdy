@@ -16,10 +16,6 @@ rulings:
     source: "العقيدة والآداب الإسلامية ٨١"
     ruling: "إسناده صحيح"
     url: "https://dorar.net/h/crh9vsO1"
-  - grader: "شعيب الأرناؤوط"
-    source: "تخريج سنن أبي داود ٣٩١٩"
-    ruling: "حسن لغيره"
-    url: "https://dorar.net/h/hUqYXMoU"
 note: "أوله: «أحسنها الفأل، ولا تردّ مسلمًا». أبو داود (٣٩١٩)."
 translation: "O Allah, none brings good things but You, none averts evil things but You, and there is no might nor power except through You."
 tags: ["الطيرة", "التشاؤم", "الحسنات", "الخير بيد الله", "لا حول ولا قوة إلا بالله", "التوكل", "التوحيد", "السلامة من البلاء"]

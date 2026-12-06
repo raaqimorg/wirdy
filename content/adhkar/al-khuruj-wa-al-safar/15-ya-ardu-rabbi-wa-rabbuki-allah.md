@@ -12,10 +12,6 @@ takhrij:
   ruling: "حسن"
   url: "https://dorar.net/h/iY8rKBJq"
 rulings:
-  - grader: "الحاكم"
-    source: "المستدرك على الصحيحين ١٦٥٧"
-    ruling: "صحيح الإسناد"
-    url: "https://dorar.net/h/bnb67n4g"
   - grader: "السخاوي"
     source: "الابتهاج ٤٥"
     ruling: "حسن."

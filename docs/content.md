@@ -8,7 +8,7 @@ A dhikr goes in when dorar.net, or two other sources that agree, show one of the
 
 1. It is in Sahih al-Bukhari or Sahih Muslim.
 2. al-Albani grades it صحيح or حسن.
-3. Two graders call it صحيح or حسن in their own words, and at least one of them is early: he died before the 14th century AH and is in `src/lib/graders.json`. This holds when al-Albani grades it ضعيف.
+3. Two graders call it صحيح or حسن in their own words, and at least one of them is early: he died before the 14th century AH and is in `src/lib/graders.json`. This holds when al-Albani grades it ضعيف. The rulings of al-Hakim, صدر الدين المناوي, and شعيب الأرناؤوط do not count, and no card cites them (`counted: false` in `src/lib/graders.json`).
 
 Only a grader's own words on this hadith count: «صحيح», «حسن», «إسناده جيد», «ثابت», «لا بأس به», and the like. Silence does not count, nor «أخرجه في صحيحه», nor «غريب» alone, nor a ruling dorar.net infers from an author's stated method or his symbols («حسن كما قال في المقدمة», the symbols of al-Suyuti), nor a ruling on a mursal chain or on a Companion's own words, nor Ibn al-Qayyim's own judgment in زاد المعاد.
 
@@ -121,7 +121,7 @@ tags: ['أذكار الصباح والمساء', 'سيد الاستغفار', '�
 - `takhrij.source`: the book and number as dorar.net shows them (الصفحة أو الرقم), in Arabic numerals.
 - `takhrij.ruling`: the ruling as dorar.net shows it (خلاصة حكم المحدث), with the scholar when the book is not al-Bukhari or Muslim. The schema refuses a ruling that does not accept it (صحيح, حسن, جيد, ثابت, قوي, or لا بأس), and one with ضعيف, موضوع, منكر, لا أصل, or شاذ.
 - `takhrij.url`: the dorar.net page of that hadith and ruling (`/hadith/sharh/<id>` or `/h/<id>`), never a search page. The page states the occasion and the time, not only the text.
-- `rulings`: under the third rule, the other graders who accept the hadith, each with `grader`, `source`, `ruling`, and `url` as in `takhrij`. The schema refuses a ruling that does not accept it, and `src/lib/proofs.test.ts` refuses fewer than two graders with `takhrij`, or none of them early. Each must match a ruling or a dorar.net page in the proof.
+- `rulings`: under the third rule, the other graders who accept the hadith, each with `grader`, `source`, `ruling`, and `url` as in `takhrij`. The schema refuses a ruling that does not accept it, and `src/lib/proofs.test.ts` refuses fewer than two graders with `takhrij`, none of them early, or a grader marked `counted: false`. Each must match a ruling or a dorar.net page in the proof.
 - When the hadith commands a dhikr without its words, such as «ثم صلّوا عليّ» after the adhan, the takhrij is the command, and `note` names the source of the words.
 - `note`: a wording difference, a dispute, or a common weak addition. The card does not show it.
 - `translation`: the meaning of the whole body in plain English, for a reader who does not read Arabic and for the tags. It follows the text in the file, never another narration: a morning and evening dhikr gives the morning words with the evening ones in brackets («[evening: ...]»), and a قرآن file translates every آية. The same text has the same translation in every section, and a test refuses two. No dashes. The site does not show it yet.
