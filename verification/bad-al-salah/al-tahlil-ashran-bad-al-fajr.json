@@ -106,5 +106,20 @@
     }
   },
   "differences": [],
-  "rulings": []
+  "rulings": [
+    {
+      "grader": "الألباني",
+      "book": "ضعيف الجامع",
+      "number": "5738",
+      "ruling": "ضعيف",
+      "url": "https://dorar.net/h/uBogElOK"
+    },
+    {
+      "grader": "الألباني",
+      "book": "ضعيف الترمذي",
+      "number": "3474",
+      "ruling": "ضعيف [وتراجع الشيخ عن تضعيفه، انظر : \" صحيح الترغيب \" رقم : 474 و \" السلسلة الصحيحة \" رقم : 114 ]",
+      "url": "https://dorar.net/h/rWHLJu6s"
+    }
+  ]
 }
