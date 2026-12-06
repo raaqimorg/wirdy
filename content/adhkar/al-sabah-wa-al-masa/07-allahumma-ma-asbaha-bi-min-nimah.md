@@ -24,7 +24,7 @@ rulings:
     source: "مجموع فتاوى ابن باز ٢٦/٣٠"
     ruling: "إسناده حسن"
     url: "https://dorar.net/h/l6vOujM8"
-note: "«أو بأحد من خلقك» ليست في لفظ أبي داود (٥٠٧٣)، وهي في لفظ النسائي في الكبرى (٩٨٣٥) الذي حسّنه ابن حجر."
+note: "«أو بأحد من خلقك» ليست في لفظ أبي داود (٥٠٧٣)، وهي في لفظ صدر الدين المناوي في كشف المناهج والتناقيح، وابن حجر في نتائج الأفكار."
 translation: "O Allah, whatever blessing has come to me this morning [evening: this evening], or to any of Your creation, is from You alone, You have no partner. To You belongs the praise and to You belongs the thanks."
 tags: ["الصباح", "المساء", "النعمة", "نسبة النعمة إلى الله", "الاعتراف بالنعمة", "التوحيد", "نفي الشريك", "التحميد", "شكر النعمة"]
 ---
