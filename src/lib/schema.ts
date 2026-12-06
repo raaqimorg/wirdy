@@ -96,7 +96,7 @@ export const dhikrFrontmatter = Schema.Struct({
   takhrij: Schema.Struct({
     grader: text,
     source: text,
-    ruling,
+    ruling: accepting,
     url: dorarUrl,
   }),
   rulings: Schema.optionalKey(rulings),

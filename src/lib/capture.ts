@@ -76,7 +76,11 @@ const fromDorar = (capture: Capture): Effect.Effect<Present, CaptureError> =>
     return {
       ...base(capture),
       book: yield* find(capture.text, /المصدر\s*:\s*([\s\S]*?)\s*الصفحة أو الرقم/u, 'المصدر'),
-      number: yield* find(capture.text, /الصفحة أو الرقم\s*:\s*(\S+)/u, 'الصفحة أو الرقم'),
+      number: yield* find(
+        capture.text,
+        /الصفحة أو الرقم\s*:\s*(\d+\/ \d+|\S+)/u,
+        'الصفحة أو الرقم'
+      ),
       grader: yield* find(capture.text, /\|\s*المحدث\s*:\s*([\s\S]*?)\s*\|/u, 'المحدث'),
       ruling: ruling.replace(/^\[([\s\S]*)\]$/u, '$1').trim(),
       text: capture.text.slice(0, capture.text.indexOf(RULING_LABEL)),

@@ -521,11 +521,23 @@ describe('the frontmatter', () => {
     expect(issuesOf(decodeDhikr(path, { ...raw, group: 'بقية الأقسام' }))).toContain('group');
   });
 
-  it.each(['ضعيف', 'حسن لغيره، وفيه منكر', 'لا بأس به'])('refuses the ruling «%s»', (ruling) => {
-    expect(issuesOf(decodeDhikr(path, { ...raw, takhrij: { ...takhrij, ruling } }))).toContain(
-      'ruling'
-    );
-  });
+  it.each(['ضعيف', 'حسن لغيره، وفيه منكر', 'إسناده ضعيف', 'غريب'])(
+    'refuses the ruling «%s»',
+    (ruling) => {
+      expect(issuesOf(decodeDhikr(path, { ...raw, takhrij: { ...takhrij, ruling } }))).toContain(
+        'ruling'
+      );
+    }
+  );
+
+  it.each(['إسناده جيد', 'لا بأس به مرفوعا', 'ثابت'])(
+    'takes the ruling «%s», which accepts it',
+    (ruling) => {
+      expect(
+        issuesOf(decodeDhikr(path, { ...raw, takhrij: { ...takhrij, ruling } }))
+      ).toBeUndefined();
+    }
+  );
 
   it.each(['translation', 'tags'])('refuses a dhikr without its %s', (key) => {
     const { [key]: _, ...rest } = raw;

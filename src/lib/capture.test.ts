@@ -50,6 +50,11 @@ describe('a dorar.net page', () => {
     expect(source.text).not.toContain('خلاصة حكم المحدث');
   });
 
+  it('keeps a volume and page written with a space after the slash', () => {
+    const text = dorar.text.replace(/(الصفحة أو الرقم\s*:\s*)\S+/u, '$114/ 224');
+    expect(sourceOf({ ...dorar, text }).number).toBe('14/ 224');
+  });
+
   it('is refused when a label is missing', () => {
     const text = dorar.text.replace('خلاصة حكم المحدث', '');
     expect(() => sourceOf({ ...dorar, text })).toThrow('خلاصة حكم المحدث');
