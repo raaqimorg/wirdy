@@ -165,7 +165,7 @@ A guide holds sound hadiths to read, not adhkar to say: no count, moment, or car
 
 A guide shows on one page, under a heading for each `group`. Each hadith also has a page of its own, `<page><slug>/`, with its place on the list (`<page>#<slug>`), and the previous and next hadith. Its link is permanent like a dhikr's, and is in `src/lib/permalinks.json`.
 
-- The same rule lets a hadith in. The schema refuses a ruling of weakness, as for a dhikr.
+- The same rule lets a hadith in. The schema refuses a ruling of weakness, as for a dhikr. A hadith in by the third rule cites the other graders who accept it in `rulings`, as a dhikr does, and `src/lib/content.test.ts` refuses fewer than two graders, none of them early, or a grader whose ruling does not count. A guide hadith has no proof, so al-Albani's ruling against it goes in `note`.
 - `title`: a short name of its topic, such as «الحبة السوداء», never words cut from the middle of a sentence («فكأنما قرب بدنة») unless the hadith opens with them. `rawi`: the narrating Companion, in the genitive, since the card reads «عن أبي هريرة». `group`: its heading, with a slug in `GROUP_SLUGS`.
 - `headline`: the name of its page on its own, as for a dhikr: the words of the hadith, cut to the sentence a reader searches for, such as «إذا صلى أحدكم الجمعة فليصل بعدها أربعًا». A narration takes the words around his ﷺ saying when the saying alone means nothing. Unique.
 - The body is the matn as the book gives it, cut from the page by script, from where the Companion's words start. Never shorten or join it by hand.

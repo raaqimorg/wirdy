@@ -4,6 +4,7 @@ import { Effect, Exit } from 'effect';
 import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
 import { cardFile, cardOf as cardEffect, hadithCardOf } from './card';
+import GRADERS from './graders.json';
 import { GROUP_SLUGS, GROUPS } from './groups';
 import { OCCASION_IDS, OCCASIONS } from './occasions';
 import { dhikrPath, hadithPath, slugOf } from './permalink';
@@ -265,6 +266,13 @@ describe.each(GUIDE_IDS)('the hadiths of %s', (guide) => {
 });
 
 const siteOf = (link: string) => new URL(link).hostname;
+const SAHIHAYN_AND_ALBANI: ReadonlySet<string> = new Set(['البخاري', 'مسلم', 'الألباني']);
+const EARLY: ReadonlySet<string> = new Set(
+  GRADERS.filter((grader) => grader.died < 1301 && !('counted' in grader)).map(({ name }) => name)
+);
+const UNCOUNTED: ReadonlySet<string> = new Set(
+  GRADERS.filter((grader) => 'counted' in grader && !grader.counted).map(({ name }) => name)
+);
 
 describe.each(hadiths)('$guide/$path', ({ path, raw, body, data }) => {
   it('has valid frontmatter', () => {
@@ -285,6 +293,14 @@ describe.each(hadiths)('$guide/$path', ({ path, raw, body, data }) => {
   it('has a text on one line', () => {
     expect(body.trim().length).toBeGreaterThan(0);
     expect(body.trim()).not.toContain('\n');
+  });
+
+  it('rests beyond the two Sahihs and al-Albani on two explicit graders, one of them early, all counted', () => {
+    const graders = [data.takhrij.grader, ...(data.rulings ?? []).map(({ grader }) => grader)];
+    expect(graders.filter((grader) => UNCOUNTED.has(grader))).toEqual([]);
+    if (SAHIHAYN_AND_ALBANI.has(data.takhrij.grader)) return;
+    expect(new Set(graders).size).toBeGreaterThanOrEqual(2);
+    expect(graders.some((grader) => EARLY.has(grader))).toBe(true);
   });
 });
 

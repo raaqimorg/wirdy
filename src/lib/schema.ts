@@ -17,13 +17,6 @@ const dorarUrl = Schema.String.check(
 
 const WEAK = /ضعيف|موضوع|منكر|لا أصل|شاذ/u;
 
-const ruling = text.check(
-  Schema.isPattern(/صحيح|حسن/u, { message: 'must be صحيح or حسن' }),
-  Schema.makeFilter((value: string) => !WEAK.test(value), {
-    message: 'must carry no ruling of weakness',
-  })
-);
-
 const accepting = text.check(
   Schema.isPattern(/صحيح|حسن|جيد|ثابت|قوي|لا بأس/u, { message: 'must accept the hadith' }),
   Schema.makeFilter((value: string) => !WEAK.test(value), {
@@ -129,12 +122,13 @@ export const hadithFrontmatter = Schema.Struct({
   group,
   rawi: text,
   takhrij: Schema.Struct({
-    grader: Schema.Literals(['البخاري', 'مسلم', 'الألباني']),
+    grader: text,
     source: text,
-    ruling,
+    ruling: accepting,
     url: sourceUrl,
     also: Schema.optionalKey(sourceUrl),
   }),
+  rulings: Schema.optionalKey(rulings),
   note: Schema.optionalKey(text),
   translation,
   tags,
