@@ -45,9 +45,12 @@ export const readRevisions: Effect.Effect<
       'content',
     ])
   );
+  const staged = yield* spawner.lines(
+    ChildProcess.make('git', ['diff', '--name-only', '--cached', '--', 'content'])
+  );
   const today = new Date(yield* Clock.currentTimeMillis).toISOString().slice(0, 10);
   return new Map([
     ...parseRevisions(log),
-    ...pending.filter((file) => file !== '').map((file) => [file, today] as const),
+    ...[...pending, ...staged].filter((file) => file !== '').map((file) => [file, today] as const),
   ]);
 }).pipe(Effect.orElseSucceed((): Revisions => new Map()));
