@@ -1,60 +1,78 @@
 import { describe, expect, it } from 'vitest';
-import { widthsOf } from './grid';
+import { shapesOf, type Screen, type Shape } from './grid';
 import { OCCASION_IDS } from './occasions';
 import { GUIDE_IDS } from './site';
 
-const COUNTS = Array.from({ length: 19 }, (_, index) => index + 2);
-const unitsOf = (count: number) => widthsOf(count).map((width) => (width === 'wide' ? 2 : 1));
-const sum = (units: ReadonlyArray<number>) => units.reduce((total, unit) => total + unit, 0);
-const widesStartingMidRow = (count: number) => {
-  const units = unitsOf(count);
-  return units.filter((unit, index) => unit === 2 && sum(units.slice(0, index)) % 2 === 1);
-};
+const COUNTS = Array.from({ length: 39 }, (_, index) => index + 2);
+const SCREENS: ReadonlyArray<Screen> = ['tablet', 'wide'];
+const COLUMNS: Record<Screen, number> = { tablet: 2, wide: 4 };
 const SECTIONS = OCCASION_IDS.length + GUIDE_IDS.length;
-const rowsOfFour = (count: number) => {
-  const rows: string[] = [];
-  const row: number[] = [];
-  for (const unit of unitsOf(count)) {
-    row.push(unit);
-    if (sum(row) === 4) rows.push(row.splice(0).join(''));
+
+const spanOf = (shape: Shape, columns: number): readonly [number, number] =>
+  ({
+    one: [1, 1] as const,
+    across: [2, 1] as const,
+    down: [1, 2] as const,
+    large: [2, 2] as const,
+    row: [columns, 1] as const,
+  })[shape];
+
+const placed = (count: number, screen: Screen) => {
+  const columns = COLUMNS[screen];
+  const cells: number[][] = [];
+  const taken = (row: number, column: number) => (cells[row]?.[column] ?? -1) !== -1;
+  let row = 0;
+  let column = 0;
+  for (const [card, shape] of shapesOf(count, screen).entries()) {
+    const [width, height] = spanOf(shape, columns);
+    const fits = (top: number, start: number) =>
+      start + width <= columns &&
+      Array.from({ length: height }).every((_, down) =>
+        Array.from({ length: width }).every((__, across) => !taken(top + down, start + across))
+      );
+    while (!fits(row, column)) {
+      column += 1;
+      if (column + width > columns) {
+        row += 1;
+        column = 0;
+      }
+    }
+    for (let down = 0; down < height; down += 1) {
+      cells[row + down] ??= Array.from({ length: columns }, () => -1);
+      for (let across = 0; across < width; across += 1) cells[row + down]![column + across] = card;
+    }
   }
-  return rows;
+  return cells;
 };
-const narrowRuns = (count: number) =>
-  widthsOf(count)
-    .join(' ')
-    .split('wide')
-    .map((run) => run.trim().split(' ').filter(Boolean).length);
 
-describe('the widths of a card grid', () => {
-  it.each(COUNTS)('gives each of %i cards a width', (count) => {
-    expect(widthsOf(count)).toHaveLength(count);
+describe('the shapes of a card grid', () => {
+  it.each(SCREENS.flatMap((screen) => COUNTS.map((count) => [screen, count] as const)))(
+    'gives each card a shape and leaves no hole, on a %s screen with %i cards',
+    (screen, count) => {
+      expect(shapesOf(count, screen)).toHaveLength(count);
+      expect(placed(count, screen).flat()).not.toContain(-1);
+    }
+  );
+
+  it.each(SCREENS.flatMap((screen) => COUNTS.map((count) => [screen, count] as const)))(
+    'keeps the order of the cards, on a %s screen with %i cards',
+    (screen, count) => {
+      const firsts = [...new Set(placed(count, screen).flat())];
+      expect(firsts).toEqual(firsts.toSorted((a, b) => a - b));
+    }
+  );
+
+  it('opens with its largest card', () => {
+    expect(shapesOf(SECTIONS, 'tablet')[0]).toBe('row');
+    expect(shapesOf(SECTIONS, 'wide')[0]).toBe('large');
   });
 
-  it.each(COUNTS)('fills every row of two and of four with %i cards', (count) => {
-    expect(sum(unitsOf(count)) % 4).toBe(0);
+  it('lets a card span two rows and two columns on a wide screen, on the home page', () => {
+    const shapes = new Set(shapesOf(SECTIONS, 'wide'));
+    expect([...shapes].toSorted()).toEqual(['across', 'down', 'large', 'one']);
   });
 
-  it.each(COUNTS)('starts no wide card in the middle of a row, with %i cards', (count) => {
-    expect(widesStartingMidRow(count)).toEqual([]);
-  });
-
-  it.each(COUNTS)('keeps narrow cards in pairs, with %i cards', (count) => {
-    expect(narrowRuns(count).filter((run) => run % 2 === 1)).toEqual([]);
-  });
-
-  it('never gives two rows of four the same shape one after the other, on the home page', () => {
-    const rows = rowsOfFour(SECTIONS);
-    expect(rows.filter((row, index) => row === rows[index - 1])).toEqual([]);
-  });
-
-  it('never stacks three wide cards in the grid of two, on the home page', () => {
-    expect(widthsOf(SECTIONS).join(' ').replaceAll('narrow narrow', '|')).not.toContain(
-      'wide wide wide'
-    );
-  });
-
-  it('starts with a wide card', () => {
-    expect(widthsOf(8)[0]).toBe('wide');
+  it('lets a card span two rows on a tablet, on the home page', () => {
+    expect(shapesOf(SECTIONS, 'tablet')).toContain('down');
   });
 });

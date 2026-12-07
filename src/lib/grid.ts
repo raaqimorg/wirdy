@@ -1,39 +1,46 @@
-import { Array } from 'effect';
+export type Shape = 'one' | 'across' | 'down' | 'large' | 'row';
 
-export type Width = 'wide' | 'narrow';
+export type Screen = 'tablet' | 'wide';
 
-type Block = 'wide' | 'pair';
+type Band = ReadonlyArray<Shape>;
 
-const ROWS: ReadonlyArray<Block> = [
-  'wide',
-  'pair',
-  'wide',
-  'wide',
-  'pair',
-  'wide',
-  'pair',
-  'pair',
-  'wide',
-  'pair',
-  'pair',
-  'pair',
-];
+const BANDS: Record<Screen, ReadonlyArray<Band>> = {
+  tablet: [['row'], ['down', 'one', 'one'], ['one', 'one'], ['one', 'down', 'one']],
+  wide: [
+    ['large', 'one', 'one', 'one', 'one'],
+    ['across', 'one', 'down', 'one', 'across'],
+    ['one', 'one', 'large', 'one', 'one'],
+    ['one', 'one', 'one', 'one'],
+  ],
+};
 
-function blocksOf(count: number): ReadonlyArray<Block> {
-  const blocks: Block[] = [];
+const CLOSINGS: Record<Screen, Readonly<Record<number, Band>>> = {
+  tablet: { 1: ['row'], 2: ['one', 'one'] },
+  wide: {
+    2: ['across', 'across'],
+    3: ['across', 'one', 'one'],
+    4: ['one', 'one', 'one', 'one'],
+    5: ['across', 'one', 'one', 'across', 'across'],
+    6: ['down', 'one', 'one', 'down', 'one', 'one'],
+  },
+};
+
+export const shapesOf = (count: number, screen: Screen): ReadonlyArray<Shape> => {
+  const bands = BANDS[screen];
+  const closings = CLOSINGS[screen];
+  const placed: Band[] = [];
   let left = count;
-  while (left > 0) {
-    const planned = ROWS[blocks.length % ROWS.length] ?? 'wide';
-    const next: Block = left === 1 ? 'wide' : planned;
-    blocks.push(next);
-    left -= next === 'wide' ? 1 : 2;
+  for (let index = 0; left > 0; index += 1) {
+    const band = bands[index % bands.length] ?? [];
+    if (band.length <= left) {
+      placed.push(band);
+      left -= band.length;
+    } else {
+      const last = closings[left] ? [] : (placed.pop() ?? []);
+      const cards = left + last.length;
+      placed.push(closings[cards] ?? Array.from({ length: cards }, (): Shape => 'one'));
+      left = 0;
+    }
   }
-  const pair = blocks.lastIndexOf('pair');
-  if (blocks.length % 2 === 1 && pair !== -1) blocks.splice(pair, 1, 'wide', 'wide');
-  return blocks;
-}
-
-export const widthsOf = (count: number): ReadonlyArray<Width> =>
-  Array.flatMap(blocksOf(count), (block): ReadonlyArray<Width> =>
-    block === 'wide' ? ['wide'] : ['narrow', 'narrow']
-  );
+  return placed.flat();
+};

@@ -1,7 +1,7 @@
 ---
 import OccasionCard from './OccasionCard.astro';
 import type { Tile } from '../lib/collection';
-import { widthsOf } from '../lib/grid';
+import { shapesOf, type Shape } from '../lib/grid';
 import { classes as css } from '../styles/components/card-grid.classes';
 
 interface Props {
@@ -11,19 +11,30 @@ interface Props {
 
 const { tiles, variant } = Astro.props;
 
-const widths = widthsOf(tiles.length);
+const tablet = shapesOf(tiles.length, 'tablet');
+const wide = shapesOf(tiles.length, 'wide');
+const TABLET: Partial<Record<Shape, string>> = {
+  row: css['card-grid__tablet-row'],
+  down: css['card-grid__tablet-down'],
+};
+const WIDE: Partial<Record<Shape, string>> = {
+  across: css['card-grid__wide-across'],
+  down: css['card-grid__wide-down'],
+  large: css['card-grid__wide-large'],
+};
 
 const motion = variant === 'featured' ? 'live' : 'still';
 const cardOf = (index: number) => {
   if (variant !== 'featured') return 'compact';
   return index === 0 ? 'lead' : 'row';
 };
-const wide = (index: number) => variant === 'featured' && widths[index] === 'wide';
+const shapeClassesOf = (index: number) =>
+  variant === 'featured' ? [TABLET[tablet[index] ?? 'one'], WIDE[wide[index] ?? 'one']] : [];
 ---
 
 <ul class={`card-grid card-grid--${variant}`}>
   {tiles.map((tile, index) => (
-    <li class:list={[wide(index) && css['card-grid__wide']]}>
+    <li class:list={shapeClassesOf(index)}>
       <OccasionCard tile={tile} variant={cardOf(index)} motion={motion} />
     </li>
   ))}
