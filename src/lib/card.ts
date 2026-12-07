@@ -7,6 +7,7 @@ import { fullLeadOf, momentOf, REST, suwarOf } from './lead';
 import { contextIn } from './title';
 import { markSvg } from './mark';
 import { sectionOf } from './occasions';
+import { PALETTE } from './palette';
 import { phrasesOf, type PhraseCountMismatch } from './phrases';
 import type { Dhikr, Hadith } from './schema';
 import { GUIDES, SITE, type Guide } from './site';
@@ -120,7 +121,7 @@ export const hadithCardOf = (guide: Guide, data: Hadith, body: string): Card => 
 
 export function cardFile(card: Card, occasion: EmblemName, slug: string): string {
   const print = createHash('sha256')
-    .update(JSON.stringify([TEMPLATE, card, EMBLEMS[occasion], markSvg()]))
+    .update(JSON.stringify([TEMPLATE, card, EMBLEMS[occasion], markSvg(), PALETTE]))
     .digest('hex')
     .slice(0, 8);
   return `og/${occasion}/${slug}-${print}.png`;
@@ -137,11 +138,18 @@ const fingerprint = (value: unknown): string =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 8);
 
 export function sectionCardFile(card: SectionCard): string {
-  const print = fingerprint([SITE_TEMPLATE, card, EMBLEMS[card.id], markSvg('stage')]);
+  const print = fingerprint([SITE_TEMPLATE, card, EMBLEMS[card.id], markSvg('stage'), PALETTE]);
   return `opengraph/${card.id}-${print}.png`;
 }
 
 export function homeCardFile(): string {
-  const print = fingerprint([HOME_TEMPLATE, SITE.name, SITE.domain, SITE.tagline, markSvg()]);
+  const print = fingerprint([
+    HOME_TEMPLATE,
+    SITE.name,
+    SITE.domain,
+    SITE.tagline,
+    markSvg(),
+    PALETTE,
+  ]);
   return `opengraph/home-${print}.png`;
 }

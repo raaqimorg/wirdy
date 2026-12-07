@@ -53,7 +53,7 @@ Wirdy is an open-source site of the adhkar of the day and the night: the morning
 
 [`docs/content.md`](docs/content.md) is the full standard. In short:
 
-1. A dhikr is in Sahih al-Bukhari or Sahih Muslim, or al-Albani grades it صحيح or حسن, or two scholars call it صحيح or حسن in their own words, one of them early. A dhikr that al-Albani grades ضعيف جدا, منكر, or موضوع never goes in.
+1. A dhikr is in Sahih al-Bukhari or Sahih Muslim, or al-Albani grades it صحيح or حسن, or two scholars call it صحيح or حسن in their own words, one of them early, even when al-Albani grades it ضعيف. The rulings of al-Hakim, صدر الدين المناوي, and شعيب الأرناؤوط do not count. A dhikr that al-Albani grades ضعيف جدا, منكر, موضوع, or لا أصل له never goes in.
 2. Its text, count, time, and virtue match the hadith, phrase by phrase.
 3. Its proof, `verification/<section>/<slug>.json`, holds the words of each claim, cut from the pages that show it: dorar.net for the ruling, Shamela for the wording in the books, hdith.com and sunnah.com for the primary collections, and Tanzil for the Quran.
 4. `bun run test` refuses a dhikr with no proof, and a dhikr that changed after its proof.
