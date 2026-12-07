@@ -47,7 +47,7 @@ export const GROUP_SLUGS = {
   'أصبحنا وأمسينا': 'asbahna-wa-amsayna',
   'الاستغفار والدعاء': 'al-istighfar-wa-al-dua',
   الحفظ: 'al-hifz',
-  'ما يكرر': 'ma-yukarrar',
+  'التوحيد والتسبيح': 'al-tawhid-wa-al-tasbih',
   الأذان: 'al-adhan',
   الوضوء: 'al-wudu',
   المسجد: 'al-masjid',

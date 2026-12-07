@@ -4,7 +4,7 @@ headline: "اللهم عافني في بدني، اللهم عافني في سم
 count: 3
 mode: "both"
 quran: false
-group: "ما يكرر"
+group: "الاستغفار والدعاء"
 takhrij:
   grader: "الألباني"
   source: "صحيح أبي داود ٥٠٩٠"

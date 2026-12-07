@@ -32,6 +32,7 @@ export const CANONICAL_PAGES: ReadonlyArray<string> = [
   '/al-sabah-wa-al-masa/audhu-bi-kalimat-allah-al-tammat/',
   '/al-sabah-wa-al-masa/ayat-al-kursi/',
   '/al-sabah-wa-al-masa/fatir-al-samawat-wa-al-ard/',
+  '/al-sabah-wa-al-masa/khawatim-al-baqarah/',
   '/al-sabah-wa-al-masa/subhan-allah-wa-bihamdihi/',
   '/al-sabah-wa-al-masa/taj-al-dhikr/',
   '/al-taam-wa-al-sharab/al-tasmiyah/',

@@ -5,7 +5,7 @@ context: "في الصباح والمساء"
 count: 1
 mode: "both"
 quran: false
-group: "الحفظ"
+group: "الاستغفار والدعاء"
 takhrij:
   grader: "الألباني"
   source: "صحيح أبي داود ٥٠٦٧"

@@ -8,7 +8,7 @@ mode: "both"
 quran: true
 ayat: "first"
 from: [1, 1, 1]
-group: "ما يكرر"
+group: "الحفظ"
 fadl: "تكفيك من كل شيء"
 takhrij:
   grader: "الألباني"

@@ -1384,9 +1384,11 @@ describe('built site', () => {
 
   it('puts the group under the name when the card already says the moment', () => {
     expect(own('al-sabah-wa-al-masa/audhu-bi-kalimat-allah-al-tammat')).toMatch(
-      /<h1 class="banner__title[^"]*">\s*أعوذ بكلمات الله التامات\s*<\/h1>\s*<p class="banner__lede[^"]*">ما يكرر<\/p>/u
+      /<h1 class="banner__title[^"]*">\s*أعوذ بكلمات الله التامات\s*<\/h1>\s*<p class="banner__lede[^"]*">الحفظ<\/p>/u
     );
-    expect(own('al-sabah-wa-al-masa/ayat-al-kursi')).not.toContain('text--body text--muted');
+    expect(own('al-sabah-wa-al-masa/ayat-al-kursi')).toMatch(
+      /<h1 class="banner__title[^"]*">\s*آية الكرسي\s*<\/h1>\s*<p class="banner__lede[^"]*">الحفظ<\/p>/u
+    );
   });
 
   it('copies each dhikr as it shows, with its takhrij last', () => {

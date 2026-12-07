@@ -7,7 +7,7 @@ count: 1
 mode: "both"
 quran: true
 from: [255]
-group: "القرآن"
+group: "الحفظ"
 takhrij:
   grader: "الألباني"
   source: "صحيح الترغيب ٦٦٢"

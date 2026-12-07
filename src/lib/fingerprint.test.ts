@@ -70,7 +70,7 @@ describe('fingerprintOf', () => {
       ...dhikr,
       order: 2,
       title: 'اسم',
-      group: 'ما يكرر',
+      group: 'الحفظ',
       form: 1,
       ayat: 'first',
       note: 'قول',

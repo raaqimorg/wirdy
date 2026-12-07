@@ -5,7 +5,7 @@ context: "في الصباح"
 count: 1
 mode: "sabah"
 quran: false
-group: "التوحيد"
+group: "التوحيد والتسبيح"
 fadl: "فأنا الزعيم لآخذنّ بيده حتى أدخله الجنة"
 takhrij:
   grader: "الألباني"

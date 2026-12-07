@@ -23,14 +23,14 @@ describe('runsByGroup', () => {
   it('starts a new run each time the group changes', () => {
     const runs = runsByGroup([
       entry('a'),
-      entry('b', 'ما يكرر'),
-      entry('c', 'ما يكرر'),
+      entry('b', 'الحفظ'),
+      entry('c', 'الحفظ'),
       entry('d'),
       entry('e', 'الطعام والشراب'),
     ]);
     expect(runs.map((run) => [run.group, run.items.map((item) => item.id)])).toEqual([
       [undefined, ['a']],
-      ['ما يكرر', ['b', 'c']],
+      ['الحفظ', ['b', 'c']],
       [undefined, ['d']],
       ['الطعام والشراب', ['e']],
     ]);

@@ -5,7 +5,7 @@ context: "في المساء"
 count: 3
 mode: "masaa"
 quran: false
-group: "ما يكرر"
+group: "الحفظ"
 fadl: "لم يضره حُمَة تلك الليلة"
 takhrij:
   grader: "الألباني"

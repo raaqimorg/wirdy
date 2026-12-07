@@ -62,12 +62,8 @@
       ]
     },
     "moment": {
-      "fingerprint": "998a5fa1dc552153",
+      "fingerprint": "51baa17c5ef57706",
       "spans": [
-        {
-          "source": 0,
-          "text": "في لَيلةٍ"
-        },
         {
           "source": 1,
           "text": "فِي لَيْلَةٍ"
@@ -79,6 +75,10 @@
         {
           "source": 3,
           "text": "فِي لَيْلَةٍ"
+        },
+        {
+          "source": 0,
+          "text": "في لَيلةٍ"
         }
       ]
     },
