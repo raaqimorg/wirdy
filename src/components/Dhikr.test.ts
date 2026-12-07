@@ -315,7 +315,7 @@ describe('Dhikr', () => {
   it('folds its takhrij and its buttons under one line in a list, and keeps all open on its own page', async () => {
     const listed = await render(base, 'سبحان الله', { where: 'list', heading: 'h3' });
     expect(listed).toMatch(
-      /<details class="entry__more">\s*<summary class="entry__toggle text text--kicker" data-hover="line">[\s\S]*?التخريج[\s\S]*?<\/summary>\s*<div class="entry__side">[\s\S]*?class="takhrij"[\s\S]*?<div class="entry__acts">[\s\S]*?data-copy=[\s\S]*?<\/details>/u
+      /<details class="entry__more">\s*<summary class="entry__toggle text text--kicker" data-hover="line">[\s\S]*?المزيد[\s\S]*?<\/summary>\s*<div class="entry__side">[\s\S]*?class="takhrij"[\s\S]*?<div class="entry__acts">[\s\S]*?data-copy=[\s\S]*?<\/details>/u
     );
     expect(listed.slice(listed.indexOf('</details>'))).not.toContain('entry__acts');
     expect(listed).not.toContain('التخريج والمزيد');
