@@ -1572,7 +1572,7 @@ describe('built site', () => {
       readFileSync(join(ADHKAR, f), 'utf8').includes('ayat: "fold"')
     );
     expect(folded.toSorted()).toEqual([
-      'ind-al-istiqaz/03-khawatim-al-imran.md',
+      'ind-al-istiqaz/04-khawatim-al-imran.md',
       'ind-al-nawm/01-surata-al-isra-wa-al-zumar.md',
       'ind-al-nawm/02-surata-al-sajdah-wa-al-mulk.md',
     ]);

@@ -5,7 +5,7 @@ count: 1
 mode: "both"
 quran: false
 when: "إذا مدح أحدًا"
-group: "المعروف والمودة"
+group: "المجلس واللسان"
 takhrij:
   grader: "البخاري"
   source: "صحيح البخاري ٦١٦٢"

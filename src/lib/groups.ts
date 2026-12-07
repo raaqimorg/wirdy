@@ -129,6 +129,7 @@ export const GROUP_SLUGS = {
   'التمر وماء زمزم': 'al-tamr-wa-ma-zamzam',
   'أدوية وأغذية أخرى': 'adwiyah-wa-aghdhiyah-ukhra',
   الحجامة: 'al-hijamah',
+  الكي: 'al-kayy',
   العافية: 'al-afiyah-wa-al-sihhah',
   'الطعام والشراب': 'al-taam-wa-al-sharab',
   'العدوى والأوبئة': 'al-adwa-wa-al-awbiah',
