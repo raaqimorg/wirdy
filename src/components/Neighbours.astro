@@ -15,17 +15,19 @@ const { links } = Astro.props;
       href={href}
       data-hover="line"
     >
-      <span class:list={[css.neighbours__label, ...textClassOf({ variant: 'caption' })]}>
-        {label}
-      </span>
-      <span>
-        {title}
-        {context && (
-          <Fragment>
-            {' '}
-            <span class:list={textClassOf({ variant: 'body', ink: 'muted' })}>{context}</span>
-          </Fragment>
-        )}
+      <span data-ring>
+        <span class:list={[css.neighbours__label, ...textClassOf({ variant: 'caption' })]}>
+          {label}
+        </span>
+        <span>
+          {title}
+          {context && (
+            <Fragment>
+              {' '}
+              <span class:list={textClassOf({ variant: 'body', ink: 'muted' })}>{context}</span>
+            </Fragment>
+          )}
+        </span>
       </span>
     </a>
   ))}

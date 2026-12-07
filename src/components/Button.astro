@@ -44,5 +44,11 @@ const Tag = href === undefined ? 'button' : 'a';
   data-hover={control['data-hover']}
   {...rest}
 >
-  <slot />
+  {variant === 'text' ? (
+    <span data-ring>
+      <slot />
+    </span>
+  ) : (
+    <slot />
+  )}
 </Tag>

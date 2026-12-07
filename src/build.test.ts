@@ -570,7 +570,7 @@ describe('built site', () => {
       const footer = page.match(/<footer class="site-footer">[\s\S]*?<\/footer>/u)![0];
       const tools = footer.match(/<p class="site-footer__tools[^"]*">([\s\S]*?)<\/p>/u)![1]!;
       expect(tools.replaceAll(/\s+/gu, ' ').trim()).toBe(
-        '<button type="button" data-hover="line" aria-pressed="false" data-theme-toggle="true" class="button button--text control control--inside text text--fine text--current"> المظهر </button><span aria-hidden="true">·</span><a class="site-footer__link" href="https://github.com/raaqimorg/wirdy" rel="noopener" data-hover="line">قتهب</a>'
+        '<button type="button" data-hover="line" aria-pressed="false" data-theme-toggle="true" class="button button--text control control--inside text text--fine text--current"><span data-ring> المظهر </span></button><span aria-hidden="true">·</span><a class="site-footer__link" href="https://github.com/raaqimorg/wirdy" rel="noopener" data-hover="line"><span data-ring>قتهب</span></a>'
       );
       expect(footer).toMatch(/<p class="site-footer__tools text text--fine text--muted">/u);
       expect(page.split('data-theme-toggle=').length - 1).toBe(1);
@@ -584,7 +584,7 @@ describe('built site', () => {
 
   it('names the section over the title of a dhikr, as the way back to its place', () => {
     expect(own('ind-al-nawm/ayat-al-kursi')).toMatch(
-      /<a class="banner__up" href="\/ind-al-nawm\/#ayat-al-kursi" data-hover="line">\s*<svg[\s\S]*?<span>عند النوم<\/span>/u
+      /<a class="banner__up" href="\/ind-al-nawm\/#ayat-al-kursi" data-hover="line">\s*<span data-ring>\s*<svg[\s\S]*?<span>عند النوم<\/span>/u
     );
   });
 
@@ -592,7 +592,9 @@ describe('built site', () => {
     const repeats = contentFiles.flatMap((file) => {
       const { path } = pageOf(file);
       const top = own(path).match(/<header class="banner[\s\S]*?<\/header>/u)![0];
-      const up = top.match(/<a class="banner__up"[^>]*>\s*<svg[\s\S]*?<span>([^<]+)</u)![1]!;
+      const up = top.match(
+        /<a class="banner__up"[^>]*>\s*<span data-ring>\s*<svg[\s\S]*?<span>([^<]+)</u
+      )![1]!;
       const lede = top.match(/<p class="banner__lede[^"]*">([^<]+)</u)![1]!;
       const first = lede.split('، ')[0]!;
       const groups = [
@@ -781,14 +783,17 @@ describe('built site', () => {
       (link) => !link.includes('href="https://tanzil.net/"')
     );
     expect(links.length).toBe(takhrijLinks);
-    for (const link of links) expect(link).toMatch(/^<a [^>]*><span class="takhrij__text">/u);
+    for (const link of links)
+      expect(link).toMatch(/^<a [^>]*><span data-ring><span class="takhrij__text">/u);
     expect(css).toMatch(/\.takhrij\{[^}]*min-height:var\(--size-touch\)/u);
     expect(css).toMatch(/\.takhrij\{[^}]*overflow-wrap:anywhere/u);
   });
 
   it('writes no takhrij with a middle dot', () => {
     const values = (
-      all.match(/<a class="takhrij"[^>]*><span class="takhrij__text">[^<]*<\/span>/gu) ?? []
+      all.match(
+        /<a class="takhrij"[^>]*><span data-ring><span class="takhrij__text">[^<]*<\/span>/gu
+      ) ?? []
     ).filter((value) => !value.includes('href="https://tanzil.net/"'));
     expect(values.length).toBe(takhrijLinks);
     for (const value of values) expect(value).not.toContain('·');
@@ -1382,6 +1387,22 @@ describe('built site', () => {
     );
   });
 
+  it('rings the words of each text control, not its touch box', () => {
+    const built = [
+      '',
+      'al-sabah-wa-al-masa',
+      'al-sabah-wa-al-masa/ayat-al-kursi',
+      'sunan-al-jumuah',
+      ...hadiths.slice(0, 1),
+    ]
+      .map((path) => own(path))
+      .join('\n');
+    const controls = built.match(/data-hover="line"[^>]*>/gu) ?? [];
+    const ringed = built.match(/data-hover="line"[^>]*>\s*<span data-ring>/gu) ?? [];
+    expect(controls.length).toBeGreaterThan(0);
+    expect(ringed.length).toBe(controls.length);
+  });
+
   it('puts the group under the name when the card already says the moment', () => {
     expect(own('al-sabah-wa-al-masa/audhu-bi-kalimat-allah-al-tammat')).toMatch(
       /<h1 class="banner__title[^"]*">\s*أعوذ بكلمات الله التامات\s*<\/h1>\s*<p class="banner__lede[^"]*">الحفظ<\/p>/u
@@ -1398,7 +1419,7 @@ describe('built site', () => {
       for (const card of cards) {
         const copied = unescaped(card.match(/ data-copy="([^"]*)"/u)![1]!);
         const takhrij = card.match(
-          /<a class="takhrij"[^>]*><span class="takhrij__text">([^<]*)<\/span>/u
+          /<a class="takhrij"[^>]*><span data-ring><span class="takhrij__text">([^<]*)<\/span>/u
         )![1]!;
         expect(copied.split('\n').at(-1)).toBe(unescaped(takhrij));
         const shown = card

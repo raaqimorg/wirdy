@@ -11,6 +11,8 @@ const { href, text } = Astro.props;
 ---
 
 <a class={css.takhrij} href={href} rel="noopener" data-hover="line">
-  <span class={css.takhrij__text}>{text}</span>
-  <Icon name="out" />
+  <span data-ring>
+    <span class={css.takhrij__text}>{text}</span>
+    <Icon name="out" />
+  </span>
 </a>

@@ -96,9 +96,11 @@ const fold = single ? {} : { class: css.entry__more };
         class:list={[css.entry__toggle, ...textClassOf({ variant: 'kicker' })]}
         data-hover="line"
       >
-        <span class={css['entry__toggle-closed']}>التخريج</span>
-        <span class={css['entry__toggle-open']}>إخفاء</span>
-        <Icon name="chevron" />
+        <span data-ring>
+          <span class={css['entry__toggle-closed']}>التخريج</span>
+          <span class={css['entry__toggle-open']}>إخفاء</span>
+          <Icon name="chevron" />
+        </span>
       </summary>
     )}
     <div class={css.entry__side}>

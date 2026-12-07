@@ -49,8 +49,10 @@ const kickerClass = [css.banner__kicker, ...textClassOf({ variant: 'control', in
       {up ? (
         <nav class:list={kickerClass} aria-label="مسار الصفحة">
           <a class={css.banner__up} href={up.href} data-hover="line">
-            <Icon name="back" />
-            <span>{up.label}</span>
+            <span data-ring>
+              <Icon name="back" />
+              <span>{up.label}</span>
+            </span>
           </a>
         </nav>
       ) : (

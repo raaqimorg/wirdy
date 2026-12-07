@@ -368,7 +368,7 @@ describe('Dhikr', () => {
       /<button type="button" data-hover="line" aria-label="نسخ: سيد الاستغفار" data-copy="سبحان الله\n\nصحيح البخاري \(١\)" class="button button--text [^"]*entry__act">[\s\S]*?<span class="answer__label--idle">نسخ<\/span>/u
     );
     expect(html).toMatch(
-      /<a href="\/al-sabah-wa-al-masa\/sayyid-al-istighfar\/" data-hover="line" aria-label="صفحة الذكر: سيد الاستغفار" class="button button--text [^"]*entry__act">\s*<span>صفحة الذكر<\/span>/u
+      /<a href="\/al-sabah-wa-al-masa\/sayyid-al-istighfar\/" data-hover="line" aria-label="صفحة الذكر: سيد الاستغفار" class="button button--text [^"]*entry__act">\s*<span data-ring>\s*<span>صفحة الذكر<\/span>/u
     );
     expect(html).not.toContain('data-share-title');
   });

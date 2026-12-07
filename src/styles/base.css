@@ -71,6 +71,24 @@ a {
   border-radius: var(--radius-small);
 }
 
+:is(a, button, summary):has(> [data-ring]):focus-visible {
+  outline: none;
+}
+
+:is(a, button, summary):focus-visible > [data-ring] {
+  outline: var(--border-ring) solid var(--ring-color, var(--color-ink));
+  outline-offset: var(--ring-gap);
+  border-radius: var(--radius-small);
+}
+
+[data-ring] {
+  display: inherit;
+  flex-direction: inherit;
+  align-items: inherit;
+  justify-content: inherit;
+  gap: inherit;
+}
+
 @media (hover: hover) {
   :where(a, button, summary) {
     transition:
