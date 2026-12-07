@@ -14,8 +14,9 @@ const { tiles, variant } = Astro.props;
 const tablet = shapesOf(tiles.length, 'tablet');
 const wide = shapesOf(tiles.length, 'wide');
 const TABLET: Partial<Record<Shape, string>> = {
-  row: css['card-grid__tablet-row'],
+  across: css['card-grid__tablet-across'],
   down: css['card-grid__tablet-down'],
+  large: css['card-grid__tablet-large'],
 };
 const WIDE: Partial<Record<Shape, string>> = {
   across: css['card-grid__wide-across'],
