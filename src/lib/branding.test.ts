@@ -1,7 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BANNER_PAPERS, bannerFile } from './banner';
 import { EMBLEMS } from './emblems';
 import { markSvg, PETALS } from './mark';
 import { OCCASIONS } from './occasions';
@@ -131,21 +130,14 @@ describe('the README', () => {
     ).toEqual(counts);
   });
 
-  it.each(BANNER_PAPERS)('shows the %s banner that src/lib/banner.ts names', (paper) => {
-    expect(readme).toContain(bannerFile(paper));
-    expect(existsSync(join(root, bannerFile(paper)))).toBe(true);
-  });
-
-  it('shows every image in .github, and each one is there', () => {
-    const shown = [...readme.matchAll(/\.github\/(readme_[\w-]+\.webp)/gu)].map(([, file]) => file);
-    const kept = readdirSync(join(root, '.github')).filter((file) => file.startsWith('readme_'));
-    expect(new Set(shown)).toEqual(new Set(kept));
-  });
-
-  it('closes on the promise of the home page', () => {
-    expect(readme.trimEnd()).toMatch(
-      new RegExp(`>${SITE.promise.before} ﷺ${SITE.promise.after} ${SITE.promise.more}</p>$`, 'u')
+  it('shows every screenshot in .github, and each one is there', () => {
+    const shown = [...readme.matchAll(/\.github\/(readme_screenshot_[\w-]+\.webp)/gu)].map(
+      ([, file]) => file
     );
+    const kept = readdirSync(join(root, '.github')).filter((file) =>
+      file.startsWith('readme_screenshot_')
+    );
+    expect(new Set(shown)).toEqual(new Set(kept));
   });
 
   it('asks for the Bun that package.json names', () => {

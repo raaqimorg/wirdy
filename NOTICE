@@ -58,3 +58,8 @@ carries, which reads:
      Damages or other Liability, including any Damages, arising from, out
      of the use or inability to use the Font or from other dealings in the
      Font.
+
+The interface font is IBM Plex Sans Arabic, from IBM
+(https://github.com/IBM/plex), under the SIL Open Font License, version 1.1.
+It is not under the MIT license. The site serves it from the
+@fontsource/ibm-plex-sans-arabic package, unmodified.

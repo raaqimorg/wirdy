@@ -1,21 +1,14 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme_banner_darkmode-b1d89e6a.webp">
-    <source media="(prefers-color-scheme: light)" srcset=".github/readme_banner_lightmode-4118a17d.webp">
-    <img alt="وِردي, Wirdy" src=".github/readme_banner_lightmode-4118a17d.webp" width="560">
-  </picture>
-</p>
+<h1 align="center">Wirdy <sub dir="rtl">وِردي</sub></h1>
 
-<h3 align="center" dir="rtl">أذكار اليوم والليلة</h3>
+<p align="center" dir="rtl"><b>أذكار اليوم والليلة</b></p>
 <p align="center">The daily adhkar authentic from the Prophet ﷺ, each with its source</p>
 
 <p align="center">
-  <a href="https://wirdy.site"><img alt="Live site" src="https://img.shields.io/website?url=https%3A%2F%2Fwirdy.site&label=wirdy.site"></a>
   <a href="https://github.com/raaqimorg/wirdy/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/raaqimorg/wirdy/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-blue.svg"></a>
 </p>
 
-Wirdy is an open-source site of the adhkar of the day and the night: the morning and the evening, sleep, prayer, food, travel, worry, and illness. Every dhikr is in Sahih al-Bukhari or Sahih Muslim, or graded صحيح or حسن by al-Albani or by two other scholars. Every dhikr carries its takhrij, linked to its page on [dorar.net](https://dorar.net/hadith), and a proof in this repo of the pages that show it. Read it at [wirdy.site](https://wirdy.site). It has no ads, no accounts, and no tracking.
+Wirdy is an open-source site of the adhkar of the day and the night, each with its source. Every dhikr is in Sahih al-Bukhari or Sahih Muslim, or graded صحيح or حسن by al-Albani or by two other scholars, and carries its takhrij, linked to its page on [dorar.net](https://dorar.net/hadith). Use it at [wirdy.site](https://wirdy.site). It has no accounts, no tracking, and no third-party requests.
 
 | Sections | Adhkar | Proofs | Source pages read | Guides | Hadiths |
 | -------: | -----: | -----: | ----------------: | -----: | ------: |
@@ -60,19 +53,6 @@ Wirdy is an open-source site of the adhkar of the day and the night: the morning
 
 Found a mistake? [Open a Dhikr correction](https://github.com/raaqimorg/wirdy/issues/new?template=dhikr-correction.yml) with the dorar.net page that shows it.
 
-## Run it locally
-
-You need [Bun](https://bun.sh) 1.4.4.
-
-```bash
-git clone https://github.com/raaqimorg/wirdy.git
-cd wirdy
-bun install
-bun run dev
-```
-
-The site is then at http://localhost:4321. `bun install` also turns on the git hooks. For every command, see [`docs/development.md`](docs/development.md).
-
 ## How it works
 
 Markdown goes in, and static HTML comes out. Each dhikr is one Markdown file. An Effect `Schema` decodes its frontmatter strictly, so malformed content stops the build. Astro builds every page, the search index, and a service worker. Cloudflare Pages serves the result. There is no server and no client framework.
@@ -90,68 +70,59 @@ flowchart LR
     public --> astro
 ```
 
-| Part                                                           | Role                                                                               | Built with                     |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------ |
-| [`content/adhkar/`](content/adhkar)                            | One Markdown file per dhikr. The folder is the section, and the file name its link | Markdown, YAML frontmatter     |
-| `content/sunan-al-jumuah/`, `content/al-tibb-al-nabawi/`       | The two guides, one file per hadith                                                | Markdown                       |
-| [`verification/`](verification)                                | One proof per dhikr: every page read, with its text                                | JSON                           |
-| [`src/lib/`](src/lib)                                          | The schema, the collections, search, the proofs, the cards, and the posters        | TypeScript, Effect             |
-| `src/pages/`, `src/components/`, `src/layouts/`, `src/styles/` | The pages and the design system                                                    | Astro, CSS                     |
-| [`src/scripts/`](src/scripts)                                  | The search module and the service worker                                           | TypeScript, JavaScript         |
-| [`scripts/`](scripts)                                          | The image generators, the proof tools, the visit reports, and the git guards       | Bun, Effect, headless Chromium |
+| Part                                                           | Role                                                                               |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [`content/adhkar/`](content/adhkar)                            | One Markdown file per dhikr. The folder is the section, and the file name its link |
+| `content/sunan-al-jumuah/`, `content/al-tibb-al-nabawi/`       | The two guides, one file per hadith                                                |
+| [`verification/`](verification)                                | One proof per dhikr: every page read, with its text                                |
+| [`src/lib/`](src/lib)                                          | The schema, the collections, search, the proofs, the cards, and the posters        |
+| `src/pages/`, `src/components/`, `src/layouts/`, `src/styles/` | The pages and the design system                                                    |
+| [`src/scripts/`](src/scripts)                                  | The search module and the service worker                                           |
+| [`scripts/`](scripts)                                          | The image generators, the proof tools, the visit reports, and the git guards       |
 
 Each page has one inline script, for the morning and evening switch, the theme, the menus, copying, sharing, and the counter. Search is the one module script. [`docs/exceptions.md`](docs/exceptions.md) lists every choice that differs from the usual way, and why.
 
+## Develop
+
+You need [Bun](https://bun.sh) 1.4.4.
+
+```bash
+git clone https://github.com/raaqimorg/wirdy.git
+cd wirdy
+bun install      # also turns on the git hooks
+bun run dev      # http://localhost:4321
+bun run ci       # format, lint, types, tests, and the build test
+```
+
+For every command, see [`docs/development.md`](docs/development.md).
+
 ## Contributing
 
-Report a wrong word, count, or ruling with the [Dhikr correction](https://github.com/raaqimorg/wirdy/issues/new?template=dhikr-correction.yml) form, and a problem with the site with the [Bug report](https://github.com/raaqimorg/wirdy/issues/new?template=bug-report.yml) form. To change code:
+Report a problem or suggest a change with the [issue forms](https://github.com/raaqimorg/wirdy/issues/new/choose). To change code:
 
 1. Open an issue.
 2. Fork the repo, and branch off `main`.
 3. Run `bun run ci`.
 4. Open a pull request into `main`, with `Closes #<issue>` in its description.
 
-[`CONTRIBUTING.md`](.github/CONTRIBUTING.md) gives the full steps. An AI agent follows [`AGENTS.md`](AGENTS.md), and never adds or changes a dhikr from memory.
-
-<details>
-<summary><b>What <code>bun run ci</code> checks</b></summary>
-<br>
-
-It runs the format check (oxfmt, and Prettier for `.astro`), the lint (oxlint with type information, and stylelint), the type check (`astro check`), the unit, content, and proof tests (Vitest), the script tests (Bun), and the build test. The build test builds the whole site and checks the shipped pages: the HTML, the inline scripts, the links, the cards, and that no page requests another site.
-
-The pre-commit hook checks the commit identity, the forbidden terms, and the format. The pre-push hook runs the lint and the tests. GitHub Actions runs `bun run ci` and gitleaks on every push and pull request. For more, see [`docs/testing.md`](docs/testing.md).
-
-</details>
-
-<details>
-<summary><b>Documentation map</b></summary>
-<br>
-
-- [`docs/content.md`](docs/content.md): what goes in and stays out, the sections, the file, the text, and the proof.
-- [`docs/branding/`](docs/branding/README.md): the name, the words, the mark, the colors, the type, the emblems, the cards, and each page's metadata.
-- [`docs/design-system.md`](docs/design-system.md): the tokens, a section's color, the CSS names, and the components.
-- [`docs/code-conventions.md`](docs/code-conventions.md), [`naming.md`](docs/naming.md), [`testing.md`](docs/testing.md), and [`writing.md`](docs/writing.md): how to write code, tests, docs, and commits.
-- [`docs/exceptions.md`](docs/exceptions.md): the unusual choices, and why each stays.
-- [`docs/development.md`](docs/development.md): the setup, the commands, the git hooks, and the generated files.
-- [`AGENTS.md`](AGENTS.md): the repo layout and the rules, written for AI agents and useful to anyone.
-
-</details>
+[`CONTRIBUTING.md`](.github/CONTRIBUTING.md) gives the full steps. [`AGENTS.md`](AGENTS.md) gives the layout and the rules, written for AI agents and useful to anyone.
 
 ## Contact
 
-[Raaqim](https://raaqim.org) maintains Wirdy. Raaqim builds Arabic and Islamic digital projects.
+[Raaqim](https://raaqim.org) maintains Wirdy.
 
-| For                                                             | Use                                                                                                      |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| A wrong word, count, or ruling                                  | The [Dhikr correction](https://github.com/raaqimorg/wirdy/issues/new?template=dhikr-correction.yml) form |
-| A problem with the site                                         | The [Bug report](https://github.com/raaqimorg/wirdy/issues/new?template=bug-report.yml) form             |
-| A security report, kept private ([policy](.github/SECURITY.md)) | **Report a vulnerability** on the repository's Security tab                                              |
-| Anything else                                                   | contact@raaqim.org                                                                                       |
+| For                                                             | Use                                                                     |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A problem or an idea                                            | The [issue forms](https://github.com/raaqimorg/wirdy/issues/new/choose) |
+| A security report, kept private ([policy](.github/SECURITY.md)) | **Report a vulnerability** on the repository's Security tab             |
+| Anything else                                                   | contact@raaqim.org                                                      |
 
 ## License
 
-The code is [MIT](LICENSE). The Quran text is under [Tanzil's terms](NOTICE). IBM Plex Sans Arabic is under the SIL Open Font License 1.1. The KFGQPC faces are the King Fahd Glorious Quran Printing Complex's, used under its license, unchanged (see [`NOTICE`](NOTICE)). The code of conduct is in [`.github/CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md).
+The code is [MIT](LICENSE). [`NOTICE`](NOTICE) lists any third-party material and its terms. The code of conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org) 2.1.
+
+The Quran text comes from the [Tanzil Project](https://tanzil.net), under its terms, and must not be changed. The KFGQPC fonts are the King Fahd Glorious Quran Printing Complex's, used unchanged under its license.
 
 <br>
 
-<p align="center" dir="rtl">لا ذكر هنا إلا ما صح عن النبي ﷺ، بدرجته ومصدره</p>
+<p align="center" dir="rtl">قَالَ رَسُولُ اللَّهِ ﷺ: «مَثَلُ الَّذِي يَذْكُرُ رَبَّهُ وَالَّذِي لاَ يَذْكُرُ مَثَلُ الْحَىِّ وَالْمَيِّتِ»<br><sub>رواه البخاري (٦٤٠٧)</sub></p>
