@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { Window } from 'happy-dom';
 import { Option } from 'effect';
-import { OCCASIONS, OCCASION_IDS } from './lib/occasions';
+import { BORROWED, OCCASIONS, OCCASION_IDS, type Occasion } from './lib/occasions';
 import { adhkarLabel } from './lib/arabic';
 import { homeCardFile } from './lib/card';
 import { ICON_VERSION, markSvg } from './lib/mark';
@@ -25,12 +25,20 @@ const ADHKAR = join(process.cwd(), 'content/adhkar');
 const contentFiles = readdirSync(ADHKAR, { recursive: true, encoding: 'utf8' }).filter((f) =>
   f.endsWith('.md')
 );
+const dorarLinksIn = (f: string) =>
+  readFileSync(join(ADHKAR, f), 'utf8').match(/^ +url: "https:\/\/dorar\.net\//gmu)?.length ?? 0;
+const borrowedOn = (id: Occasion) => {
+  const { first, last } = BORROWED[id] ?? { first: [], last: [] };
+  return [...first, ...last].map(({ from, slug }) =>
+    contentFiles.find(
+      (f) => f.startsWith(`${from}/`) && f.replace(/\.md$/u, '').replace(/^.*\/\d+-/u, '') === slug
+    )!
+  );
+};
+const borrowed = OCCASION_IDS.flatMap((id) => borrowedOn(id));
 const expected = contentFiles.length;
-const takhrijLinks = contentFiles
-  .map(
-    (f) =>
-      readFileSync(join(ADHKAR, f), 'utf8').match(/^ +url: "https:\/\/dorar\.net\//gmu)?.length ?? 0
-  )
+const takhrijLinks = [...contentFiles, ...borrowed]
+  .map((f) => dorarLinksIn(f))
   .reduce((sum, count) => sum + count, 0);
 const headlines = new Set(
   contentFiles.map((f) => readFileSync(join(ADHKAR, f), 'utf8').match(/^headline: (.+)$/mu)![1])
@@ -47,6 +55,7 @@ const hadiths = GUIDE_IDS.flatMap((guide) =>
 );
 
 const countOf = (id: string) => contentFiles.filter((f) => f.startsWith(`${id}/`)).length;
+const shownOn = (id: Occasion) => countOf(id) + borrowedOn(id).length;
 const pageOf = (file: string) => {
   const [occasion = '', name = ''] = file
     .replace(/\.md$/u, '')
@@ -443,6 +452,46 @@ describe('built site', () => {
     }
   });
 
+  it('opens جوامع الدعاء with الحمد and closes it and الصباح والمساء with الصلاة الإبراهيمية of كل وقت', () => {
+    const cardsOf = (path: string) =>
+      [...own(path).matchAll(/<li[^>]* id="([a-z0-9-]+)"/gu)].map((match) => match[1]);
+    const jawami = cardsOf('jawami-al-dua');
+    const sabah = cardsOf('al-sabah-wa-al-masa');
+    expect([jawami.at(0), jawami.at(-1), sabah.at(-1)]).toEqual([
+      'afdal-al-dua',
+      'al-salat-al-ibrahimiyyah',
+      'al-salat-al-ibrahimiyyah',
+    ]);
+    expect(new Set(jawami).size).toBe(jawami.length);
+    expect(new Set(sabah).size).toBe(sabah.length);
+    expect(own('jawami-al-dua')).toContain('href="/kull-waqt/afdal-al-dua/"');
+    expect(own('al-sabah-wa-al-masa')).toContain('href="/kull-waqt/al-salat-al-ibrahimiyyah/"');
+    expect(own('al-sabah-wa-al-masa')).not.toContain(
+      '/al-sabah-wa-al-masa/al-salat-al-ibrahimiyyah/'
+    );
+  });
+
+  it('says «عد» on the counter until the first tap, and rolls it out on that tap', () => {
+    const count = own('al-sabah-wa-al-masa').match(
+      /<button[^>]* data-count-add[^>]*>([\s\S]*?)<\/button>/u
+    )![1]!;
+    expect(count).toContain('<span>عد</span>');
+    expect(count).not.toContain('<svg');
+    expect(css).toMatch(/:root\[data-count=on\] \.counter__word>\*\{animation:counter-roll-out /u);
+  });
+
+  it('glides to a group after a tap on its link, and opens a page at a place at once', async () => {
+    expect(css).toMatch(/:root\[data-glide\]\{scroll-behavior:smooth\}/u);
+    expect(css).not.toMatch(/html\{[^}]*scroll-behavior/u);
+    const page = await openedAt('al-sabah-wa-al-masa', '#sayyid-al-istighfar');
+    const root = page.document.documentElement;
+    expect(root.dataset['glide']).toBeUndefined();
+    const link = page.document.querySelector('.group-index a');
+    if (!(link instanceof page.HTMLElement)) throw new TypeError('no group link');
+    link.click();
+    expect(root.dataset['glide']).toBe('');
+  });
+
   it('counts each tap on the page up to ٩٩٩٩, keeps nothing, and starts again at zero on reset', async () => {
     const page = await openedAt('al-sabah-wa-al-masa', '');
     const { document, localStorage } = page;
@@ -768,7 +817,7 @@ describe('built site', () => {
     for (const id of OCCASION_IDS) {
       expect(
         pages[id]!.match(/<h[234] class="(visually-hidden|entry__name text text--kicker)">/gu)
-      ).toHaveLength(countOf(id));
+      ).toHaveLength(shownOn(id));
     }
   });
 
@@ -824,7 +873,7 @@ describe('built site', () => {
       Object.values(pages)
         .join('')
         .match(/<li class="entry[ "]/gu) ?? [];
-    expect(items.length).toBe(expected);
+    expect(items.length).toBe(expected + borrowed.length);
   });
 
   it('links every ذكر to a dorar.net hadith page', () => {
@@ -1415,7 +1464,7 @@ describe('built site', () => {
   it('copies each dhikr as it shows, with its takhrij last', () => {
     for (const id of OCCASION_IDS) {
       const cards = pages[id]!.match(/<li class="entry[ "][\s\S]*?<\/li>/gu)!;
-      expect(cards).toHaveLength(countOf(id));
+      expect(cards).toHaveLength(shownOn(id));
       for (const card of cards) {
         const copied = unescaped(card.match(/ data-copy="([^"]*)"/u)![1]!);
         const takhrij = card.match(

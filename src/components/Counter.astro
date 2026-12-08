@@ -13,9 +13,12 @@ import { classes as css } from '../styles/components/counter.classes';
       data-hover="self"
       data-count-add
     >
-      <svg class={css.counter__bead} viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="12"></circle>
-      </svg>
+      <span
+        class:list={[css.counter__word, ...textClassOf({ variant: 'title', ink: 'current' })]}
+        aria-hidden="true"
+      >
+        <span>عد</span>
+      </span>
       <span
         class:list={[css.counter__number, ...textClassOf({ variant: 'title', ink: 'current' })]}
         dir="ltr"

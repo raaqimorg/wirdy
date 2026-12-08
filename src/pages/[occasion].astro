@@ -11,8 +11,7 @@ import WirdSwitch from '../components/WirdSwitch.astro';
 import Section from '../layouts/Section.astro';
 import { adhkarLabel } from '../lib/arabic';
 import { sectionCardFile } from '../lib/card';
-import { adhkarOf, sectionTiles } from '../lib/collection';
-import { runsByGroup } from '../lib/groups';
+import { adhkarOf, pageRunsOf, sectionTiles } from '../lib/collection';
 import { listed, OCCASIONS } from '../lib/occasions';
 import { occasionPostersOf } from '../lib/poster';
 
@@ -25,7 +24,7 @@ export function getStaticPaths() {
 
 const { id, heading, title, color } = Astro.props.occasion;
 const entries = await Effect.runPromise(adhkarOf(id));
-const runs = runsByGroup(entries);
+const runs = await Effect.runPromise(pageRunsOf(id));
 const groups = runs.flatMap(({ group }) => Option.toArray(group));
 const hasIndex = runs.length > 1 && groups.length === runs.length;
 const others = (await Effect.runPromise(sectionTiles)).filter((tile) => tile.id !== id);

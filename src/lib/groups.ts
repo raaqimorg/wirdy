@@ -79,6 +79,7 @@ export const GROUP_SLUGS = {
   'التحميد والتكبير والحوقلة': 'al-tahmid-wa-al-takbir-wa-al-hawqalah',
   الاستغفار: 'al-istighfar',
   'الصلاة على النبي ﷺ': 'al-salah-ala-al-nabi',
+  الحمد: 'al-hamd',
   'دعوات مستجابة': 'dawat-mustajabah',
   'خير الدنيا والآخرة': 'khayr-al-dunya-wa-al-akhirah',
   'العافية والرزق': 'al-afiyah-wa-al-rizq',

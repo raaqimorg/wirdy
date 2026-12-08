@@ -368,6 +368,7 @@ const structuredData = {
         });
 
         document.addEventListener('click', function (event) {
+          if (event.target.closest('a[href^="#"]')) root.dataset.glide = '';
           const form = event.target.closest('[data-wird-form]');
           if (form && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
             event.preventDefault();

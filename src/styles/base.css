@@ -11,6 +11,10 @@ html {
   text-size-adjust: 100%;
 }
 
+:root[data-glide] {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   background: var(--color-paper);

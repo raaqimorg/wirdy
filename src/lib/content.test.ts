@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { cardFile, cardOf as cardEffect, hadithCardOf } from './card';
 import GRADERS from './graders.json';
 import { GROUP_SLUGS, GROUPS } from './groups';
-import { OCCASION_IDS, OCCASIONS } from './occasions';
+import { BORROWED, OCCASION_IDS, OCCASIONS } from './occasions';
 import { dhikrPath, hadithPath, slugOf } from './permalink';
 import permalinks from './permalinks.json';
 import { decodeDhikr, decodeHadith, QURAN_TAGS, TAG_LIMIT, type Dhikr } from './schema';
@@ -93,6 +93,9 @@ describe('the group links', () => {
   const groups = new Set([
     ...entries.flatMap(({ data }) => data.group ?? []),
     ...hadiths.map(({ data }) => data.group),
+    ...Object.values(BORROWED).flatMap(({ first, last }) =>
+      [...first, ...last].map(({ group }) => group)
+    ),
   ]);
 
   it('are lowercase Latin words joined by hyphens', () => {

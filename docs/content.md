@@ -57,7 +57,7 @@ A section answers one question a reader has in the moment: where am I, what am I
 | `al-matar-wa-al-rih`    | المطر والريح   |
 | `al-mawasim-wa-al-hajj` | المواسم والحج  |
 
-«جوامع الدعاء» holds the comprehensive duas of no set time: those he ﷺ made, and those he heard and approved or told of, such as «الدعاء باسم الله الأعظم» and «دعوة ذي النون». He ﷺ chose such duas: «كان يستحب الجوامع من الدعاء، ويدع ما سوى ذلك» (صحيح الجامع ٤٩٤٩, [dorar.net](https://dorar.net/h/bK8tO2Hd)). «كل وقت» keeps the dhikr: tasbih, tahlil, tahmid, istighfar, and the salawat. A dua that a sound narration ties to a time stays in that time's section, and one that only a weak narration ties to a time stays here, with a `note`.
+«جوامع الدعاء» holds the comprehensive duas of no set time: those he ﷺ made, and those he heard and approved or told of, such as «الدعاء باسم الله الأعظم» and «دعوة ذي النون». He ﷺ chose such duas: «كان يستحب الجوامع من الدعاء، ويدع ما سوى ذلك» (صحيح الجامع ٤٩٤٩, [dorar.net](https://dorar.net/h/bK8tO2Hd)). «كل وقت» keeps the dhikr: tasbih, tahlil, tahmid, istighfar, and the salawat. A dua that a sound narration ties to a time stays in that time's section, and one that only a weak narration ties to a time stays here, with a `note`. «جوامع الدعاء» opens with «أفضل الدعاء» of «كل وقت», and it and «الصباح والمساء» close with «الصلاة الإبراهيمية» of «كل وقت»: the page shows that card, which keeps its one file in «كل وقت» ([`exceptions.md`](exceptions.md), "Two pages show cards of «كل وقت»").
 
 The guides take their place among the sections: «الطب النبوي» after «المرض والرقية», and «سنن الجمعة» last, after «المواسم والحج» ([The guides](#the-guides)). Each guide names the occasion it follows in `after` (`src/lib/site.ts`).
 

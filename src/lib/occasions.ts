@@ -1,4 +1,5 @@
 import { Array, Record } from 'effect';
+import type { Group } from './groups';
 import { hueAt, toneOf } from './tone';
 
 const SECTIONS = {
@@ -98,3 +99,25 @@ export const OCCASIONS: ReadonlyArray<Section> = Array.map(OCCASION_IDS, section
 export const TIMELESS: ReadonlySet<Occasion> = new Set<Occasion>(['kull-waqt', 'jawami-al-dua']);
 
 export const listed = (mode: 'both' | 'sabah' | 'masaa'): boolean => mode !== 'masaa';
+
+export type Borrowed = {
+  readonly from: Occasion;
+  readonly slug: string;
+  readonly group: Group;
+};
+
+export const BORROWED: {
+  readonly [occasion in Occasion]?: {
+    readonly first: ReadonlyArray<Borrowed>;
+    readonly last: ReadonlyArray<Borrowed>;
+  };
+} = {
+  'al-sabah-wa-al-masa': {
+    first: [],
+    last: [{ from: 'kull-waqt', slug: 'al-salat-al-ibrahimiyyah', group: 'الصلاة على النبي ﷺ' }],
+  },
+  'jawami-al-dua': {
+    first: [{ from: 'kull-waqt', slug: 'afdal-al-dua', group: 'الحمد' }],
+    last: [{ from: 'kull-waqt', slug: 'al-salat-al-ibrahimiyyah', group: 'الصلاة على النبي ﷺ' }],
+  },
+};

@@ -1,9 +1,10 @@
 import { getCollection } from 'astro:content';
-import { Array, Effect, Option, Order } from 'effect';
+import { Array, Data, Effect, Option, Order } from 'effect';
 import { adhkarLabel, hadithLabel } from './arabic';
 import type { EmblemName } from './emblems';
 import { foldOf, suwarOf } from './lead';
-import { listed, OCCASIONS, type Occasion } from './occasions';
+import { runsByGroup, type Run } from './groups';
+import { BORROWED, listed, OCCASIONS, type Borrowed, type Occasion } from './occasions';
 import {
   CANONICAL_PAGES,
   canonicalPathsOf,
@@ -60,6 +61,42 @@ export const adhkarOf = (occasion: Occasion): Effect.Effect<ReadonlyArray<Adhkar
       byOrder
     )
   );
+
+export class MissingBorrowed extends Data.TaggedError('MissingBorrowed')<{
+  readonly message: string;
+}> {}
+
+export const pageRunsOf = (
+  occasion: Occasion
+): Effect.Effect<ReadonlyArray<Run<AdhkarEntry>>, MissingBorrowed> =>
+  Effect.gen(function* () {
+    const all = yield* allAdhkar;
+    const own = Array.sort(
+      all.filter((entry) => entry.data.occasion === occasion),
+      byOrder
+    );
+    const { first, last } = BORROWED[occasion] ?? { first: [], last: [] };
+    const runOf = ({ from, slug, group }: Borrowed) =>
+      Option.match(
+        Array.findFirst(all, (entry) => entry.data.occasion === from && slugOf(entry.id) === slug),
+        {
+          onNone: () =>
+            Effect.fail(
+              new MissingBorrowed({
+                message: `${occasion} shows ${from}/${slug}, which is not there`,
+              })
+            ),
+          onSome: (entry) =>
+            Effect.succeed({
+              group: Option.some(group),
+              items: Array.of({ ...entry, data: { ...entry.data, group } }),
+            }),
+        }
+      );
+    const before = yield* Effect.forEach(first, runOf);
+    const after = yield* Effect.forEach(last, runOf);
+    return [...before, ...runsByGroup(own), ...after];
+  });
 
 export const hadithsOf = (guide: Guide): Effect.Effect<ReadonlyArray<HadithEntry>> =>
   Effect.flatMap(

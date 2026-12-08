@@ -47,20 +47,17 @@
   grid-area: 1 / 1;
 }
 
-.counter__bead {
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: currentColor;
-  animation:
-    counter-bead-land var(--duration-enter) var(--spring-bouncy),
-    fade var(--duration-press) var(--ease-out);
+.counter__word {
+  display: inline-grid;
+  overflow: clip;
 }
 
-@keyframes counter-bead-land {
-  from {
-    scale: 0.6;
-    translate: 0 -130%;
-  }
+.counter__word > * {
+  animation: counter-roll-in var(--duration-enter) var(--spring-bouncy);
+}
+
+:root[data-count="on"] .counter__word > * {
+  animation: counter-roll-out var(--duration-enter) var(--spring-bouncy) forwards;
 }
 
 .counter__reset {
@@ -97,8 +94,7 @@
   }
 }
 
-.counter__number,
-:root[data-count="on"] .counter__bead {
+.counter__number {
   display: none;
 }
 
